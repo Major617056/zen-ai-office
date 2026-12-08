@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.open-meteo.com http://127.0.0.1:* http://localhost:*; img-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.open-meteo.com https://script.google.com https://script.googleusercontent.com http://127.0.0.1:* http://localhost:*; img-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <title>築夢禪居 — 台灣禪風 2.5D 像素 AI 辦公室</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -169,6 +169,11 @@
       font-size: 12px;
     }
 
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
     .conn-dot {
       width: 8px;
       height: 8px;
@@ -177,7 +182,15 @@
       display: inline-block;
     }
     .conn-dot.live { background: #16a34a; box-shadow: 0 0 6px rgba(22, 163, 74, 0.65); }
+    .conn-dot.cloud { background: #0284c7; box-shadow: 0 0 6px rgba(2, 132, 199, 0.65); }
     .conn-dot.connecting { background: #eab308; }
+
+    .gemini-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
 
     /* Pixel Stage Card */
     .stage-card {
@@ -709,11 +722,19 @@
         </div>
       </div>
 
-      <div class="quick-controls">
-        <button type="button" class="btn btn-sm btn-primary" id="quickAddAgentBtn">+ 開新 AI 對話</button>
-        <button type="button" class="btn btn-sm" id="quickWorkAllBtn">🚀 全員開工</button>
-        <button type="button" class="btn btn-sm" id="quickTaichiAllBtn">☯️ 全員打太極</button>
-        <button type="button" class="btn btn-sm" id="quickTimeCycleBtn" title="快速預覽晨光 / 正午 / 夕陽 / 夜燈">🕒 <span id="quickTimeText">實時</span></button>
+      <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+        <div class="quick-controls">
+          <button type="button" class="btn btn-sm btn-primary" id="quickAddAgentBtn">+ 開新 AI 對話</button>
+          <button type="button" class="btn btn-sm" id="quickWorkAllBtn">🚀 全員開工</button>
+          <button type="button" class="btn btn-sm" id="quickTaichiAllBtn">☯️ 全員打太極</button>
+          <button type="button" class="btn btn-sm" id="quickTimeCycleBtn" title="快速預覽晨光 / 正午 / 夕陽 / 夜燈">🕒 <span id="quickTimeText">實時</span></button>
+        </div>
+        <div class="gemini-quick-row" id="mobileGeminiBar" aria-label="手機 Gemini App 快速打卡">
+          <span class="muted" style="font-weight:700;">📱 Gemini：</span>
+          <button type="button" class="btn btn-sm gemini-check-btn" data-gstate="thinking">💭 Gemini 思考</button>
+          <button type="button" class="btn btn-sm gemini-check-btn" data-gstate="waiting">✋ Gemini 等回覆</button>
+          <button type="button" class="btn btn-sm gemini-check-btn" data-gstate="resting">☯️ Gemini 休憩</button>
+        </div>
       </div>
     </footer>
   </div>
@@ -729,7 +750,7 @@
       <nav class="drawer-tabs" role="tablist">
         <button type="button" class="drawer-tab active" data-tab="dispatch">🤖 AI 派工</button>
         <button type="button" class="drawer-tab" data-tab="scene">🎨 場景參數</button>
-        <button type="button" class="drawer-tab" data-tab="local">🔌 本機連線與額度</button>
+        <button type="button" class="drawer-tab" data-tab="local">☁️ 雲端與本機連線</button>
       </nav>
 
       <div class="drawer-body">
@@ -886,22 +907,42 @@
           </div>
         </div>
 
-        <!-- TAB 3: Local Watcher & Quota -->
+        <!-- TAB 3: Cloud GAS Sync & Local Watcher -->
         <div class="tab-pane" id="pane-local">
           <div class="panel-box">
-            <h3>本機即時監控連線（127.0.0.1:3899）</h3>
+            <h3>☁️ 雲端即時同步（雲端 Antigravity ＋ 手機 Gemini 推薦）</h3>
             <p class="muted" style="margin:0;">
-              支援跨平台 Windows / macOS 零依賴 Node.js 伺服器，自動偵測本機 Claude Code、Codex CLI 與 Gemini CLI / Antigravity 對話狀態。所有對話原文僅留存個人電腦，絕不上雲。
+              串接您私人的 Google 試算表與 Apps Script，在手機與電腦公開網頁都能即時看見雲端 Antigravity 與手機 Gemini 狀態（網址與金鑰僅存本機瀏覽器，絕不上傳公開程式碼）。
             </p>
             <div class="field-row">
-              <label for="watcherUrlInput">本機監控位址</label>
-              <input type="text" id="watcherUrlInput" class="input-ctrl" value="http://127.0.0.1:3899" />
+              <label for="cloudUrlInput">GAS 網頁應用程式網址</label>
+              <input type="url" id="cloudUrlInput" class="input-ctrl" placeholder="https://script.google.com/macros/s/.../exec" />
             </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-primary" id="connectLocalBtn" style="flex:1;">🔌 連線本機監控</button>
-              <button type="button" class="btn" id="disconnectLocalBtn">切回單機</button>
+            <div class="field-row">
+              <label for="cloudTokenInput">專屬安全金鑰 (OFFICE_TOKEN)</label>
+              <div style="display:flex; gap:6px;">
+                <input type="password" id="cloudTokenInput" class="input-ctrl" placeholder="貼上 32 碼金鑰..." style="flex:1;" />
+                <button type="button" class="btn btn-sm" id="toggleTokenVisBtn" title="顯示或隱藏金鑰">👁️</button>
+              </div>
             </div>
-            <div class="muted" id="localStatusText">目前為「單機互動模式」（未輪詢本機埠號）。</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-primary" id="connectCloudBtn" style="flex:1;">☁️ 連線雲端同步</button>
+              <button type="button" class="btn" id="disconnectCloudBtn">切回單機</button>
+              <button type="button" class="btn" id="clearCloudBtn" title="清除瀏覽器保存的金鑰">🗑️ 清除金鑰</button>
+            </div>
+            <div class="muted" id="cloudStatusText">尚未設定雲端 GAS（可先下載下方 <code>gas-sync.gs</code> 部署）。</div>
+            <button type="button" class="btn btn-sm" id="downloadGasBtn">⬇️ 下載 gas-sync.gs (Google Apps Script 後端)</button>
+          </div>
+
+          <div class="panel-box">
+            <h3>📱 手機 Gemini App 自動化網址產生器</h3>
+            <p class="muted" id="mobileShortcutHint" style="margin:0;">
+              先填入上方 GAS 網址與金鑰後，即可在此複製「開啟 / 離開 Gemini App」自動化打卡網址。
+            </p>
+            <div class="grid-2">
+              <button type="button" class="btn btn-sm" id="copyPingOpenBtn" disabled>📋 開啟 App → 思考中</button>
+              <button type="button" class="btn btn-sm" id="copyPingCloseBtn" disabled>📋 離開 App → 等回覆</button>
+            </div>
           </div>
 
           <div class="panel-box">
@@ -920,15 +961,21 @@
           </div>
 
           <div class="panel-box">
-            <h3>一鍵取得本機監控腳本</h3>
+            <h3>🔌 本機即時監控連線（127.0.0.1:3899）</h3>
             <p class="muted" style="margin:0;">
-              若您是直接打開這份單檔 HTML，可點下方按鈕直接下載 <code>watcher.mjs</code>，並於該資料夾執行啟動指令：
+              適合有開個人電腦終端機 Claude Code、Codex CLI 或 Gemini CLI 時使用，所有對話原文僅留存個人電腦。
             </p>
-            <button type="button" class="btn btn-primary" id="downloadWatcherBtn">⬇️ 下載 watcher.mjs (零依賴單檔)</button>
+            <div class="field-row">
+              <label for="watcherUrlInput">本機監控位址</label>
+              <input type="text" id="watcherUrlInput" class="input-ctrl" value="http://127.0.0.1:3899" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-sm btn-primary" id="connectLocalBtn" style="flex:1;">🔌 連線本機監控</button>
+              <button type="button" class="btn btn-sm" id="disconnectLocalBtn">切回單機</button>
+            </div>
+            <div class="muted" id="localStatusText">目前為「單機互動模式」（未輪詢本機埠號）。</div>
+            <button type="button" class="btn btn-sm" id="downloadWatcherBtn">⬇️ 下載 watcher.mjs (零依賴單檔)</button>
             <pre class="code-snippet">node watcher.mjs</pre>
-            <p class="muted" style="margin:0;">
-              啟動後以瀏覽器開啟 <code>http://127.0.0.1:3899</code>，或於此分頁按下「連線本機監控」即可即時同步真實對話。
-            </p>
           </div>
         </div>
       </div>
@@ -1873,6 +1920,441 @@ server.listen(PORT, HOST, () => {
 });
 </script>
 
+  <!-- Embedded gas-sync.gs raw source for 1-click download -->
+  <script id="gas-source" type="text/plain">/**
+ * 築夢禪居 — Google Apps Script 雲端同步後端 (v1.1)
+ *
+ * 資安與隱私設計：
+ * - 使用 SpreadsheetApp.getActiveSpreadsheet() 自動綁定目前試算表，不寫死試算表 ID。
+ * - 透過 PropertiesService 儲存隨機 32 碼 OFFICE_TOKEN，並以恆定時間比對驗證所有請求。
+ * - 使用 LockService 防止手機、網頁與雲端 Antigravity 並發寫入衝突。
+ * - 僅存取狀態、專區、簡短任務摘要與今日 Token 統計，絕不儲存任何對話原文。
+ */
+
+var OFFICE_PROP_KEY = 'OFFICE_TOKEN';
+var OFFICE_TZ = 'Asia/Taipei';
+var MAX_AGENT_ROWS = 16;
+
+var ALLOWED_TOOLS = { claude: true, codex: true, gemini: true, custom: true };
+var ALLOWED_ZONES = { dream: true, maker: true, brain: true, garden: true };
+var ALLOWED_STATES = { coding: true, thinking: true, waiting: true, resting: true, done: true };
+
+/**
+ * 初次安裝請執行一次此函式，會產生專屬 32 碼金鑰並顯示於「執行記錄」。
+ * 若金鑰已存在則顯示現有金鑰（不會意外覆蓋）。
+ */
+function setupOfficeToken() {
+  var props = PropertiesService.getScriptProperties();
+  var existing = props.getProperty(OFFICE_PROP_KEY);
+  if (existing && existing.length >= 24) {
+    Logger.log('目前使用中的 OFFICE_TOKEN（請妥善保管，勿外流）：' + existing);
+    return existing;
+  }
+  return rotateOfficeToken();
+}
+
+/**
+ * 若需要更換新金鑰，可手動執行此函式（更換後請同步更新網頁與手機捷徑設定）。
+ */
+function rotateOfficeToken() {
+  var seed = Utilities.getUuid() + ':' + Date.now() + ':' + Math.random();
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, seed);
+  var hex = '';
+  for (var i = 0; i < digest.length; i++) {
+    var b = (digest[i] + 256) % 256;
+    var h = b.toString(16);
+    hex += (h.length === 1 ? '0' + h : h);
+  }
+  var token = hex.slice(0, 32);
+  PropertiesService.getScriptProperties().setProperty(OFFICE_PROP_KEY, token);
+  Logger.log('已產生新的 OFFICE_TOKEN（請複製貼到辦公室網頁「雲端與本機連線」）：' + token);
+  return token;
+}
+
+function timingSafeEqual_(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  var lenA = a.length;
+  var lenB = b.length;
+  var maxLen = Math.max(lenA, lenB);
+  var diff = lenA ^ lenB;
+  for (var i = 0; i < maxLen; i++) {
+    var ca = i < lenA ? a.charCodeAt(i) : 0;
+    var cb = i < lenB ? b.charCodeAt(i) : 0;
+    diff |= (ca ^ cb);
+  }
+  return diff === 0;
+}
+
+function sanitizeText_(raw, maxLen) {
+  if (raw === null || raw === undefined) return '';
+  return String(raw)
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[<>]/g, '')
+    .trim()
+    .slice(0, maxLen || 36);
+}
+
+function todayTaipei_() {
+  return Utilities.formatDate(new Date(), OFFICE_TZ, 'yyyy-MM-dd');
+}
+
+function jsonOut_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function ensureSheets_(ss) {
+  var agentsSheet = ss.getSheetByName('Agents');
+  if (!agentsSheet) {
+    agentsSheet = ss.insertSheet('Agents');
+    agentsSheet.getRange(1, 1, 1, 11).setValues([[
+      'id', 'name', 'tool', 'model', 'zone', 'state', 'task', 'tokensToday', 'turnsToday', 'updatedAt', 'source'
+    ]]);
+  }
+  var quotaSheet = ss.getSheetByName('DailyQuota');
+  if (!quotaSheet) {
+    quotaSheet = ss.insertSheet('DailyQuota');
+    quotaSheet.getRange(1, 1, 1, 6).setValues([[
+      'date', 'claudeTokens', 'codexTokens', 'geminiTokens', 'customTokens', 'totalTurns'
+    ]]);
+  }
+  return { agentsSheet: agentsSheet, quotaSheet: quotaSheet };
+}
+
+function readSnapshot_(ss) {
+  var sheets = ensureSheets_(ss);
+  var agentsSheet = sheets.agentsSheet;
+  var quotaSheet = sheets.quotaSheet;
+
+  var agents = [];
+  var lastRow = agentsSheet.getLastRow();
+  if (lastRow >= 2) {
+    var rows = agentsSheet.getRange(2, 1, lastRow - 1, 11).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var id = sanitizeText_(r[0], 36);
+      if (!id) continue;
+      var tool = ALLOWED_TOOLS[String(r[2]).toLowerCase()] ? String(r[2]).toLowerCase() : 'custom';
+      var zone = ALLOWED_ZONES[String(r[4]).toLowerCase()] ? String(r[4]).toLowerCase() : 'maker';
+      var state = ALLOWED_STATES[String(r[5]).toLowerCase()] ? String(r[5]).toLowerCase() : 'resting';
+      agents.push({
+        id: id,
+        name: sanitizeText_(r[1], 24) || id,
+        tool: tool,
+        model: sanitizeText_(r[3], 24) || tool,
+        zone: zone,
+        state: state,
+        task: sanitizeText_(r[6], 48),
+        tokensToday: Math.max(0, Number(r[7]) || 0),
+        turnsToday: Math.max(0, Number(r[8]) || 0),
+        updatedAt: r[9] ? String(r[9]) : new Date().toISOString(),
+        source: sanitizeText_(r[10], 16) || 'cloud'
+      });
+    }
+  }
+
+  var today = todayTaipei_();
+  var byTool = {
+    claude: { tokens: 0, turns: 0, agents: 0 },
+    codex: { tokens: 0, turns: 0, agents: 0 },
+    gemini: { tokens: 0, turns: 0, agents: 0 },
+    custom: { tokens: 0, turns: 0, agents: 0 }
+  };
+  var totalTurns = 0;
+
+  var qLastRow = quotaSheet.getLastRow();
+  if (qLastRow >= 2) {
+    var qRows = quotaSheet.getRange(2, 1, qLastRow - 1, 6).getValues();
+    for (var q = qRows.length - 1; q >= 0; q--) {
+      var dStr = qRows[q][0] instanceof Date
+        ? Utilities.formatDate(qRows[q][0], OFFICE_TZ, 'yyyy-MM-dd')
+        : String(qRows[q][0] || '').trim();
+      if (dStr === today) {
+        byTool.claude.tokens = Math.max(0, Number(qRows[q][1]) || 0);
+        byTool.codex.tokens = Math.max(0, Number(qRows[q][2]) || 0);
+        byTool.gemini.tokens = Math.max(0, Number(qRows[q][3]) || 0);
+        byTool.custom.tokens = Math.max(0, Number(qRows[q][4]) || 0);
+        totalTurns = Math.max(0, Number(qRows[q][5]) || 0);
+        break;
+      }
+    }
+  }
+
+  for (var aIdx = 0; aIdx < agents.length; aIdx++) {
+    var ag = agents[aIdx];
+    if (byTool[ag.tool]) {
+      byTool[ag.tool].agents += 1;
+      byTool[ag.tool].turns += ag.turnsToday;
+    }
+  }
+
+  var todayTokens = byTool.claude.tokens + byTool.codex.tokens + byTool.gemini.tokens + byTool.custom.tokens;
+  return {
+    ok: true,
+    mode: 'cloud-gas',
+    updatedAt: new Date().toISOString(),
+    agents: agents.slice(0, 8),
+    quota: {
+      todayTokens: todayTokens,
+      todayTurns: totalTurns,
+      byTool: byTool
+    },
+    version: '1.1.0'
+  };
+}
+
+function addQuota_(quotaSheet, tool, tokensDelta, turnsDelta) {
+  if (tokensDelta <= 0 && turnsDelta <= 0) return;
+  var today = todayTaipei_();
+  var lastRow = quotaSheet.getLastRow();
+  var targetRow = -1;
+  var cur = [today, 0, 0, 0, 0, 0];
+
+  if (lastRow >= 2) {
+    var rows = quotaSheet.getRange(2, 1, lastRow - 1, 6).getValues();
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var dStr = rows[i][0] instanceof Date
+        ? Utilities.formatDate(rows[i][0], OFFICE_TZ, 'yyyy-MM-dd')
+        : String(rows[i][0] || '').trim();
+      if (dStr === today) {
+        targetRow = i + 2;
+        cur = [
+          today,
+          Math.max(0, Number(rows[i][1]) || 0),
+          Math.max(0, Number(rows[i][2]) || 0),
+          Math.max(0, Number(rows[i][3]) || 0),
+          Math.max(0, Number(rows[i][4]) || 0),
+          Math.max(0, Number(rows[i][5]) || 0)
+        ];
+        break;
+      }
+    }
+  }
+
+  var colIdx = tool === 'claude' ? 1 : tool === 'codex' ? 2 : tool === 'gemini' ? 3 : 4;
+  cur[colIdx] += tokensDelta;
+  cur[5] += turnsDelta;
+
+  if (targetRow === -1) {
+    quotaSheet.appendRow(cur);
+  } else {
+    quotaSheet.getRange(targetRow, 1, 1, 6).setValues([cur]);
+  }
+}
+
+function upsertAgent_(ss, payload) {
+  var sheets = ensureSheets_(ss);
+  var sheet = sheets.agentsSheet;
+  var quotaSheet = sheets.quotaSheet;
+
+  var id = sanitizeText_(payload.id || ('cloud-' + Date.now()), 36);
+  if (!id) throw new Error('Missing id');
+
+  var nowIso = new Date().toISOString();
+  var lastRow = sheet.getLastRow();
+  var foundRow = -1;
+  var prev = null;
+
+  if (lastRow >= 2) {
+    var rows = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]) === id) {
+        foundRow = i + 2;
+        prev = rows[i];
+        break;
+      }
+    }
+  }
+
+  var toolRaw = String(payload.tool || (prev ? prev[2] : 'custom')).toLowerCase();
+  var tool = ALLOWED_TOOLS[toolRaw] ? toolRaw : 'custom';
+  var zoneRaw = String(payload.zone || (prev ? prev[4] : 'maker')).toLowerCase();
+  var zone = ALLOWED_ZONES[zoneRaw] ? zoneRaw : 'maker';
+  var stateRaw = String(payload.state || (prev ? prev[5] : 'coding')).toLowerCase();
+  var state = ALLOWED_STATES[stateRaw] ? stateRaw : 'coding';
+
+  var name = sanitizeText_(payload.name || (prev ? prev[1] : id), 24) || id;
+  var model = sanitizeText_(payload.model || (prev ? prev[3] : tool), 24) || tool;
+  var task = payload.task !== undefined ? sanitizeText_(payload.task, 48) : (prev ? sanitizeText_(prev[6], 48) : '處理雲端任務中');
+  var source = sanitizeText_(payload.source || (prev ? prev[10] : 'cloud'), 16) || 'cloud';
+
+  var tokensDelta = Math.max(0, Math.min(5000000, Number(payload.tokensDelta || 0) || 0));
+  var turnsDelta = Math.max(0, Math.min(1000, Number(payload.turnsDelta || 0) || 0));
+  var prevTok = prev ? Math.max(0, Number(prev[7]) || 0) : 0;
+  var prevTurns = prev ? Math.max(0, Number(prev[8]) || 0) : 0;
+
+  var nextRow = [
+    id,
+    name,
+    tool,
+    model,
+    zone,
+    state,
+    task,
+    prevTok + tokensDelta,
+    prevTurns + turnsDelta,
+    nowIso,
+    source
+  ];
+
+  if (foundRow !== -1) {
+    sheet.getRange(foundRow, 1, 1, 11).setValues([nextRow]);
+  } else {
+    if (lastRow - 1 >= MAX_AGENT_ROWS) {
+      // Evict oldest non-core row
+      var allRows = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
+      var evictIdx = -1;
+      for (var k = 0; k < allRows.length; k++) {
+        var rid = String(allRows[k][0]);
+        if (rid !== 'cloud-antigravity' && rid !== 'mobile-gemini') {
+          evictIdx = k + 2;
+          break;
+        }
+      }
+      if (evictIdx !== -1) sheet.deleteRow(evictIdx);
+    }
+    sheet.appendRow(nextRow);
+  }
+
+  addQuota_(quotaSheet, tool, tokensDelta, turnsDelta);
+}
+
+function deleteAgent_(ss, id, allowCoreDelete) {
+  var cleanId = sanitizeText_(id, 36);
+  if (!cleanId) return false;
+  if (!allowCoreDelete && (cleanId === 'cloud-antigravity' || cleanId === 'mobile-gemini')) {
+    return false;
+  }
+  var sheet = ensureSheets_(ss).agentsSheet;
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return false;
+  var rows = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][0]) === cleanId) {
+      sheet.deleteRow(i + 2);
+      return true;
+    }
+  }
+  return false;
+}
+
+function batchUpdateState_(ss, nextState, includeIds) {
+  var st = String(nextState || '').toLowerCase();
+  if (!ALLOWED_STATES[st]) throw new Error('Invalid state');
+  var sheet = ensureSheets_(ss).agentsSheet;
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  var idFilter = Array.isArray(includeIds) && includeIds.length > 0 ? {} : null;
+  if (idFilter) {
+    for (var j = 0; j < includeIds.length; j++) idFilter[String(includeIds[j])] = true;
+  }
+  var nowIso = new Date().toISOString();
+  var range = sheet.getRange(2, 1, lastRow - 1, 11);
+  var rows = range.getValues();
+  for (var i = 0; i < rows.length; i++) {
+    var rid = String(rows[i][0]);
+    var src = String(rows[i][10] || '');
+    if (idFilter ? idFilter[rid] : src !== 'local') {
+      rows[i][5] = st;
+      rows[i][9] = nowIso;
+    }
+  }
+  range.setValues(rows);
+}
+
+function doGet(e) {
+  var params = (e && e.parameter) ? e.parameter : {};
+  var expected = PropertiesService.getScriptProperties().getProperty(OFFICE_PROP_KEY) || '';
+  if (!timingSafeEqual_(String(params.token || ''), expected)) {
+    return jsonOut_({ ok: false, error: 'Unauthorized' });
+  }
+
+  var action = String(params.action || 'state').toLowerCase();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  if (action === 'state') {
+    return jsonOut_(readSnapshot_(ss));
+  }
+
+  if (action === 'ping') {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(5000);
+    try {
+      var stateParam = String(params.state || 'thinking').toLowerCase();
+      var defaultTask = stateParam === 'thinking'
+        ? '手機 Gemini App 對話進行中'
+        : stateParam === 'waiting'
+          ? '手機 Gemini App 回覆待確認'
+          : '待命休憩中';
+      upsertAgent_(ss, {
+        id: params.id || 'mobile-gemini',
+        name: params.name || '吉米尼・手機App',
+        tool: params.tool || 'gemini',
+        model: params.model || 'Gemini App',
+        zone: params.zone || 'brain',
+        state: stateParam,
+        task: params.task !== undefined ? params.task : defaultTask,
+        tokensDelta: Number(params.tokensDelta || 0) || 0,
+        turnsDelta: params.turnsDelta !== undefined ? (Number(params.turnsDelta) || 0) : (stateParam === 'thinking' ? 1 : 0),
+        source: 'mobile'
+      });
+      return jsonOut_(readSnapshot_(ss));
+    } finally {
+      lock.releaseLock();
+    }
+  }
+
+  return jsonOut_({ ok: false, error: 'Unsupported action' });
+}
+
+function doPost(e) {
+  var body = {};
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
+    body = raw ? JSON.parse(raw) : {};
+  } catch (err) {
+    return jsonOut_({ ok: false, error: 'Invalid JSON payload' });
+  }
+
+  var expected = PropertiesService.getScriptProperties().getProperty(OFFICE_PROP_KEY) || '';
+  if (!timingSafeEqual_(String(body.token || ''), expected)) {
+    return jsonOut_({ ok: false, error: 'Unauthorized' });
+  }
+
+  var action = String(body.action || 'state').toLowerCase();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  if (action === 'state') {
+    return jsonOut_(readSnapshot_(ss));
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    if (action === 'upsert') {
+      upsertAgent_(ss, body);
+      return jsonOut_(readSnapshot_(ss));
+    }
+    if (action === 'delete') {
+      var removed = deleteAgent_(ss, body.id, Boolean(body.force));
+      var snap = readSnapshot_(ss);
+      snap.removed = removed;
+      return jsonOut_(snap);
+    }
+    if (action === 'batchstate') {
+      batchUpdateState_(ss, body.state, body.includeIds);
+      return jsonOut_(readSnapshot_(ss));
+    }
+    return jsonOut_({ ok: false, error: 'Unsupported action' });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: err && err.message ? err.message : 'Server error' });
+  } finally {
+    lock.releaseLock();
+  }
+}
+</script>
+
   <script>
     (function () {
       'use strict';
@@ -2042,7 +2524,12 @@ server.listen(PORT, HOST, () => {
         standaloneTokensByTool: { claude: 69100, codex: 51400, gemini: 31900, custom: 0 },
         standaloneTurns: 63,
         watcherUrl: isLocalOrigin ? location.origin : 'http://127.0.0.1:3899',
-        localMode: isLocalOrigin ? 'connecting' : 'standalone', // standalone | connecting | live | error
+        cloudGasUrl: '',
+        cloudGasToken: '',
+        cloudSyncEnabled: false,
+        cloudAgents: [],
+        cloudQuota: null,
+        localMode: isLocalOrigin ? 'connecting' : 'standalone', // standalone | connecting | live | cloud
         localQuota: null,
         localAgents: [],
         demoAgents: structuredClone(DEFAULT_RESIDENTS),
@@ -2086,6 +2573,9 @@ server.listen(PORT, HOST, () => {
           if (p.standaloneTokensByTool) app.standaloneTokensByTool = p.standaloneTokensByTool;
           if (typeof p.standaloneTurns === 'number') app.standaloneTurns = p.standaloneTurns;
           if (Array.isArray(p.demoAgents) && p.demoAgents.length > 0) app.demoAgents = p.demoAgents;
+          if (typeof p.cloudGasUrl === 'string') app.cloudGasUrl = p.cloudGasUrl;
+          if (typeof p.cloudGasToken === 'string') app.cloudGasToken = p.cloudGasToken;
+          if (typeof p.cloudSyncEnabled === 'boolean') app.cloudSyncEnabled = p.cloudSyncEnabled;
           resetStandaloneQuotaIfNewDay(false);
         } catch {}
       }
@@ -2106,7 +2596,10 @@ server.listen(PORT, HOST, () => {
             standaloneQuotaDate: app.standaloneQuotaDate,
             standaloneTokensByTool: app.standaloneTokensByTool,
             standaloneTurns: app.standaloneTurns,
-            demoAgents: app.demoAgents
+            demoAgents: app.demoAgents,
+            cloudGasUrl: app.cloudGasUrl,
+            cloudGasToken: app.cloudGasToken,
+            cloudSyncEnabled: app.cloudSyncEnabled
           }));
         } catch {}
       }
@@ -2344,7 +2837,11 @@ server.listen(PORT, HOST, () => {
 
       function getCombinedAgents() {
         const byId = new Map();
-        if (app.localMode === 'live' && app.localAgents.length > 0) {
+        if (app.localMode === 'cloud' && app.cloudAgents.length > 0) {
+          for (const a of app.cloudAgents) {
+            if (a && a.id) byId.set(a.id, a);
+          }
+        } else if (app.localMode === 'live' && app.localAgents.length > 0) {
           for (const a of app.localAgents) {
             if (a && a.id) byId.set(a.id, a);
           }
@@ -3715,6 +4212,14 @@ server.listen(PORT, HOST, () => {
             });
           } catch {}
         }
+        const cloudMatch = app.cloudAgents.find((a) => a.id === id);
+        if (app.localMode === 'cloud' && cloudMatch) {
+          Object.assign(cloudMatch, patch);
+          try {
+            const snap = await gasPost({ action: 'upsert', id, ...cloudMatch, ...patch });
+            if (snap && snap.ok) applyCloudSnapshot(snap);
+          } catch {}
+        }
         updateHeaderAndStatusUI();
         renderRosterList();
         if (app.selectedAgentId === id) selectInspectorAgent(id);
@@ -3754,7 +4259,7 @@ server.listen(PORT, HOST, () => {
       });
 
       // =========================================================
-      // 9. UI SYNC, ROSTER, DRAWER, & LOCAL WATCHER CONNECTION
+      // 9. UI SYNC, ROSTER, DRAWER, CLOUD GAS & LOCAL WATCHER
       // =========================================================
       function updateHeaderAndStatusUI() {
         const agents = getCombinedAgents();
@@ -3783,7 +4288,10 @@ server.listen(PORT, HOST, () => {
         const dot = document.getElementById('connDot');
         const cLabel = document.getElementById('connLabel');
         dot.className = 'conn-dot';
-        if (app.localMode === 'live') {
+        if (app.localMode === 'cloud') {
+          dot.classList.add('cloud');
+          cLabel.textContent = '☁️ 雲端即時連線';
+        } else if (app.localMode === 'live') {
           dot.classList.add('live');
           cLabel.textContent = '本機即時連線';
         } else if (app.localMode === 'connecting') {
@@ -3798,14 +4306,17 @@ server.listen(PORT, HOST, () => {
         // Quota Bar
         let byTool = app.standaloneTokensByTool;
         let totalTurns = app.standaloneTurns;
-        if (app.localMode === 'live' && app.localQuota) {
+        const activeQuota = app.localMode === 'cloud'
+          ? app.cloudQuota
+          : (app.localMode === 'live' ? app.localQuota : null);
+        if (activeQuota) {
           byTool = {
-            claude: app.localQuota.byTool?.claude?.tokens || 0,
-            codex: app.localQuota.byTool?.codex?.tokens || 0,
-            gemini: app.localQuota.byTool?.gemini?.tokens || 0,
-            custom: app.localQuota.byTool?.custom?.tokens || 0
+            claude: activeQuota.byTool?.claude?.tokens || 0,
+            codex: activeQuota.byTool?.codex?.tokens || 0,
+            gemini: activeQuota.byTool?.gemini?.tokens || 0,
+            custom: activeQuota.byTool?.custom?.tokens || 0
           };
-          totalTurns = app.localQuota.todayTurns || 0;
+          totalTurns = activeQuota.todayTurns || 0;
         }
         const totalTok = (byTool.claude || 0) + (byTool.codex || 0) + (byTool.gemini || 0) + (byTool.custom || 0);
         const budget = Math.max(10000, app.budgetTokens);
@@ -3870,7 +4381,7 @@ server.listen(PORT, HOST, () => {
             row.appendChild(b);
           });
 
-          if (!ag.id.startsWith('res-')) {
+          if (!ag.id.startsWith('res-') && ag.id !== 'cloud-antigravity' && ag.id !== 'mobile-gemini') {
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'state-chip';
@@ -3912,19 +4423,30 @@ server.listen(PORT, HOST, () => {
           avatarVar: Math.floor(Math.random() * 4)
         };
 
-        app.demoAgents.push(newRec);
-        app.standaloneTokensByTool[tool] = (app.standaloneTokensByTool[tool] || 0) + 1200;
-        app.standaloneTurns += 1;
-        savePrefs();
-
-        if (app.localMode === 'live') {
+        if (app.localMode === 'cloud') {
           try {
-            await fetch(`${app.watcherUrl}/api/report`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ id, name, tool, zone, state, task, tokensDelta: 1200 })
+            const snap = await gasPost({
+              action: 'upsert',
+              id, name, tool, model: newRec.model, zone, state, task,
+              tokensDelta: 1200, turnsDelta: 1, source: 'manual'
             });
+            if (snap && snap.ok) applyCloudSnapshot(snap);
           } catch {}
+        } else {
+          app.demoAgents.push(newRec);
+          app.standaloneTokensByTool[tool] = (app.standaloneTokensByTool[tool] || 0) + 1200;
+          app.standaloneTurns += 1;
+          savePrefs();
+
+          if (app.localMode === 'live') {
+            try {
+              await fetch(`${app.watcherUrl}/api/report`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, name, tool, zone, state, task, tokensDelta: 1200 })
+              });
+            } catch {}
+          }
         }
 
         updateHeaderAndStatusUI();
@@ -3935,15 +4457,109 @@ server.listen(PORT, HOST, () => {
       async function removeAgent(id) {
         app.demoAgents = app.demoAgents.filter((a) => a.id !== id);
         app.localAgents = app.localAgents.filter((a) => a.id !== id);
+        app.cloudAgents = app.cloudAgents.filter((a) => a.id !== id);
         savePrefs();
         if (app.localMode === 'live') {
           try {
             await fetch(`${app.watcherUrl}/api/agent/${encodeURIComponent(id)}`, { method: 'DELETE' });
           } catch {}
+        } else if (app.localMode === 'cloud') {
+          try {
+            const snap = await gasPost({ action: 'delete', id });
+            if (snap && snap.ok) applyCloudSnapshot(snap);
+          } catch {}
         }
         updateHeaderAndStatusUI();
         renderRosterList();
       }
+
+      // Mobile Gemini App Quick Check-In (works in standalone, cloud GAS, and local live)
+      async function triggerMobileGeminiQuick(nextState) {
+        const taskMap = {
+          thinking: '手機 Gemini App 對話進行中',
+          waiting:  '手機 Gemini App 回覆待確認',
+          resting:  '待命（手機點打卡或開 App 連動）'
+        };
+        const task = taskMap[nextState] || taskMap.resting;
+        const tokDelta = nextState === 'thinking' ? 800 : 0;
+        const turnDelta = nextState === 'thinking' ? 1 : 0;
+
+        if (app.localMode === 'cloud') {
+          try {
+            const snap = await gasPost({
+              action: 'upsert',
+              id: 'mobile-gemini',
+              name: '吉米尼・手機App',
+              tool: 'gemini',
+              model: 'Gemini App',
+              zone: 'brain',
+              state: nextState,
+              task,
+              tokensDelta: tokDelta,
+              turnsDelta: turnDelta,
+              source: 'mobile'
+            });
+            if (snap && snap.ok) applyCloudSnapshot(snap);
+          } catch {}
+        } else {
+          let rec = app.demoAgents.find((a) => a.id === 'mobile-gemini');
+          if (!rec) {
+            rec = {
+              id: 'mobile-gemini',
+              name: '吉米尼・手機App',
+              tool: 'gemini',
+              model: 'Gemini App',
+              zone: 'brain',
+              state: nextState,
+              task,
+              tokensToday: tokDelta,
+              turnsToday: turnDelta,
+              source: 'mobile',
+              avatarVar: 3
+            };
+            if (app.demoAgents.length >= 8) {
+              app.demoAgents.pop();
+            }
+            app.demoAgents.push(rec);
+          } else {
+            rec.state = nextState;
+            rec.task = task;
+            rec.tokensToday = (rec.tokensToday || 0) + tokDelta;
+            rec.turnsToday = (rec.turnsToday || 0) + turnDelta;
+          }
+          app.standaloneTokensByTool.gemini = (app.standaloneTokensByTool.gemini || 0) + tokDelta;
+          app.standaloneTurns += turnDelta;
+          savePrefs();
+
+          if (app.localMode === 'live') {
+            try {
+              await fetch(`${app.watcherUrl}/api/report`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  id: 'mobile-gemini',
+                  name: '吉米尼・手機App',
+                  tool: 'gemini',
+                  model: 'Gemini App',
+                  zone: 'brain',
+                  state: nextState,
+                  task,
+                  tokensDelta: tokDelta
+                })
+              });
+            } catch {}
+          }
+        }
+
+        const stInfo = STATE_LABELS[nextState] || STATE_LABELS.thinking;
+        document.getElementById('stageCaption').textContent = `📱 已打卡：吉米尼・手機App → ${stInfo.icon} ${stInfo.text}`;
+        updateHeaderAndStatusUI();
+        renderRosterList();
+      }
+
+      document.querySelectorAll('.gemini-check-btn').forEach((btn) => {
+        btn.addEventListener('click', () => triggerMobileGeminiQuick(btn.dataset.gstate));
+      });
 
       // Drawer Controls
       const drawerBackdrop = document.getElementById('drawerBackdrop');
@@ -3991,7 +4607,12 @@ server.listen(PORT, HOST, () => {
       async function setBatchState(nextState) {
         app.demoAgents.forEach((a) => { a.state = nextState; });
         savePrefs();
-        if (app.localMode === 'live') {
+        if (app.localMode === 'cloud') {
+          try {
+            const snap = await gasPost({ action: 'batchState', state: nextState });
+            if (snap && snap.ok) applyCloudSnapshot(snap);
+          } catch {}
+        } else if (app.localMode === 'live') {
           const hooks = app.localAgents.filter((a) => a.source === 'webhook');
           for (const h of hooks) {
             try {
@@ -4164,9 +4785,10 @@ server.listen(PORT, HOST, () => {
         }
       });
 
-      // Tab 3: Local Watcher Connection (SSE + fallback polling, strictly opt-in unless localhost)
+      // Tab 3: Cloud GAS Sync & Local Watcher Connection
       let eventSource = null;
       let pollTimer = null;
+      let cloudTimer = null;
 
       function validateLocalWatcherUrl(rawUrl) {
         try {
@@ -4183,6 +4805,164 @@ server.listen(PORT, HOST, () => {
         }
       }
 
+      function validateCloudGasUrl(rawUrl) {
+        try {
+          const parsed = new URL(String(rawUrl || '').trim());
+          if (parsed.protocol !== 'https:' || parsed.hostname !== 'script.google.com' || !/^\/macros\/s\/[^/]+\/exec$/i.test(parsed.pathname)) {
+            return { ok: false, error: '基於安全考量，僅接受 https://script.google.com/macros/s/.../exec 網址。' };
+          }
+          return { ok: true, url: parsed.origin + parsed.pathname };
+        } catch {
+          return { ok: false, error: '請輸入正確的 Google Apps Script 部署網址。' };
+        }
+      }
+
+      function updateMobileShortcutBox() {
+        const rawUrl = document.getElementById('cloudUrlInput').value.trim();
+        const rawTok = document.getElementById('cloudTokenInput').value.trim();
+        const check = validateCloudGasUrl(rawUrl);
+        const hintEl = document.getElementById('mobileShortcutHint');
+        const openBtn = document.getElementById('copyPingOpenBtn');
+        const closeBtn = document.getElementById('copyPingCloseBtn');
+        const ready = check.ok && rawTok.length >= 12;
+        openBtn.disabled = !ready;
+        closeBtn.disabled = !ready;
+        hintEl.textContent = ready
+          ? '已準備好專屬手機捷徑打卡網址，點擊下方按鈕即可複製至 iPhone 捷徑或 Android MacroDroid。'
+          : '先填入上方 GAS 網址與金鑰後，即可在此複製「開啟 / 離開 Gemini App」自動化打卡網址。';
+      }
+
+      async function copyTextSafe(txt, msg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+          } else {
+            throw new Error('no clipboard');
+          }
+          document.getElementById('mobileShortcutHint').textContent = msg;
+        } catch {
+          document.getElementById('mobileShortcutHint').textContent = '無法自動存取剪貼簿，請確認瀏覽器權限或手動組合網址。';
+        }
+      }
+
+      async function gasPost(payload) {
+        const res = await fetch(app.cloudGasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: app.cloudGasToken, ...payload })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'GAS error');
+        return json;
+      }
+
+      function applyCloudSnapshot(snap) {
+        if (!snap || !snap.ok) return;
+        app.localMode = 'cloud';
+        app.cloudAgents = Array.isArray(snap.agents)
+          ? snap.agents.map((a, i) => ({ ...a, avatarVar: i % 4 }))
+          : [];
+        app.cloudQuota = snap.quota || null;
+        document.getElementById('cloudStatusText').textContent =
+          `☁️ 已連線雲端試算表 ・ 同步 ${app.cloudAgents.length} 位角色 ・ 最後更新 ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`;
+        updateHeaderAndStatusUI();
+        renderRosterList();
+      }
+
+      function stopAllConnections() {
+        if (eventSource) {
+          eventSource.close();
+          eventSource = null;
+        }
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+        if (cloudTimer) {
+          clearInterval(cloudTimer);
+          cloudTimer = null;
+        }
+      }
+
+      function disconnectAllModes(clearCloudFlag = false) {
+        stopAllConnections();
+        if (clearCloudFlag) {
+          app.cloudSyncEnabled = false;
+          savePrefs();
+        }
+        app.localMode = 'standalone';
+        document.getElementById('localStatusText').textContent = '目前為「單機互動模式」（未輪詢本機埠號）。';
+        document.getElementById('cloudStatusText').textContent = '雲端同步已暫停（目前顯示單機互動資料）。';
+        updateHeaderAndStatusUI();
+        renderRosterList();
+      }
+
+      async function pollCloudOnce() {
+        if (app.localMode !== 'cloud' && !app.cloudSyncEnabled) return;
+        try {
+          const snap = await gasPost({ action: 'state' });
+          applyCloudSnapshot(snap);
+        } catch (err) {
+          document.getElementById('cloudStatusText').textContent =
+            `雲端同步連線失敗（${err?.message || '請確認 GAS 網址與金鑰'}），暫停自動輪詢。`;
+          stopAllConnections();
+          app.localMode = 'standalone';
+          updateHeaderAndStatusUI();
+        }
+      }
+
+      async function connectCloud() {
+        stopAllConnections();
+        const rawUrl = document.getElementById('cloudUrlInput').value.trim();
+        const rawTok = document.getElementById('cloudTokenInput').value.trim();
+        const check = validateCloudGasUrl(rawUrl);
+        if (!check.ok) {
+          app.localMode = 'standalone';
+          document.getElementById('cloudStatusText').textContent = check.error;
+          updateHeaderAndStatusUI();
+          return;
+        }
+        if (!rawTok || rawTok.length < 12) {
+          app.localMode = 'standalone';
+          document.getElementById('cloudStatusText').textContent = '請輸入有效的 32 碼 OFFICE_TOKEN 金鑰（可於 GAS 執行 setupOfficeToken 取得）。';
+          updateHeaderAndStatusUI();
+          return;
+        }
+
+        app.cloudGasUrl = check.url;
+        app.cloudGasToken = rawTok;
+        app.cloudSyncEnabled = true;
+        app.localMode = 'connecting';
+        savePrefs();
+        updateMobileShortcutBox();
+        document.getElementById('cloudStatusText').textContent = '正在連線至 Google 雲端試算表…';
+        updateHeaderAndStatusUI();
+
+        try {
+          const snap = await gasPost({ action: 'state' });
+          applyCloudSnapshot(snap);
+          cloudTimer = setInterval(() => {
+            if (!document.hidden && app.localMode === 'cloud') {
+              pollCloudOnce();
+            }
+          }, 6000);
+        } catch (err) {
+          app.localMode = 'standalone';
+          app.cloudSyncEnabled = false;
+          savePrefs();
+          document.getElementById('cloudStatusText').textContent =
+            `雲端連線失敗（${err?.message || '金鑰不符或 GAS 尚未部署為所有人可存取'}），已切回單機模式。`;
+          updateHeaderAndStatusUI();
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && app.localMode === 'cloud') {
+          pollCloudOnce();
+        }
+      });
+
       function applyWatcherSnapshot(snap) {
         if (!snap || !snap.ok) return;
         app.localMode = 'live';
@@ -4197,22 +4977,13 @@ server.listen(PORT, HOST, () => {
       }
 
       function disconnectWatcher() {
-        if (eventSource) {
-          eventSource.close();
-          eventSource = null;
-        }
-        if (pollTimer) {
-          clearInterval(pollTimer);
-          pollTimer = null;
-        }
-        app.localMode = 'standalone';
-        document.getElementById('localStatusText').textContent = '已切換回「單機互動模式」（未輪詢本機埠號）。';
-        updateHeaderAndStatusUI();
-        renderRosterList();
+        disconnectAllModes(true);
       }
 
       async function connectWatcher() {
-        disconnectWatcher();
+        stopAllConnections();
+        app.cloudSyncEnabled = false;
+        savePrefs();
         const rawInput = (document.getElementById('watcherUrlInput').value || 'http://127.0.0.1:3899').replace(/\/+$/, '');
         const check = validateLocalWatcherUrl(rawInput);
         if (!check.ok) {
@@ -4274,6 +5045,59 @@ server.listen(PORT, HOST, () => {
         }
       }
 
+      document.getElementById('cloudUrlInput').value = app.cloudGasUrl;
+      document.getElementById('cloudTokenInput').value = app.cloudGasToken;
+      updateMobileShortcutBox();
+
+      document.getElementById('cloudUrlInput').addEventListener('input', updateMobileShortcutBox);
+      document.getElementById('cloudTokenInput').addEventListener('input', updateMobileShortcutBox);
+      document.getElementById('toggleTokenVisBtn').addEventListener('click', () => {
+        const inp = document.getElementById('cloudTokenInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('connectCloudBtn').addEventListener('click', connectCloud);
+      document.getElementById('disconnectCloudBtn').addEventListener('click', () => disconnectAllModes(true));
+      document.getElementById('clearCloudBtn').addEventListener('click', () => {
+        app.cloudGasUrl = '';
+        app.cloudGasToken = '';
+        app.cloudSyncEnabled = false;
+        document.getElementById('cloudUrlInput').value = '';
+        document.getElementById('cloudTokenInput').value = '';
+        updateMobileShortcutBox();
+        disconnectAllModes(true);
+        document.getElementById('cloudStatusText').textContent = '已清除此瀏覽器保存的 GAS 網址與金鑰。';
+      });
+
+      document.getElementById('copyPingOpenBtn').addEventListener('click', () => {
+        const u = validateCloudGasUrl(document.getElementById('cloudUrlInput').value.trim());
+        const tok = document.getElementById('cloudTokenInput').value.trim();
+        if (!u.ok || tok.length < 12) return;
+        const pingUrl = `${u.url}?token=${encodeURIComponent(tok)}&action=ping&state=thinking`;
+        copyTextSafe(pingUrl, '已複製「開啟 Gemini App → 思考中」打卡網址！');
+      });
+
+      document.getElementById('copyPingCloseBtn').addEventListener('click', () => {
+        const u = validateCloudGasUrl(document.getElementById('cloudUrlInput').value.trim());
+        const tok = document.getElementById('cloudTokenInput').value.trim();
+        if (!u.ok || tok.length < 12) return;
+        const pingUrl = `${u.url}?token=${encodeURIComponent(tok)}&action=ping&state=waiting`;
+        copyTextSafe(pingUrl, '已複製「離開 Gemini App → 等回覆」打卡網址！');
+      });
+
+      document.getElementById('downloadGasBtn').addEventListener('click', () => {
+        const src = document.getElementById('gas-source').textContent.trim() + '\n';
+        const blob = new Blob([src], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'gas-sync.gs';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 500);
+      });
+
       document.getElementById('watcherUrlInput').value = app.watcherUrl;
       document.getElementById('connectLocalBtn').addEventListener('click', connectWatcher);
       document.getElementById('disconnectLocalBtn').addEventListener('click', disconnectWatcher);
@@ -4334,6 +5158,8 @@ server.listen(PORT, HOST, () => {
 
       if (isLocalOrigin) {
         connectWatcher();
+      } else if (app.cloudSyncEnabled && app.cloudGasUrl && app.cloudGasToken) {
+        connectCloud();
       }
 
       requestAnimationFrame(renderFrame);

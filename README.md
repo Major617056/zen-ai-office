@@ -1,6 +1,6 @@
 # 築夢禪居 — 台灣禪風 2.5D 像素 AI 虛擬辦公室
 
-**0 張外部圖片、100% 純程式像素演算、雙模架構（單檔離線互動 + 本機即時 AI 對話監控）。**
+**0 張外部圖片、100% 純程式像素演算、三模架構（單檔離線互動 + ☁️ 雲端試算表同步 + 🔌 本機 CLI 監控）。**
 
 > 🌐 **公開線上體驗版 (GitHub Pages)**：https://major617056.github.io/zen-ai-office/
 
@@ -19,9 +19,16 @@
 2. 免安裝、免架設伺服器，即可：
    - 體驗台北／台灣各縣市的即時日夜天色、雲層與降雨變化
    - 點擊「⚙️ 調色與派工」抽屜自由調整木色／竹林／水色、切換寵物、開啟時間預覽滑桿
+   - 使用底部「📱 Gemini」快捷打卡按鈕一鍵切換手機 Gemini 狀態
    - 新增臨時 AI 對話專員、切換狀態（寫程式 / 思考 / 等回覆 / 打太極休憩）、記錄今日額度（跨日自動歸零）
 
-### 模式二：本機即時監控連線（Windows / macOS，自動偵測真實 AI 對話）
+### 模式二：☁️ 雲端即時同步（雲端 Antigravity ＋ 手機 Gemini App 推薦）
+1. 將 **`gas-sync.gs`** 部署至您個人的私人 Google 試算表 Apps Script，並執行 `setupOfficeToken` 取得專屬 32 碼隨機金鑰（完整步驟請見 **`GAS_雲端同步與手機Gemini設定指南.md`**）。
+2. 在公開網頁「⚙️ 調色與派工 → ☁️ 雲端與本機連線」填入 GAS 網址與金鑰（僅存於您裝置瀏覽器的 `localStorage`），即可在手機與電腦瀏覽器每 6 秒自動同步：
+   - 雲端 Antigravity 的真實工作狀態
+   - 手機 Gemini App 一鍵打卡或 iOS 捷徑／Android MacroDroid 自動開關連動
+
+### 模式三：🔌 本機即時監控連線（Windows / macOS，自動偵測電腦 CLI 對話）
 > **需求**：已安裝 [Node.js](https://nodejs.org/) 18 以上（無需 `npm install`，零第三方套件）。
 
 - **Windows**：雙擊執行 **`start-windows.bat`**
@@ -31,46 +38,13 @@
   node watcher.mjs
   ```
 
-啟動後會自動開啟 `http://127.0.0.1:3899`（也可直接從公開網頁 `https://major617056.github.io/zen-ai-office/` 點擊「🔌 本機連線與額度 → 連線本機監控」串接您個人電腦的 `127.0.0.1:3899`），每 2 秒掃描本機近期 AI 對話紀錄：
-- **Claude Code**（預設 `~/.claude/projects/**/*.jsonl`）
-- **Codex CLI**（預設 `~/.codex/sessions/**/*.jsonl`）
-- **Gemini CLI / Antigravity**（預設 `~/.gemini/` 近期對話紀錄）
-
-> 也可隨時透過環境變數自訂埠號、路徑或額外允許的網頁來源：  
-> `PORT=3899 ALLOWED_ORIGIN=https://example.com CLAUDE_DIR=... CODEX_DIR=... GEMINI_DIR=... node watcher.mjs`
-
----
-
-## 🔌 本機 HTTP Webhook API（進階整合）
-
-任何本機腳本或自動化流程都可將 AI 任務即時推送到辦公室畫面：
-
-```bash
-# 回報或更新一位 AI 員工狀態
-curl -X POST http://127.0.0.1:3899/api/report \
-  -H "Content-Type: application/json" \
-  -d '{
-    "id": "custom-1",
-    "name": "小嵐・策略分析",
-    "tool": "claude",
-    "zone": "dream",
-    "state": "coding",
-    "task": "驗證資產再平衡試算",
-    "tokensDelta": 1850
-  }'
-
-# 移除指定回報員工
-curl -X DELETE http://127.0.0.1:3899/api/agent/custom-1
-```
-
-- `zone` 支援：`dream`（築夢資產分析區）、`maker`（AI 創客工坊）、`brain`（第二大腦智庫）、`garden`（太極茶席與錦鯉中庭）
-- `state` 支援：`coding`（寫程式）、`thinking`（思考中）、`waiting`（等我回覆）、`resting`（打太極休憩）、`done`（已完成）
+啟動後會自動開啟 `http://127.0.0.1:3899`（也可從公開網頁 `https://major617056.github.io/zen-ai-office/` 點擊連線本機 `127.0.0.1:3899`），每 2 秒掃描本機近期 **Claude Code**、**Codex CLI** 與 **Gemini CLI / Antigravity** 對話狀態。
 
 ---
 
 ## 🔒 資安防護與隱私設計
-- **僅綁定本機迴路 `127.0.0.1` + Host 防 DNS Rebinding 檢查**：拒絕任何非 `127.0.0.1` / `localhost` 的 `Host` 標頭存取。
-- **嚴格 CORS 白名單**：僅接受 `http://127.0.0.1:*`、`http://localhost:*`、離線開檔 `null`、以及 `https://major617056.github.io`；未授權跨網域存取一律回傳 `403`。
-- **不讀不傳對話原文**：`watcher.mjs` 僅擷取狀態、工具類型、專案資料夾簡稱與 Token 統計數字，所有個人筆記、程式碼與對話內文皆不會離開本機或顯示在畫面上。
-- **前端嚴格 CSP 與零 `innerHTML`**：網頁內建 `Content-Security-Policy` 僅允許氣象 API（`api.open-meteo.com`）與本機 `127.0.0.1`/`localhost` 連線，並強制檢核本機連線位址，全程不使用 `innerHTML`、`eval` 或外部圖片／音檔。
-- **安全回應標頭與資源上限**：具備 `X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`、`X-Frame-Options: SAMEORIGIN`、SSE 連線與手動員工數量上限保護，以及優雅關機清理。
+- **公私完全分離**：公開網頁與 GitHub 專案內不含任何試算表 ID、金鑰、帳號或個人資料。
+- **GAS 專屬金鑰驗證**：`gas-sync.gs` 使用隨機 32 碼 `OFFICE_TOKEN` 進行恆定時間比對驗證，並以 `LockService` 保護並發寫入。
+- **本機防 DNS Rebinding + 嚴格 CORS 白名單**：`watcher.mjs` 僅綁定 `127.0.0.1`，驗證 `Host` 標頭，僅允許 `localhost`、`127.0.0.1`、`file://` 與 `https://major617056.github.io`。
+- **不讀不傳對話原文**：無論雲端狀態表或本機監控，僅記錄狀態、分區、簡短公開摘要與 Token 統計。
+- **前端嚴格 CSP 與零 `innerHTML`**：網頁內建 `Content-Security-Policy` 限制連線範圍，全程不使用 `innerHTML`、`eval` 或外部圖片／音檔。
