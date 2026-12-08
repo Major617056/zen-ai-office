@@ -1,0 +1,4343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.open-meteo.com http://127.0.0.1:* http://localhost:*; img-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <title>築夢禪居 — 台灣禪風 2.5D 像素 AI 辦公室</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      background: var(--background, #f3efe6);
+      color: var(--foreground, #1f2521);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* Top Status Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--card, #fffdf8);
+      border: 1px solid var(--border, #dcd4c3);
+      box-shadow: 0 2px 10px rgba(24, 32, 26, 0.05);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: rgba(31, 122, 99, 0.14);
+      color: var(--primary, #1f7a63);
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      border: 1px solid rgba(31, 122, 99, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .zero-img-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(31, 122, 99, 0.12);
+      color: var(--primary, #1f7a63);
+      border: 1px solid rgba(31, 122, 99, 0.28);
+      white-space: nowrap;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border, #dcd4c3);
+      background: var(--background, #f3efe6);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill.waiting-alert {
+      border-color: rgba(225, 72, 102, 0.55);
+      background: rgba(225, 72, 102, 0.12);
+      color: #c82b4d;
+      animation: pulseWait 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseWait {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 72, 102, 0.28); }
+      50% { box-shadow: 0 0 0 4px rgba(225, 72, 102, 0); }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border, #dcd4c3);
+      background: var(--card, #fffdf8);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--primary, #1f7a63);
+      background: rgba(31, 122, 99, 0.08);
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--primary, #1f7a63);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #1f7a63);
+    }
+
+    .btn-primary:hover {
+      background: #17614e;
+      border-color: #17614e;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+    .conn-dot.live { background: #16a34a; box-shadow: 0 0 6px rgba(22, 163, 74, 0.65); }
+    .conn-dot.connecting { background: #eab308; }
+
+    /* Pixel Stage Card */
+    .stage-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border, #dcd4c3);
+      background: #1a2328;
+      box-shadow: 0 8px 26px rgba(18, 28, 22, 0.12);
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 540 / 330;
+      max-height: 70vh;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #1a2328;
+    }
+
+    #officeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+
+    /* Overlay HUD Layer (legible >=12px labels) */
+    .hud-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hud-layer.hidden-labels .zone-tag,
+    .hud-layer.hidden-labels .agent-pill {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (min-width: 641px) {
+      .hud-layer.inspector-open .zone-tag[data-zone="maker"] {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    .zone-tag {
+      position: absolute;
+      transform: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(20, 28, 24, 0.72);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .zone-tag:hover {
+      background: rgba(31, 122, 99, 0.9);
+      transform: scale(1.03);
+    }
+
+    .agent-pill {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.92);
+      color: #18211b;
+      border: 1.5px solid #94a3b8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.26);
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .agent-pill:hover { transform: translate(-50%, -106%) scale(1.05); z-index: 5; }
+    .agent-pill[data-state="coding"] { border-color: #10b981; }
+    .agent-pill[data-state="thinking"] { border-color: #f59e0b; }
+    .agent-pill[data-state="waiting"] {
+      border-color: #e11d48;
+      background: #fff1f2;
+      color: #9f1239;
+    }
+    .agent-pill[data-state="resting"] { border-color: #64748b; opacity: 0.92; }
+    .agent-pill[data-state="done"] { border-color: #0ea5e9; }
+
+    .stage-caption {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 20, 0.68);
+      color: #e2e8f0;
+      white-space: nowrap;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Floating Inspector Card */
+    .inspector-card {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: min(310px, calc(100% - 24px));
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card, #fffdf8);
+      color: var(--foreground, #1f2521);
+      border: 1px solid var(--border, #dcd4c3);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+      z-index: 12;
+      display: none;
+    }
+
+    .inspector-card.open { display: block; }
+
+    .inspector-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inspector-meta {
+      font-size: 12px;
+      color: var(--muted-foreground, #5a645d);
+      margin-bottom: 8px;
+    }
+
+    .state-btn-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .state-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #dcd4c3);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .state-chip.active {
+      background: var(--primary, #1f7a63);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #1f7a63);
+    }
+
+    /* Bottom Quota & Quick Controls */
+    .bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--card, #fffdf8);
+      border: 1px solid var(--border, #dcd4c3);
+    }
+
+    .quota-block {
+      flex: 1 1 320px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .quota-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .quota-track {
+      height: 9px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .q-seg-claude { background: #1f7a63; height: 100%; transition: width 0.3s ease; }
+    .q-seg-codex { background: #0284c7; height: 100%; transition: width 0.3s ease; }
+    .q-seg-gemini { background: #d97706; height: 100%; transition: width 0.3s ease; }
+    .q-seg-custom { background: #64748b; height: 100%; transition: width 0.3s ease; }
+
+    .quota-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted-foreground, #5a645d);
+    }
+
+    .quick-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Slide-over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 20, 0.42);
+      z-index: 40;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      width: min(420px, 100vw);
+      height: 100%;
+      background: var(--card, #fffdf8);
+      color: var(--foreground, #1f2521);
+      border-left: 1px solid var(--border, #dcd4c3);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.24);
+    }
+
+    .drawer-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border, #dcd4c3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px 0;
+      border-bottom: 1px solid var(--border, #dcd4c3);
+      overflow-x: auto;
+    }
+
+    .drawer-tab {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 11px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      color: var(--muted-foreground, #5a645d);
+      white-space: nowrap;
+    }
+
+    .drawer-tab.active {
+      color: var(--primary, #1f7a63);
+      border-bottom-color: var(--primary, #1f7a63);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 14px; }
+    .tab-pane.active { display: flex; }
+
+    .panel-box {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border, #dcd4c3);
+      background: var(--background, #f3efe6);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .panel-box h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .field-row label {
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-ctrl, .select-ctrl {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #dcd4c3);
+      background: var(--card, #fffdf8);
+      font-size: 12px;
+    }
+
+    .range-ctrl {
+      width: 100%;
+      accent-color: var(--primary, #1f7a63);
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .preset-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border, #dcd4c3);
+      background: var(--card, #fffdf8);
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-btn.active {
+      border-color: var(--primary, #1f7a63);
+      background: rgba(31, 122, 99, 0.12);
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+    }
+
+    .agent-roster-card {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border, #dcd4c3);
+      background: var(--card, #fffdf8);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+
+    .code-snippet {
+      margin: 0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: #141c18;
+      color: #dcfce7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .muted { color: var(--muted-foreground, #5a645d); font-size: 12px; }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: 8px 8px 16px; }
+      .topbar { padding: 8px 10px; }
+      .zone-tag { font-size: 12px; padding: 1px 6px; }
+      .agent-pill { font-size: 12px; padding: 1px 6px; }
+      .stage-caption { display: none; }
+      .inspector-card {
+        position: static;
+        width: 100%;
+        border-radius: 0 0 14px 14px;
+        border-top: 1px solid var(--border, #dcd4c3);
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Compact Status Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">禪</div>
+        <h1 class="brand-title">築夢禪居・AI 虛擬辦公室</h1>
+        <span class="zero-img-badge">畫面圖片：0 張</span>
+      </div>
+
+      <div class="status-strip" aria-label="AI 員工即時狀態統計">
+        <span class="stat-pill" id="statCoding">💻 寫程式 0</span>
+        <span class="stat-pill" id="statThinking">💭 思考 0</span>
+        <span class="stat-pill" id="statWaiting">✋ 等回覆 0</span>
+        <span class="stat-pill" id="statResting">☯️ 休憩 0</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn btn-sm" id="weatherBadgeBtn" title="切換城市與氣象預覽">
+          <span id="weatherIcon">⛅</span>
+          <span id="weatherLabel">台北 --:--</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="connBadgeBtn" title="查看本機監控連線設定">
+          <span class="conn-dot" id="connDot"></span>
+          <span id="connLabel">單機互動</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="toggleHudBtn" title="顯示或隱藏畫布上的文字標籤">
+          👁️ 標籤
+        </button>
+        <button type="button" class="btn btn-sm btn-primary" id="openDrawerBtn">
+          ⚙️ 調色與派工
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2.5D Procedural Pixel Office Stage -->
+    <main class="stage-card">
+      <div class="stage-viewport" id="stageViewport">
+        <canvas id="officeCanvas" width="540" height="330" aria-label="台灣禪風 2.5D 像素 AI 辦公室畫布"></canvas>
+
+        <div class="hud-layer" id="hudLayer">
+          <button type="button" class="zone-tag" style="left: 10px; top: 10px;" data-zone="dream">📊 築夢資產分析區</button>
+          <button type="button" class="zone-tag" style="right: 10px; top: 10px;" data-zone="maker">⚡ AI 創客工坊</button>
+          <button type="button" class="zone-tag" style="left: 10px; bottom: 12%;" data-zone="brain">📚 第二大腦智庫</button>
+          <button type="button" class="zone-tag" style="right: 10px; bottom: 12%;" data-zone="garden">☯️ 太極茶席・錦鯉庭</button>
+          <div id="agentHudContainer"></div>
+        </div>
+
+        <div class="stage-caption" id="stageCaption">
+          點擊畫布上任一 AI 員工可即時指揮狀態，點擊池畔小動物可互動
+        </div>
+      </div>
+
+      <!-- Employee / Pet / Zone Quick Inspector -->
+      <section class="inspector-card" id="inspectorCard" aria-live="polite">
+        <div class="inspector-head">
+          <div>
+            <strong id="inspName" style="font-size:14px;">員工名稱</strong>
+            <div class="muted" id="inspSub">工具 / 分區</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="closeInspectorBtn" aria-label="關閉檢視卡">✕</button>
+        </div>
+        <div class="inspector-meta" id="inspStats">今日額度：0 tokens ・ 0 回合</div>
+        <div class="state-btn-grid" id="inspStateBtns">
+          <button type="button" class="state-chip" data-state="coding">💻 寫程式</button>
+          <button type="button" class="state-chip" data-state="thinking">💭 思考中</button>
+          <button type="button" class="state-chip" data-state="waiting">✋ 等回覆</button>
+          <button type="button" class="state-chip" data-state="resting">☯️ 打太極</button>
+          <button type="button" class="state-chip" data-state="done">✨ 完成</button>
+        </div>
+        <div class="field-row" style="margin-bottom:8px;">
+          <label for="inspTaskInput">當前任務備註</label>
+          <input type="text" id="inspTaskInput" class="input-ctrl" maxlength="40" placeholder="輸入任務重點..." />
+        </div>
+        <div style="display:flex; gap:6px; justify-content:space-between; align-items:center;">
+          <select id="inspZoneSelect" class="select-ctrl" aria-label="調整所屬分區" style="flex:1;">
+            <option value="dream">📊 築夢資產分析區</option>
+            <option value="maker">⚡ AI 創客工坊</option>
+            <option value="brain">📚 第二大腦智庫</option>
+            <option value="garden">☯️ 太極茶席中庭</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="inspDeleteBtn" style="color:#c82b4d; display:none;">移除</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Quota Bar & Quick Controls -->
+    <footer class="bottom-bar">
+      <div class="quota-block">
+        <div class="quota-top">
+          <span id="quotaSummary">📊 今日 AI 額度：0 / 500,000 tokens (0%)</span>
+          <span class="muted" id="quotaTurns">對話回合：0 回</span>
+        </div>
+        <div class="quota-track" aria-label="今日各模型額度比例條">
+          <div class="q-seg-claude" id="qBarClaude" style="width: 0%;"></div>
+          <div class="q-seg-codex" id="qBarCodex" style="width: 0%;"></div>
+          <div class="q-seg-gemini" id="qBarGemini" style="width: 0%;"></div>
+          <div class="q-seg-custom" id="qBarCustom" style="width: 0%;"></div>
+        </div>
+        <div class="quota-legend" id="quotaLegend">
+          <span>● Claude: 0</span>
+          <span>● Codex: 0</span>
+          <span>● Gemini: 0</span>
+          <span>● 自訂: 0</span>
+        </div>
+      </div>
+
+      <div class="quick-controls">
+        <button type="button" class="btn btn-sm btn-primary" id="quickAddAgentBtn">+ 開新 AI 對話</button>
+        <button type="button" class="btn btn-sm" id="quickWorkAllBtn">🚀 全員開工</button>
+        <button type="button" class="btn btn-sm" id="quickTaichiAllBtn">☯️ 全員打太極</button>
+        <button type="button" class="btn btn-sm" id="quickTimeCycleBtn" title="快速預覽晨光 / 正午 / 夕陽 / 夜燈">🕒 <span id="quickTimeText">實時</span></button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Slide-Over Customization & Dispatch Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+    <aside class="drawer-panel" role="dialog" aria-label="調色與派工控制台">
+      <div class="drawer-header">
+        <strong style="font-size:15px;">⚙️ 築夢禪居控制台</strong>
+        <button type="button" class="btn btn-sm" id="closeDrawerBtn">關閉 ✕</button>
+      </div>
+
+      <nav class="drawer-tabs" role="tablist">
+        <button type="button" class="drawer-tab active" data-tab="dispatch">🤖 AI 派工</button>
+        <button type="button" class="drawer-tab" data-tab="scene">🎨 場景參數</button>
+        <button type="button" class="drawer-tab" data-tab="local">🔌 本機連線與額度</button>
+      </nav>
+
+      <div class="drawer-body">
+        <!-- TAB 1: AI Dispatch -->
+        <div class="tab-pane active" id="pane-dispatch">
+          <div class="panel-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>自然作息聯動</h3>
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="scheduleToggle" checked />
+                依台灣時間作息
+              </label>
+            </div>
+            <p class="muted" style="margin:0;">
+              開啟後，休息中或午休（12:00–13:30）／下午茶（15:30–16:15）時段，閒置員工會自動走往太極石庭打太極或至茶席品茶；正在寫程式或等回覆的員工不受打擾。
+            </p>
+          </div>
+
+          <div class="panel-box">
+            <h3>+ 新增 AI 對話專員</h3>
+            <div class="grid-2">
+              <div class="field-row">
+                <label for="newAgentName">員工暱稱</label>
+                <input type="text" id="newAgentName" class="input-ctrl" placeholder="例如：小雲・回測" maxlength="18" />
+              </div>
+              <div class="field-row">
+                <label for="newAgentTool">模型工具</label>
+                <select id="newAgentTool" class="select-ctrl">
+                  <option value="claude">Claude</option>
+                  <option value="codex">Codex</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="custom">自訂助手</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="newAgentZone">駐點專區</label>
+                <select id="newAgentZone" class="select-ctrl">
+                  <option value="maker">⚡ AI 創客工坊</option>
+                  <option value="dream">📊 築夢資產分析區</option>
+                  <option value="brain">📚 第二大腦智庫</option>
+                  <option value="garden">☯️ 太極茶席中庭</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="newAgentState">初始狀態</label>
+                <select id="newAgentState" class="select-ctrl">
+                  <option value="coding">💻 寫程式</option>
+                  <option value="thinking">💭 思考中</option>
+                  <option value="waiting">✋ 等回覆</option>
+                  <option value="resting">☯️ 打太極休憩</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <label for="newAgentTask">指派任務說明</label>
+              <input type="text" id="newAgentTask" class="input-ctrl" placeholder="例如：整理雙週核心配置筆記" maxlength="36" />
+            </div>
+            <button type="button" class="btn btn-primary" id="addAgentSubmitBtn">+ 派駐進辦公室</button>
+          </div>
+
+          <div class="panel-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>目前在辦公室的 AI 員工</h3>
+              <span class="muted" id="rosterCountLabel">0 / 8 位</span>
+            </div>
+            <div id="agentRosterList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Scene & Parameters -->
+        <div class="tab-pane" id="pane-scene">
+          <div class="panel-box">
+            <h3>即時色票風格預設（免改程式碼）</h3>
+            <div class="grid-2" id="palettePresetGrid">
+              <button type="button" class="preset-btn active" data-preset="hinoki">
+                <span class="swatch" style="background:linear-gradient(135deg,#d8a870,#388e6c);"></span>檜木溫潤
+              </button>
+              <button type="button" class="preset-btn" data-preset="matcha">
+                <span class="swatch" style="background:linear-gradient(135deg,#c9b88a,#5a8f49);"></span>京都抹茶
+              </button>
+              <button type="button" class="preset-btn" data-preset="akamatsu">
+                <span class="swatch" style="background:linear-gradient(135deg,#b56b45,#c8883a);"></span>古都赤松
+              </button>
+              <button type="button" class="preset-btn" data-preset="sumi">
+                <span class="swatch" style="background:linear-gradient(135deg,#5a544e,#2d6a62);"></span>暮色墨竹
+              </button>
+            </div>
+
+            <div class="field-row">
+              <label for="sliderWood">木地板與建築色溫 <span id="valWood">0</span></label>
+              <input type="range" id="sliderWood" class="range-ctrl" min="-30" max="30" value="0" />
+            </div>
+            <div class="field-row">
+              <label for="sliderBamboo">竹林與植栽濃淡 <span id="valBamboo">0</span></label>
+              <input type="range" id="sliderBamboo" class="range-ctrl" min="-30" max="30" value="0" />
+            </div>
+            <div class="field-row">
+              <label for="sliderWater">錦鯉池水色明暗 <span id="valWater">0</span></label>
+              <input type="range" id="sliderWater" class="range-ctrl" min="-30" max="30" value="0" />
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>療癒小動物切換</h3>
+            <div class="grid-2" id="petSelectorGrid">
+              <button type="button" class="preset-btn" data-pet="shiba">🐕 柴犬・旺財</button>
+              <button type="button" class="preset-btn" data-pet="cat">🐈 橘貓・橘寶</button>
+              <button type="button" class="preset-btn" data-pet="capybara">🦫 水豚・柚子</button>
+              <button type="button" class="preset-btn active" data-pet="all">✨ 三隻全出動</button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>台灣即時時間與氣象設定</h3>
+            <div class="grid-2">
+              <div class="field-row">
+                <label for="citySelect">城市地點</label>
+                <select id="citySelect" class="select-ctrl">
+                  <option value="taipei">台北市</option>
+                  <option value="newtaipei">新北市</option>
+                  <option value="taoyuan">桃園市</option>
+                  <option value="hsinchu">新竹市</option>
+                  <option value="taichung">台中市</option>
+                  <option value="tainan">台南市</option>
+                  <option value="kaohsiung">高雄市</option>
+                  <option value="yilan">宜蘭縣</option>
+                  <option value="hualien">花蓮縣</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="weatherModeSelect">天候表現</label>
+                <select id="weatherModeSelect" class="select-ctrl">
+                  <option value="auto">自動即時氣象</option>
+                  <option value="clear">晴朗天藍</option>
+                  <option value="cloudy">多雲微風</option>
+                  <option value="rain">細雨落池</option>
+                  <option value="storm">午後雷雨</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="timeSlider">
+                時間光影預覽
+                <span id="timeSliderVal">即時時間</span>
+              </label>
+              <input type="range" id="timeSlider" class="range-ctrl" min="-1" max="1435" step="5" value="-1" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-sm" id="syncRealTimeBtn" style="flex:1;">🕒 回到現在台灣時間</button>
+              <button type="button" class="btn btn-sm" id="resetThemeBtn">↺ 重置參數</button>
+            </div>
+            <div class="muted" id="weatherDetailText">氣象來源：準備載入中…</div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Local Watcher & Quota -->
+        <div class="tab-pane" id="pane-local">
+          <div class="panel-box">
+            <h3>本機即時監控連線（127.0.0.1:3899）</h3>
+            <p class="muted" style="margin:0;">
+              支援跨平台 Windows / macOS 零依賴 Node.js 伺服器，自動偵測本機 Claude Code、Codex CLI 與 Gemini CLI / Antigravity 對話狀態。所有對話原文僅留存個人電腦，絕不上雲。
+            </p>
+            <div class="field-row">
+              <label for="watcherUrlInput">本機監控位址</label>
+              <input type="text" id="watcherUrlInput" class="input-ctrl" value="http://127.0.0.1:3899" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-primary" id="connectLocalBtn" style="flex:1;">🔌 連線本機監控</button>
+              <button type="button" class="btn" id="disconnectLocalBtn">切回單機</button>
+            </div>
+            <div class="muted" id="localStatusText">目前為「單機互動模式」（未輪詢本機埠號）。</div>
+          </div>
+
+          <div class="panel-box">
+            <h3>今日 AI 額度預算與記錄</h3>
+            <div class="grid-2">
+              <div class="field-row">
+                <label for="budgetInput">每日參考上限 (Tokens)</label>
+                <input type="number" id="budgetInput" class="input-ctrl" min="10000" step="50000" value="500000" />
+              </div>
+              <div class="field-row">
+                <label>&nbsp;</label>
+                <button type="button" class="btn" id="simAddTokensBtn">+12,000 測試額度</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm" id="resetQuotaBtn">歸零單機累積額度</button>
+          </div>
+
+          <div class="panel-box">
+            <h3>一鍵取得本機監控腳本</h3>
+            <p class="muted" style="margin:0;">
+              若您是直接打開這份單檔 HTML，可點下方按鈕直接下載 <code>watcher.mjs</code>，並於該資料夾執行啟動指令：
+            </p>
+            <button type="button" class="btn btn-primary" id="downloadWatcherBtn">⬇️ 下載 watcher.mjs (零依賴單檔)</button>
+            <pre class="code-snippet">node watcher.mjs</pre>
+            <p class="muted" style="margin:0;">
+              啟動後以瀏覽器開啟 <code>http://127.0.0.1:3899</code>，或於此分頁按下「連線本機監控」即可即時同步真實對話。
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Embedded watcher.mjs raw source for standalone offline 1-click download -->
+  <script id="watcher-source" type="text/plain">#!/usr/bin/env node
+/**
+ * 築夢禪居 — 本機 AI 辦公室即時監控伺服器 (Zero-Dependency Node.js ESM)
+ *
+ * 隱私承諾：
+ * - 僅綁定 127.0.0.1 (本機迴路)，絕不對外網開放。
+ * - 僅讀取對話狀態 (coding / thinking / waiting / resting)、模型名稱與今日 Token 統計，
+ *   絕不讀取或輸出任何對話原文、程式碼片段或個人機密內容。
+ */
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const HOST = '127.0.0.1';
+const PORT = Number.parseInt(process.env.PORT || '3899', 10) || 3899;
+const WATCHER_VERSION = '1.0.0';
+
+const CLAUDE_DIR = process.env.CLAUDE_DIR || path.join(os.homedir(), '.claude', 'projects');
+const CODEX_DIR = process.env.CODEX_DIR || path.join(os.homedir(), '.codex', 'sessions');
+const GEMINI_DIR = process.env.GEMINI_DIR || path.join(os.homedir(), '.gemini');
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MANUAL_TTL_MS = 15 * 60 * 1000;
+const SCAN_INTERVAL_MS = 2000;
+const MAX_MANUAL_AGENTS = 32;
+const MAX_SSE_CLIENTS = 16;
+const EXTRA_ALLOWED_ORIGINS = new Set(
+  String(process.env.ALLOWED_ORIGIN || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+);
+
+const VALID_STATES = new Set(['coding', 'thinking', 'waiting', 'resting', 'done']);
+const VALID_ZONES = new Set(['dream', 'maker', 'brain', 'garden']);
+
+const manualAgents = new Map();
+let manualTokensDate = getLocalDateKey();
+let manualTokensByTool = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+let manualTurnsToday = 0;
+
+let cachedSnapshot = null;
+let lastScanAt = 0;
+const sseClients = new Set();
+
+function getLocalDateKey(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function isTodayTimestamp(ts, fallbackMtimeMs) {
+  const today = getLocalDateKey();
+  if (typeof ts === 'number' && Number.isFinite(ts)) {
+    const ms = ts < 1e12 ? ts * 1000 : ts;
+    return getLocalDateKey(new Date(ms)) === today;
+  }
+  if (typeof ts === 'string' && ts.trim()) {
+    const parsed = Date.parse(ts);
+    if (!Number.isNaN(parsed)) {
+      return getLocalDateKey(new Date(parsed)) === today;
+    }
+  }
+  if (typeof fallbackMtimeMs === 'number') {
+    return getLocalDateKey(new Date(fallbackMtimeMs)) === today;
+  }
+  return false;
+}
+
+function resetDailyManualIfNeeded() {
+  const today = getLocalDateKey();
+  if (manualTokensDate !== today) {
+    manualTokensDate = today;
+    manualTokensByTool = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+    manualTurnsToday = 0;
+  }
+}
+
+function sanitizeLabel(raw, maxLen = 28) {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[<>]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function inferZone(project = '', tool = '') {
+  const p = String(project).toLowerCase();
+  if (/(dream|asset|wealth|finance|invest|stock|portfolio|築夢|資產|理財|投資)/.test(p)) {
+    return 'dream';
+  }
+  if (/(second-brain|brain|para|note|knowledge|vault|expense|card|doc|大腦|筆記|知識|記帳)/.test(p)) {
+    return 'brain';
+  }
+  if (/(garden|taichi|tea|庭園|太極|茶席)/.test(p)) {
+    return 'garden';
+  }
+  if (tool === 'gemini' && !p) return 'brain';
+  return 'maker';
+}
+
+function normalizeProjectName(rawName) {
+  let s = String(rawName || '').trim();
+  if (!s) return '本機工作區';
+  if (s.includes('/') || s.includes('\\')) {
+    const parts = s.split(/[\\/]+/).filter(Boolean);
+    s = parts[parts.length - 1] || s;
+  }
+  // Claude Code encodes paths like "-Users-name-projects-my-app"
+  if (s.startsWith('-') && s.includes('-')) {
+    const segs = s.split('-').filter(Boolean);
+    if (segs.length >= 2) {
+      s = segs.slice(-2).join('-');
+    } else if (segs.length === 1) {
+      s = segs[0];
+    }
+  }
+  return sanitizeLabel(s, 26) || '本機工作區';
+}
+
+function makeAgentDisplayName(tool, project, index) {
+  const prefixMap = {
+    claude: ['克勞德', '小嵐', '墨竹', '星瀾'],
+    codex: ['柯德斯', '阿翰', '青松', '追風'],
+    gemini: ['吉米尼', '玄曜', '清茶', '流雲'],
+    custom: ['協作員', '特派員', '小助手', '旅人']
+  };
+  const pool = prefixMap[tool] || prefixMap.custom;
+  const base = pool[index % pool.length];
+  const proj = sanitizeLabel(project, 18);
+  return proj ? `${base}・${proj}` : base;
+}
+
+function walkRecentFiles(rootDir, exts, maxDepth = 5, maxAgeMs = DAY_MS) {
+  const results = [];
+  if (!rootDir) return results;
+  let rootStat;
+  try {
+    rootStat = fs.statSync(rootDir);
+  } catch {
+    return results;
+  }
+  if (!rootStat.isDirectory()) return results;
+
+  const now = Date.now();
+  const stack = [{ dir: rootDir, depth: 0 }];
+
+  while (stack.length > 0) {
+    const { dir, depth } = stack.pop();
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const ent of entries) {
+      if (ent.name === 'node_modules' || ent.name === '.git') continue;
+      const fullPath = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        if (depth < maxDepth) {
+          stack.push({ dir: fullPath, depth: depth + 1 });
+        }
+      } else if (ent.isFile()) {
+        const ext = path.extname(ent.name).toLowerCase();
+        if (!exts.has(ext)) continue;
+        try {
+          const st = fs.statSync(fullPath);
+          if (now - st.mtimeMs <= maxAgeMs) {
+            results.push({ path: fullPath, mtimeMs: st.mtimeMs, size: st.size, dir });
+          }
+        } catch {
+          // ignore unreadable file
+        }
+      }
+    }
+  }
+  results.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return results;
+}
+
+function readTailText(filePath, fileSize, maxBytes = 262144) {
+  const bytesToRead = Math.min(fileSize, maxBytes);
+  if (bytesToRead <= 0) return '';
+  const start = Math.max(0, fileSize - bytesToRead);
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const buf = Buffer.allocUnsafe(bytesToRead);
+    const readBytes = fs.readSync(fd, buf, 0, bytesToRead, start);
+    let text = buf.subarray(0, readBytes).toString('utf8');
+    if (start > 0) {
+      const nl = text.indexOf('\n');
+      if (nl !== -1) text = text.slice(nl + 1);
+    }
+    return text;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function parseJsonLines(text) {
+  const out = [];
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || !trimmed.startsWith('{')) continue;
+    try {
+      out.push(JSON.parse(trimmed));
+    } catch {
+      // skip incomplete/malformed tail line
+    }
+  }
+  return out;
+}
+
+function extractUsageSum(usage) {
+  if (!usage || typeof usage !== 'object') return 0;
+  const input = Number(usage.input_tokens || usage.inputTokens || 0) || 0;
+  const output = Number(usage.output_tokens || usage.outputTokens || 0) || 0;
+  const cacheRead = Number(usage.cache_read_input_tokens || usage.cached_input_tokens || 0) || 0;
+  const cacheCreate = Number(usage.cache_creation_input_tokens || 0) || 0;
+  const total = Number(usage.total_tokens || usage.totalTokenCount || 0) || 0;
+  const summed = input + output + cacheRead + cacheCreate;
+  return Math.max(summed, total);
+}
+
+const CODING_TOOL_NAMES = new Set([
+  'write', 'edit', 'multiedit', 'bash', 'notebookedit',
+  'apply_patch', 'exec_command', 'local_shell_call', 'write_to_file',
+  'replace_file_content', 'run_command', 'shell'
+]);
+
+function scanClaudeSessions() {
+  const files = walkRecentFiles(CLAUDE_DIR, new Set(['.jsonl']), 4, DAY_MS).slice(0, 24);
+  const now = Date.now();
+  const agents = [];
+  let totalTokensToday = 0;
+  let totalTurnsToday = 0;
+
+  files.forEach((f, idx) => {
+    let text = '';
+    try {
+      text = readTailText(f.path, f.size, 262144);
+    } catch {
+      return;
+    }
+    const entries = parseJsonLines(text);
+    if (entries.length === 0) return;
+
+    const usageByMsg = new Map();
+    let anonymousUsage = 0;
+    let turns = 0;
+    let model = 'Claude';
+    let projectRaw = path.basename(f.dir);
+    let lastMeaningful = null;
+
+    for (const item of entries) {
+      if (item.cwd) projectRaw = item.cwd;
+      const msg = item.message || item;
+      if (msg && typeof msg.model === 'string' && msg.model) {
+        model = sanitizeLabel(msg.model, 24);
+      }
+
+      const todayFlag = isTodayTimestamp(item.timestamp || msg?.timestamp, f.mtimeMs);
+      if (todayFlag) {
+        if (item.type === 'user' || item.type === 'assistant' || msg?.role === 'user' || msg?.role === 'assistant') {
+          turns += 1;
+        }
+        const usageObj = msg?.usage || item.usage;
+        if (usageObj) {
+          const tok = extractUsageSum(usageObj);
+          const msgId = msg?.id || item.requestId || item.uuid;
+          if (msgId) {
+            usageByMsg.set(String(msgId), Math.max(usageByMsg.get(String(msgId)) || 0, tok));
+          } else {
+            anonymousUsage += tok;
+          }
+        }
+      }
+
+      if (item.type === 'user' || item.type === 'assistant' || item.type === 'tool_use' || msg?.role) {
+        lastMeaningful = item;
+      }
+    }
+
+    let fileTokens = anonymousUsage;
+    for (const val of usageByMsg.values()) fileTokens += val;
+    totalTokensToday += fileTokens;
+    totalTurnsToday += turns;
+
+    const ageSec = Math.max(0, Math.round((now - f.mtimeMs) / 1000));
+    let state = 'resting';
+    let hasToolUse = false;
+    let hasThinking = false;
+    let isAssistantTextEnd = false;
+    let isUserWait = false;
+
+    if (lastMeaningful) {
+      const msg = lastMeaningful.message || lastMeaningful;
+      const role = msg?.role || lastMeaningful.type;
+      const content = msg?.content;
+      const blocks = Array.isArray(content) ? content : [];
+      for (const b of blocks) {
+        if (b && b.type === 'tool_use') {
+          hasToolUse = true;
+          const tName = String(b.name || '').toLowerCase();
+          if (CODING_TOOL_NAMES.has(tName)) hasToolUse = true;
+        }
+        if (b && b.type === 'thinking') hasThinking = true;
+      }
+      if (lastMeaningful.type === 'tool_use') hasToolUse = true;
+      if (role === 'user') isUserWait = true;
+      if (role === 'assistant' && !hasToolUse) {
+        if (msg?.stop_reason === 'end_turn' || (!hasThinking && (typeof content === 'string' || blocks.some((b) => b?.type === 'text')))) {
+          isAssistantTextEnd = true;
+        }
+      }
+    }
+
+    if (hasToolUse && ageSec <= 25) {
+      state = 'coding';
+    } else if ((isUserWait || hasThinking) && ageSec <= 45) {
+      state = 'thinking';
+    } else if (isAssistantTextEnd && (lastMeaningful?.message?.stop_reason === 'end_turn' ? ageSec <= 600 : (ageSec > 45 && ageSec <= 600))) {
+      state = 'waiting';
+    } else if (ageSec <= 45) {
+      state = 'thinking';
+    } else if (ageSec <= 600) {
+      state = 'waiting';
+    } else {
+      state = 'resting';
+    }
+
+    const project = normalizeProjectName(projectRaw);
+    agents.push({
+      id: `claude-${path.basename(f.path, '.jsonl').slice(0, 14)}`,
+      name: makeAgentDisplayName('claude', project, idx),
+      tool: 'claude',
+      model,
+      project,
+      zone: inferZone(project, 'claude'),
+      state,
+      tokensToday: fileTokens,
+      turnsToday: turns,
+      updatedAt: new Date(f.mtimeMs).toISOString(),
+      elapsedSec: ageSec,
+      source: 'local'
+    });
+  });
+
+  return { agents, tokens: totalTokensToday, turns: totalTurnsToday };
+}
+
+function scanCodexSessions() {
+  const files = walkRecentFiles(CODEX_DIR, new Set(['.jsonl']), 5, DAY_MS).slice(0, 20);
+  const now = Date.now();
+  const agents = [];
+  let totalTokensToday = 0;
+  let totalTurnsToday = 0;
+
+  files.forEach((f, idx) => {
+    let text = '';
+    try {
+      text = readTailText(f.path, f.size, 262144);
+    } catch {
+      return;
+    }
+    const entries = parseJsonLines(text);
+    if (entries.length === 0) return;
+
+    let projectRaw = path.basename(f.dir);
+    let model = 'Codex';
+    let maxCumulativeTokens = 0;
+    let deltaTokens = 0;
+    let turns = 0;
+    let lastKind = 'unknown';
+
+    for (const item of entries) {
+      const payload = item.payload || item;
+      if (item.type === 'session_meta' && payload) {
+        if (payload.cwd) projectRaw = payload.cwd;
+        if (payload.model) model = sanitizeLabel(payload.model, 24);
+      }
+      if (payload?.model) model = sanitizeLabel(payload.model, 24);
+
+      const todayFlag = isTodayTimestamp(item.timestamp, f.mtimeMs);
+      if (todayFlag) {
+        if (item.type === 'event_msg' && payload?.type === 'token_count') {
+          const totalUsage = payload.info?.total_token_usage;
+          const lastUsage = payload.info?.last_token_usage;
+          if (totalUsage) {
+            maxCumulativeTokens = Math.max(maxCumulativeTokens, extractUsageSum(totalUsage));
+          } else if (lastUsage) {
+            deltaTokens += extractUsageSum(lastUsage);
+          }
+        } else if (item.usage || payload?.usage) {
+          deltaTokens += extractUsageSum(item.usage || payload.usage);
+        }
+
+        if (
+          payload?.type === 'user_message' ||
+          payload?.type === 'agent_message' ||
+          payload?.type === 'message' ||
+          item.type === 'user' ||
+          item.type === 'assistant'
+        ) {
+          turns += 1;
+        }
+      }
+
+      const kind = payload?.type || item.type || '';
+      if (kind && kind !== 'token_count' && kind !== 'session_meta') {
+        lastKind = String(kind).toLowerCase();
+      }
+      if (payload?.role === 'assistant' && kind === 'message') {
+        lastKind = 'agent_message';
+      } else if (payload?.role === 'user' && kind === 'message') {
+        lastKind = 'user_message';
+      }
+    }
+
+    const fileTokens = Math.max(maxCumulativeTokens, deltaTokens);
+    totalTokensToday += fileTokens;
+    totalTurnsToday += turns;
+
+    const ageSec = Math.max(0, Math.round((now - f.mtimeMs) / 1000));
+    let state = 'resting';
+    if (
+      (lastKind.includes('function_call') || lastKind.includes('exec_command') || lastKind.includes('shell') || lastKind.includes('patch') || lastKind === 'coding') &&
+      ageSec <= 25
+    ) {
+      state = 'coding';
+    } else if ((lastKind.includes('reasoning') || lastKind.includes('user_message') || lastKind === 'thinking') && ageSec <= 45) {
+      state = 'thinking';
+    } else if ((lastKind.includes('agent_message') || lastKind === 'waiting') && ageSec <= 600) {
+      state = 'waiting';
+    } else if (ageSec <= 45) {
+      state = 'thinking';
+    } else if (ageSec <= 600) {
+      state = 'waiting';
+    } else {
+      state = 'resting';
+    }
+
+    const project = normalizeProjectName(projectRaw);
+    agents.push({
+      id: `codex-${path.basename(f.path, '.jsonl').slice(0, 14)}`,
+      name: makeAgentDisplayName('codex', project, idx),
+      tool: 'codex',
+      model,
+      project,
+      zone: inferZone(project, 'codex'),
+      state,
+      tokensToday: fileTokens,
+      turnsToday: turns,
+      updatedAt: new Date(f.mtimeMs).toISOString(),
+      elapsedSec: ageSec,
+      source: 'local'
+    });
+  });
+
+  return { agents, tokens: totalTokensToday, turns: totalTurnsToday };
+}
+
+function scanGeminiSessions() {
+  const roots = [
+    path.join(GEMINI_DIR, 'tmp'),
+    path.join(GEMINI_DIR, 'antigravity', 'brain'),
+    path.join(GEMINI_DIR, 'jetski', 'brain')
+  ];
+  const files = [];
+  for (const r of roots) {
+    const found = walkRecentFiles(r, new Set(['.json', '.jsonl']), 5, DAY_MS);
+    for (const f of found) {
+      const base = path.basename(f.path);
+      if (base === 'transcript_full.jsonl') continue;
+      files.push(f);
+    }
+  }
+  files.sort((a, b) => b.mtimeMs - a.mtimeMs);
+
+  const now = Date.now();
+  const agents = [];
+  let totalTokensToday = 0;
+  let totalTurnsToday = 0;
+
+  files.slice(0, 18).forEach((f, idx) => {
+    const ext = path.extname(f.path).toLowerCase();
+    let entries = [];
+    let metaProject = '';
+    let metaModel = 'Gemini';
+    let fileTokens = 0;
+
+    try {
+      if (ext === '.jsonl') {
+        const text = readTailText(f.path, f.size, 131072);
+        entries = parseJsonLines(text);
+      } else {
+        if (f.size > 512 * 1024) return;
+        const raw = JSON.parse(fs.readFileSync(f.path, 'utf8'));
+        if (Array.isArray(raw)) {
+          entries = raw;
+        } else if (raw && typeof raw === 'object') {
+          if (raw.project || raw.workspace) metaProject = raw.project || raw.workspace;
+          if (raw.model) metaModel = sanitizeLabel(raw.model, 24);
+          if (raw.usage || raw.usageMetadata || raw.tokens) {
+            if (isTodayTimestamp(raw.updatedAt || raw.timestamp, f.mtimeMs)) {
+              fileTokens += extractUsageSum(raw.usage || raw.usageMetadata || { total_tokens: raw.tokens });
+            }
+          }
+          if (Array.isArray(raw.messages)) entries = raw.messages;
+          else if (Array.isArray(raw.history)) entries = raw.history;
+          else if (Array.isArray(raw.events)) entries = raw.events;
+          else entries = [raw];
+        }
+      }
+    } catch {
+      return;
+    }
+
+    if (entries.length === 0) return;
+
+    let turns = 0;
+    let lastItem = null;
+    for (const item of entries) {
+      if (!item || typeof item !== 'object') continue;
+      if (item.project || item.cwd) metaProject = item.project || item.cwd;
+      if (item.model) metaModel = sanitizeLabel(item.model, 24);
+      if (isTodayTimestamp(item.timestamp || item.createdAt, f.mtimeMs)) {
+        const r = String(item.role || item.type || '').toLowerCase();
+        if (r === 'user' || r === 'model' || r === 'assistant' || r === 'gemini') {
+          turns += 1;
+        }
+        const u = item.usage || item.usageMetadata;
+        if (u) fileTokens += extractUsageSum(u);
+        else if (typeof item.tokens === 'number') fileTokens += item.tokens;
+      }
+      lastItem = item;
+    }
+
+    if (turns === 0 && isTodayTimestamp(null, f.mtimeMs)) {
+      turns = Math.min(entries.length, 4);
+    }
+
+    totalTokensToday += fileTokens;
+    totalTurnsToday += turns;
+
+    const ageSec = Math.max(0, Math.round((now - f.mtimeMs) / 1000));
+    let state = 'resting';
+    const lastStr = JSON.stringify(lastItem || {}).slice(0, 1200).toLowerCase();
+    const hasTool = lastStr.includes('functioncall') || lastStr.includes('tool_use') || lastStr.includes('"state":"coding"');
+    const isWait = lastStr.includes('"state":"waiting"') || lastStr.includes('"role":"model"') || lastStr.includes('"role":"assistant"');
+    const isThink = lastStr.includes('"state":"thinking"') || lastStr.includes('"role":"user"');
+
+    if (hasTool && ageSec <= 25) state = 'coding';
+    else if (isThink && ageSec <= 45) state = 'thinking';
+    else if (isWait && ageSec <= 600) state = 'waiting';
+    else if (ageSec <= 45) state = 'thinking';
+    else if (ageSec <= 600) state = 'waiting';
+    else state = 'resting';
+
+    const fallbackDir = path.basename(f.dir);
+    const project = normalizeProjectName(metaProject || (fallbackDir === 'chats' || fallbackDir === 'logs' ? 'Gemini工作區' : fallbackDir));
+
+    agents.push({
+      id: `gemini-${path.basename(f.path, ext).slice(0, 14)}-${idx}`,
+      name: makeAgentDisplayName('gemini', project, idx),
+      tool: 'gemini',
+      model: metaModel,
+      project,
+      zone: inferZone(project, 'gemini'),
+      state,
+      tokensToday: fileTokens,
+      turnsToday: turns,
+      updatedAt: new Date(f.mtimeMs).toISOString(),
+      elapsedSec: ageSec,
+      source: 'local'
+    });
+  });
+
+  return { agents, tokens: totalTokensToday, turns: totalTurnsToday };
+}
+
+function collectState(force = false) {
+  const now = Date.now();
+  if (!force && cachedSnapshot && now - lastScanAt < SCAN_INTERVAL_MS) {
+    return cachedSnapshot;
+  }
+
+  resetDailyManualIfNeeded();
+
+  // Purge expired manual agents
+  for (const [id, entry] of manualAgents.entries()) {
+    if (entry.expiresAt && entry.expiresAt <= now) {
+      manualAgents.delete(id);
+    }
+  }
+
+  const claude = scanClaudeSessions();
+  const codex = scanCodexSessions();
+  const gemini = scanGeminiSessions();
+
+  const manualList = Array.from(manualAgents.values()).map((a) => ({
+    id: a.id,
+    name: a.name,
+    tool: a.tool,
+    model: a.model,
+    project: a.project,
+    zone: a.zone,
+    state: a.state,
+    task: a.task,
+    tokensToday: a.tokensToday,
+    turnsToday: a.turnsToday,
+    updatedAt: a.updatedAt,
+    elapsedSec: Math.max(0, Math.round((now - a.updatedMs) / 1000)),
+    source: 'webhook'
+  }));
+
+  const combined = [...manualList, ...claude.agents, ...codex.agents, ...gemini.agents];
+
+  // Prioritize active agents first, then most recently updated, capped at 8
+  const rank = { waiting: 0, coding: 1, thinking: 2, done: 3, resting: 4 };
+  combined.sort((a, b) => {
+    const rDiff = (rank[a.state] ?? 5) - (rank[b.state] ?? 5);
+    if (rDiff !== 0) return rDiff;
+    return a.elapsedSec - b.elapsedSec;
+  });
+
+  const activeAgents = combined.slice(0, 8);
+
+  const byTool = {
+    claude: {
+      tokens: claude.tokens + manualTokensByTool.claude,
+      turns: claude.turns,
+      agents: claude.agents.length
+    },
+    codex: {
+      tokens: codex.tokens + manualTokensByTool.codex,
+      turns: codex.turns,
+      agents: codex.agents.length
+    },
+    gemini: {
+      tokens: gemini.tokens + manualTokensByTool.gemini,
+      turns: gemini.turns,
+      agents: gemini.agents.length
+    },
+    custom: {
+      tokens: manualTokensByTool.custom,
+      turns: manualTurnsToday,
+      agents: manualList.length
+    }
+  };
+
+  const todayTokens = byTool.claude.tokens + byTool.codex.tokens + byTool.gemini.tokens + byTool.custom.tokens;
+  const todayTurns = byTool.claude.turns + byTool.codex.turns + byTool.gemini.turns + byTool.custom.turns;
+
+  cachedSnapshot = {
+    ok: true,
+    mode: 'local-live',
+    updatedAt: new Date(now).toISOString(),
+    agents: activeAgents,
+    quota: {
+      todayTokens,
+      todayTurns,
+      byTool
+    },
+    watcherVersion: WATCHER_VERSION
+  };
+  lastScanAt = now;
+  return cachedSnapshot;
+}
+
+function broadcastSse(snapshot) {
+  if (sseClients.size === 0) return;
+  const payload = `event: state\ndata: ${JSON.stringify(snapshot)}\n\n`;
+  for (const res of sseClients) {
+    try {
+      res.write(payload);
+    } catch {
+      sseClients.delete(res);
+    }
+  }
+}
+
+function isAllowedHost(hostHeader) {
+  if (typeof hostHeader !== 'string') return false;
+  return /^(127\.0\.0\.1|localhost)(:\d{1,5})?$/i.test(hostHeader.trim());
+}
+
+function isAllowedOrigin(origin) {
+  if (typeof origin !== 'string' || !origin) return false;
+  if (origin === 'null') return true;
+  if (origin === 'https://major617056.github.io') return true;
+  if (EXTRA_ALLOWED_ORIGINS.has(origin)) return true;
+  return /^https?:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/i.test(origin);
+}
+
+function setSecurityHeaders(res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+}
+
+function setCorsHeaders(req, res) {
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && isAllowedOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  }
+}
+
+function sendJson(req, res, status, data, skipCors = false) {
+  setSecurityHeaders(res);
+  if (!skipCors) setCorsHeaders(req, res);
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store'
+  });
+  res.end(body);
+}
+
+function readBodyJson(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > 65536) {
+        reject(new Error('Payload too large'));
+        req.destroy();
+        return;
+      }
+      raw += chunk.toString('utf8');
+    });
+    req.on('end', () => {
+      if (!raw.trim()) {
+        resolve({});
+        return;
+      }
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        reject(new Error('Invalid JSON'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  if (!isAllowedHost(req.headers.host)) {
+    sendJson(req, res, 403, { ok: false, error: 'Forbidden host' }, true);
+    return;
+  }
+
+  let reqUrl;
+  try {
+    reqUrl = new URL(req.url || '/', `http://${HOST}:${PORT}`);
+  } catch {
+    sendJson(req, res, 400, { ok: false, error: 'Invalid URL' }, true);
+    return;
+  }
+  const pathname = reqUrl.pathname;
+
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && origin.length > 0 && !isAllowedOrigin(origin)) {
+    if (req.method === 'OPTIONS' || pathname.startsWith('/api/')) {
+      sendJson(req, res, 403, { ok: false, error: 'Origin not allowed' }, true);
+      return;
+    }
+  }
+
+  if (req.method === 'OPTIONS') {
+    setSecurityHeaders(res);
+    setCorsHeaders(req, res);
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
+    const htmlPath = path.join(__dirname, 'index.html');
+    try {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      setSecurityHeaders(res);
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache'
+      });
+      res.end(html);
+    } catch {
+      sendJson(req, res, 404, { ok: false, error: 'index.html not found next to watcher.mjs' });
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/api/state') {
+    const snapshot = collectState(false);
+    sendJson(req, res, 200, snapshot);
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/api/events') {
+    if (sseClients.size >= MAX_SSE_CLIENTS) {
+      sendJson(req, res, 429, { ok: false, error: 'Too many event stream connections' });
+      return;
+    }
+    setSecurityHeaders(res);
+    setCorsHeaders(req, res);
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive'
+    });
+    const initial = collectState(false);
+    res.write(`event: state\ndata: ${JSON.stringify(initial)}\n\n`);
+    sseClients.add(res);
+    req.on('close', () => {
+      sseClients.delete(res);
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/report') {
+    try {
+      const body = await readBodyJson(req);
+      resetDailyManualIfNeeded();
+      const id = sanitizeLabel(String(body.id || `manual-${Date.now()}`), 36);
+      if (!id) {
+        sendJson(req, res, 400, { ok: false, error: 'Missing id' });
+        return;
+      }
+      const toolRaw = String(body.tool || 'custom').toLowerCase();
+      const tool = ['claude', 'codex', 'gemini', 'custom'].includes(toolRaw) ? toolRaw : 'custom';
+      const stateRaw = String(body.state || 'coding').toLowerCase();
+      const state = VALID_STATES.has(stateRaw) ? stateRaw : 'coding';
+      const project = sanitizeLabel(String(body.project || ''), 24);
+      const zoneRaw = String(body.zone || '').toLowerCase();
+      const zone = VALID_ZONES.has(zoneRaw) ? zoneRaw : inferZone(project, tool);
+      const tokensDelta = Math.max(0, Math.min(5000000, Number(body.tokensDelta || 0) || 0));
+
+      const existing = manualAgents.get(id);
+      if (!existing && manualAgents.size >= MAX_MANUAL_AGENTS) {
+        const oldestKey = manualAgents.keys().next().value;
+        if (oldestKey !== undefined) manualAgents.delete(oldestKey);
+      }
+
+      const now = Date.now();
+      if (tokensDelta > 0) {
+        manualTokensByTool[tool] = (manualTokensByTool[tool] || 0) + tokensDelta;
+      }
+      manualTurnsToday += 1;
+
+      const record = {
+        id,
+        name: sanitizeLabel(String(body.name || existing?.name || makeAgentDisplayName(tool, project, manualAgents.size)), 24),
+        tool,
+        model: sanitizeLabel(String(body.model || existing?.model || tool.toUpperCase()), 24),
+        project: project || existing?.project || '自訂工作區',
+        zone,
+        state,
+        task: sanitizeLabel(String(body.task ?? existing?.task ?? '處理專區任務中'), 48),
+        tokensToday: (existing?.tokensToday || 0) + tokensDelta,
+        turnsToday: (existing?.turnsToday || 0) + 1,
+        updatedAt: new Date(now).toISOString(),
+        updatedMs: now,
+        expiresAt: now + MANUAL_TTL_MS
+      };
+
+      manualAgents.set(id, record);
+      const snapshot = collectState(true);
+      broadcastSse(snapshot);
+      sendJson(req, res, 200, { ok: true, agent: record, state: snapshot });
+    } catch (err) {
+      sendJson(req, res, 400, { ok: false, error: err.message || 'Bad request' });
+    }
+    return;
+  }
+
+  if (req.method === 'DELETE' && pathname.startsWith('/api/agent/')) {
+    let id;
+    try {
+      id = decodeURIComponent(pathname.slice('/api/agent/'.length));
+    } catch {
+      sendJson(req, res, 400, { ok: false, error: 'Invalid agent ID encoding' });
+      return;
+    }
+    const existed = manualAgents.delete(id);
+    const snapshot = collectState(true);
+    broadcastSse(snapshot);
+    sendJson(req, res, 200, { ok: true, removed: existed, id, state: snapshot });
+    return;
+  }
+
+  sendJson(req, res, 404, { ok: false, error: 'Not Found' });
+});
+
+const scanTimer = setInterval(() => {
+  if (sseClients.size > 0) {
+    const snapshot = collectState(true);
+    broadcastSse(snapshot);
+  }
+}, SCAN_INTERVAL_MS);
+scanTimer.unref();
+
+function shutdown() {
+  clearInterval(scanTimer);
+  for (const res of sseClients) {
+    try {
+      res.end();
+    } catch {}
+  }
+  sseClients.clear();
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 1000).unref();
+}
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
+server.listen(PORT, HOST, () => {
+  console.log(`[築夢禪居 AI 辦公室] 本機監控已啟動：http://${HOST}:${PORT}`);
+  console.log(`[隱私安全] 僅綁定本機 127.0.0.1，並啟用 Host 與來源白名單驗證，對話原文不上雲。`);
+});
+</script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. CONSTANTS, CITIES, PALETTES & STATE
+      // =========================================================
+      const VW = 540;
+      const VH = 330;
+      const COLS = 18;
+      const ROWS = 16;
+      const ORIGIN_X = 258;
+      const ORIGIN_Y = 92;
+      const Z_STEP = 8;
+
+      const STORAGE_KEY = 'zen_ai_office_state_v1';
+
+      const CITIES = {
+        taipei:    { name: '台北市', lat: 25.033, lon: 121.565 },
+        newtaipei: { name: '新北市', lat: 25.012, lon: 121.465 },
+        taoyuan:   { name: '桃園市', lat: 24.993, lon: 121.301 },
+        hsinchu:   { name: '新竹市', lat: 24.813, lon: 120.967 },
+        taichung:  { name: '台中市', lat: 24.147, lon: 120.673 },
+        tainan:    { name: '台南市', lat: 22.999, lon: 120.227 },
+        kaohsiung: { name: '高雄市', lat: 22.627, lon: 120.301 },
+        yilan:     { name: '宜蘭縣', lat: 24.757, lon: 121.753 },
+        hualien:   { name: '花蓮縣', lat: 23.987, lon: 121.601 }
+      };
+
+      const PRESETS = {
+        hinoki: {
+          label: '檜木溫潤',
+          woodA: [216, 173, 120], woodB: [198, 152, 99], woodSeam: [162, 118, 70],
+          wallBase: [239, 232, 214], wallBeam: [122, 86, 52],
+          tatamiA: [188, 198, 142], tatamiB: [173, 184, 126], tatamiTrim: [56, 102, 72],
+          gravel: [232, 228, 218], gravelLine: [204, 198, 186],
+          bamboo: [72, 148, 86], bambooBright: [110, 188, 114],
+          waterTop: [54, 154, 150], waterDeep: [32, 112, 116],
+          veranda: [176, 130, 82], plinth: [110, 96, 84], rug: [48, 72, 98]
+        },
+        matcha: {
+          label: '京都抹茶',
+          woodA: [204, 182, 134], woodB: [186, 162, 116], woodSeam: [148, 128, 88],
+          wallBase: [236, 238, 222], wallBeam: [104, 88, 60],
+          tatamiA: [164, 186, 112], tatamiB: [148, 172, 98], tatamiTrim: [48, 92, 54],
+          gravel: [226, 228, 214], gravelLine: [194, 198, 180],
+          bamboo: [68, 142, 66], bambooBright: [118, 190, 96],
+          waterTop: [62, 158, 138], waterDeep: [36, 114, 104],
+          veranda: [162, 140, 96], plinth: [98, 102, 88], rug: [62, 96, 78]
+        },
+        akamatsu: {
+          label: '古都赤松',
+          woodA: [194, 130, 88], woodB: [176, 114, 74], woodSeam: [138, 82, 50],
+          wallBase: [242, 228, 212], wallBeam: [96, 56, 38],
+          tatamiA: [194, 188, 136], tatamiB: [178, 172, 120], tatamiTrim: [122, 58, 48],
+          gravel: [232, 222, 212], gravelLine: [202, 188, 176],
+          bamboo: [76, 138, 74], bambooBright: [126, 176, 98],
+          waterTop: [52, 142, 148], waterDeep: [32, 98, 110],
+          veranda: [154, 96, 62], plinth: [102, 84, 78], rug: [112, 56, 58]
+        },
+        sumi: {
+          label: '暮色墨竹',
+          woodA: [134, 118, 104], woodB: [118, 102, 88], woodSeam: [86, 74, 64],
+          wallBase: [204, 202, 194], wallBeam: [58, 54, 52],
+          tatamiA: [132, 148, 116], tatamiB: [118, 134, 102], tatamiTrim: [38, 76, 68],
+          gravel: [196, 198, 196], gravelLine: [164, 168, 166],
+          bamboo: [54, 122, 88], bambooBright: [86, 162, 118],
+          waterTop: [46, 126, 132], waterDeep: [26, 86, 98],
+          veranda: [102, 90, 80], plinth: [64, 66, 70], rug: [42, 56, 72]
+        }
+      };
+
+      const ZONES = {
+        dream: {
+          name: '築夢資產分析區',
+          seats: [{ x: 2, y: 3, deskX: 2, deskY: 2 }, { x: 5, y: 3, deskX: 5, deskY: 2 }]
+        },
+        maker: {
+          name: 'AI 創客工坊',
+          seats: [{ x: 9, y: 3, deskX: 9, deskY: 2 }, { x: 13, y: 3, deskX: 13, deskY: 2 }, { x: 14, y: 5, deskX: 14, deskY: 4 }]
+        },
+        brain: {
+          name: '第二大腦智庫',
+          seats: [{ x: 3, y: 10, deskX: 3, deskY: 9 }, { x: 3, y: 13, deskX: 3, deskY: 12 }]
+        },
+        garden: {
+          name: '太極茶席中庭',
+          seats: [{ x: 9, y: 8, deskX: 10, deskY: 8 }, { x: 11, y: 9, deskX: 10, deskY: 8 }]
+        }
+      };
+
+      const TAICHI_SPOTS = [{ x: 9, y: 11 }, { x: 10, y: 12 }, { x: 11, y: 11 }, { x: 10, y: 10 }];
+      const TEA_SPOTS = [{ x: 9, y: 8 }, { x: 11, y: 9 }];
+
+      const STATE_LABELS = {
+        coding:   { text: '寫程式', icon: '💻' },
+        thinking: { text: '思考中', icon: '💭' },
+        waiting:  { text: '等回覆', icon: '✋' },
+        resting:  { text: '休憩中', icon: '☯️' },
+        done:     { text: '已完成', icon: '✨' }
+      };
+
+      const TOOL_COLORS = {
+        claude: { shirt: [31, 122, 99],  hair: [38, 36, 44],  skin: [246, 210, 178], label: 'Claude' },
+        codex:  { shirt: [30, 114, 184], hair: [56, 44, 38],  skin: [244, 206, 172], label: 'Codex' },
+        gemini: { shirt: [212, 130, 38], hair: [28, 32, 46],  skin: [246, 212, 182], label: 'Gemini' },
+        custom: { shirt: [122, 92, 168], hair: [72, 52, 44],  skin: [242, 204, 174], label: '自訂' }
+      };
+
+      const DEFAULT_RESIDENTS = [
+        {
+          id: 'res-dream', name: '阿策・資產分析', tool: 'claude', model: 'Claude 4',
+          zone: 'dream', state: 'coding', task: '演算核心衛星資產配置曲線',
+          tokensToday: 42800, turnsToday: 16, source: 'demo', avatarVar: 0
+        },
+        {
+          id: 'res-maker1', name: '小碼・創客工程', tool: 'codex', model: 'Codex',
+          zone: 'maker', state: 'coding', task: '建置 2.5D 像素渲染模組',
+          tokensToday: 51400, turnsToday: 22, source: 'demo', avatarVar: 1
+        },
+        {
+          id: 'res-maker2', name: '思源・架構師', tool: 'claude', model: 'Claude 4',
+          zone: 'maker', state: 'waiting', task: '等待確認下一步互動介面設計',
+          tokensToday: 26300, turnsToday: 11, source: 'demo', avatarVar: 2
+        },
+        {
+          id: 'res-brain', name: '小智・知識秘書', tool: 'gemini', model: 'Gemini 2.5',
+          zone: 'brain', state: 'thinking', task: '整理 PARA 知識筆記與標籤關聯',
+          tokensToday: 31900, turnsToday: 14, source: 'demo', avatarVar: 3
+        }
+      ];
+
+      // =========================================================
+      // 2. APPLICATION STATE & PERSISTENCE
+      // =========================================================
+      const isLocalOrigin = location.protocol.startsWith('http') &&
+        (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+
+      function getTaipeiDateKey() {
+        try {
+          return new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Taipei',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).format(new Date());
+        } catch {
+          const d = new Date();
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+      }
+
+      const app = {
+        preset: 'hinoki',
+        woodShift: 0,
+        bambooShift: 0,
+        waterShift: 0,
+        petMode: 'all',
+        city: 'taipei',
+        weatherMode: 'auto',
+        weatherReal: { code: 1, temp: 24, condition: 'clear', label: '晴時多雲', source: '模擬' },
+        timePreviewMinutes: -1, // -1 = live Taiwan time
+        scheduleEnabled: true,
+        showHud: true,
+        budgetTokens: 500000,
+        standaloneQuotaDate: getTaipeiDateKey(),
+        standaloneTokensByTool: { claude: 69100, codex: 51400, gemini: 31900, custom: 0 },
+        standaloneTurns: 63,
+        watcherUrl: isLocalOrigin ? location.origin : 'http://127.0.0.1:3899',
+        localMode: isLocalOrigin ? 'connecting' : 'standalone', // standalone | connecting | live | error
+        localQuota: null,
+        localAgents: [],
+        demoAgents: structuredClone(DEFAULT_RESIDENTS),
+        selectedAgentId: null,
+        activeTab: 'dispatch',
+        lastWatcherMsg: '',
+        particles: [],
+        ripples: []
+      };
+
+      function resetStandaloneQuotaIfNewDay(shouldSave = false) {
+        const today = getTaipeiDateKey();
+        if (app.standaloneQuotaDate !== today) {
+          app.standaloneQuotaDate = today;
+          app.standaloneTokensByTool = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+          app.standaloneTurns = 0;
+          app.demoAgents.forEach((a) => {
+            a.tokensToday = 0;
+            a.turnsToday = 0;
+          });
+          if (shouldSave) savePrefs();
+        }
+      }
+
+      function loadSavedPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p.preset && PRESETS[p.preset]) app.preset = p.preset;
+          if (typeof p.woodShift === 'number') app.woodShift = p.woodShift;
+          if (typeof p.bambooShift === 'number') app.bambooShift = p.bambooShift;
+          if (typeof p.waterShift === 'number') app.waterShift = p.waterShift;
+          if (p.petMode) app.petMode = p.petMode;
+          if (p.city && CITIES[p.city]) app.city = p.city;
+          if (p.weatherMode) app.weatherMode = p.weatherMode;
+          if (typeof p.scheduleEnabled === 'boolean') app.scheduleEnabled = p.scheduleEnabled;
+          if (typeof p.showHud === 'boolean') app.showHud = p.showHud;
+          if (typeof p.budgetTokens === 'number' && p.budgetTokens >= 10000) app.budgetTokens = p.budgetTokens;
+          if (typeof p.standaloneQuotaDate === 'string') app.standaloneQuotaDate = p.standaloneQuotaDate;
+          if (p.standaloneTokensByTool) app.standaloneTokensByTool = p.standaloneTokensByTool;
+          if (typeof p.standaloneTurns === 'number') app.standaloneTurns = p.standaloneTurns;
+          if (Array.isArray(p.demoAgents) && p.demoAgents.length > 0) app.demoAgents = p.demoAgents;
+          resetStandaloneQuotaIfNewDay(false);
+        } catch {}
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            preset: app.preset,
+            woodShift: app.woodShift,
+            bambooShift: app.bambooShift,
+            waterShift: app.waterShift,
+            petMode: app.petMode,
+            city: app.city,
+            weatherMode: app.weatherMode,
+            scheduleEnabled: app.scheduleEnabled,
+            showHud: app.showHud,
+            budgetTokens: app.budgetTokens,
+            standaloneQuotaDate: app.standaloneQuotaDate,
+            standaloneTokensByTool: app.standaloneTokensByTool,
+            standaloneTurns: app.standaloneTurns,
+            demoAgents: app.demoAgents
+          }));
+        } catch {}
+      }
+
+      loadSavedPrefs();
+
+      // =========================================================
+      // 3. TAIWAN TIME & OPEN-METEO WEATHER
+      // =========================================================
+      function getTaiwanTimeInfo() {
+        if (app.timePreviewMinutes >= 0) {
+          const h = Math.floor(app.timePreviewMinutes / 60) % 24;
+          const m = app.timePreviewMinutes % 60;
+          return {
+            hour: h,
+            minute: m,
+            hourFloat: h + m / 60,
+            str: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
+            isPreview: true
+          };
+        }
+        try {
+          const parts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Taipei',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).formatToParts(new Date());
+          const h = Number(parts.find((x) => x.type === 'hour')?.value || 12) % 24;
+          const m = Number(parts.find((x) => x.type === 'minute')?.value || 0);
+          return {
+            hour: h,
+            minute: m,
+            hourFloat: h + m / 60,
+            str: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
+            isPreview: false
+          };
+        } catch {
+          const d = new Date();
+          return {
+            hour: d.getHours(),
+            minute: d.getMinutes(),
+            hourFloat: d.getHours() + d.getMinutes() / 60,
+            str: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+            isPreview: false
+          };
+        }
+      }
+
+      function mapWmoCode(code) {
+        if (code === 0) return { condition: 'clear', label: '晴朗', icon: '☀️' };
+        if (code >= 1 && code <= 3) return { condition: 'cloudy', label: '多雲', icon: '⛅' };
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { condition: 'rain', label: '微雨', icon: '🌧️' };
+        if (code >= 95) return { condition: 'storm', label: '雷雨', icon: '⛈️' };
+        if (code >= 45 && code <= 48) return { condition: 'cloudy', label: '薄霧', icon: '🌫️' };
+        return { condition: 'clear', label: '晴朗', icon: '🌤️' };
+      }
+
+      function getEffectiveWeather() {
+        const t = getTaiwanTimeInfo();
+        const isNight = t.hourFloat < 5.7 || t.hourFloat >= 18.4;
+        if (app.weatherMode !== 'auto') {
+          const map = {
+            clear:  { condition: 'clear',  label: '晴朗', icon: isNight ? '🌙' : '☀️' },
+            cloudy: { condition: 'cloudy', label: '多雲', icon: isNight ? '☁️' : '⛅' },
+            rain:   { condition: 'rain',   label: '細雨', icon: '🌧️' },
+            storm:  { condition: 'storm',  label: '雷雨', icon: '⛈️' }
+          };
+          return { ...map[app.weatherMode], temp: app.weatherReal.temp, source: '手動預覽' };
+        }
+        const cond = app.weatherReal.condition;
+        let icon = app.weatherReal.icon || '⛅';
+        if (isNight && cond === 'clear') icon = '🌙';
+        return { condition: cond, label: app.weatherReal.label, icon, temp: app.weatherReal.temp, source: app.weatherReal.source };
+      }
+
+      async function fetchCityWeather() {
+        const c = CITIES[app.city] || CITIES.taipei;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code&timezone=Asia%2FTaipei`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 2500);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('HTTP');
+          const json = await res.json();
+          const cur = json.current || {};
+          const mapped = mapWmoCode(Number(cur.weather_code ?? 1));
+          app.weatherReal = {
+            code: Number(cur.weather_code ?? 1),
+            temp: Math.round(Number(cur.temperature_2m ?? 24)),
+            condition: mapped.condition,
+            label: mapped.label,
+            icon: mapped.icon,
+            source: 'Open-Meteo 即時'
+          };
+        } catch {
+          clearTimeout(timer);
+          // Silent smooth fallback when offline or blocked by strict sandbox CSP
+          const h = getTaiwanTimeInfo().hour;
+          const baseTemp = app.city === 'kaohsiung' || app.city === 'tainan' ? 26 : 23;
+          const tempAdj = (h >= 11 && h <= 15) ? 3 : (h < 6 || h > 20 ? -2 : 0);
+          const simCond = (h >= 14 && h <= 16 && app.city === 'yilan') ? 'rain' : (h >= 13 && h <= 17 ? 'cloudy' : 'clear');
+          const mapped = simCond === 'rain'
+            ? { condition: 'rain', label: '微雨', icon: '🌧️' }
+            : simCond === 'cloudy'
+              ? { condition: 'cloudy', label: '晴時多雲', icon: '⛅' }
+              : { condition: 'clear', label: '晴朗', icon: '☀️' };
+          app.weatherReal = {
+            code: 1,
+            temp: baseTemp + tempAdj,
+            condition: mapped.condition,
+            label: mapped.label,
+            icon: mapped.icon,
+            source: '離線平滑模擬'
+          };
+        }
+        updateHeaderAndStatusUI();
+      }
+
+      // =========================================================
+      // 4. FLOOR GRID, WALKABILITY & BFS PATHFINDING
+      // =========================================================
+      const FLOOR_TYPE = Array.from({ length: COLS }, () => Array(ROWS).fill('wood'));
+      const WALKABLE = Array.from({ length: COLS }, () => Array(ROWS).fill(true));
+
+      function initFloorMap() {
+        for (let gx = 0; gx < COLS; gx++) {
+          for (let gy = 0; gy < ROWS; gy++) {
+            FLOOR_TYPE[gx][gy] = 'wood';
+            WALKABLE[gx][gy] = true;
+
+            // Zone 3: Tatami floor (gx 1..6, gy 7..14)
+            if (gx >= 1 && gx <= 6 && gy >= 7 && gy <= 14) {
+              FLOOR_TYPE[gx][gy] = 'tatami';
+            }
+            // Zone 4: Engawa border + open Zen garden
+            if (gx >= 8 && gy >= 7) {
+              if (gx === 8 || gy === 7) FLOOR_TYPE[gx][gy] = 'veranda';
+              else FLOOR_TYPE[gx][gy] = 'moss';
+            }
+            // Taichi dry gravel court (gx 9..11, gy 10..13)
+            if (gx >= 9 && gx <= 11 && gy >= 10 && gy <= 13) {
+              FLOOR_TYPE[gx][gy] = 'gravel';
+            }
+            // Tea veranda platform (gx 9..11, gy 8..9)
+            if (gx >= 9 && gx <= 11 && gy >= 8 && gy <= 9) {
+              FLOOR_TYPE[gx][gy] = 'veranda';
+            }
+            // Koi pond (gx 12..15, gy 9..13)
+            if (gx >= 12 && gx <= 15 && gy >= 9 && gy <= 13) {
+              FLOOR_TYPE[gx][gy] = 'pond';
+              WALKABLE[gx][gy] = false;
+            }
+            // Perimeter back walls occupy gx=0 / gy=0 edges slightly, keep walkable inside >=1
+            if (gx === 0 || gy === 0) WALKABLE[gx][gy] = false;
+          }
+        }
+
+        // Mark furniture footprints unwalkable
+        const blocked = [
+          // Zone 1 Desks + planter
+          [2, 2], [3, 2], [5, 2], [6, 2], [1, 5],
+          // Zone 2 Desks + server rack
+          [9, 2], [10, 2], [13, 2], [14, 2], [14, 4], [15, 4], [16, 1],
+          // Zone 3 Bookshelves, whiteboard, desks
+          [1, 8], [1, 9], [1, 10], [1, 11], [1, 13], [3, 9], [4, 9], [3, 12], [4, 12],
+          // Zone 4 Tea table, stone lanterns, bamboo clumps
+          [10, 8], [9, 9], [15, 8], [16, 7], [16, 10], [16, 13], [15, 14], [9, 14]
+        ];
+        for (const [bx, by] of blocked) {
+          if (WALKABLE[bx]) WALKABLE[bx][by] = false;
+        }
+      }
+      initFloorMap();
+
+      function findPath(sx, sy, tx, ty) {
+        const x0 = Math.max(1, Math.min(COLS - 1, Math.round(sx)));
+        const y0 = Math.max(1, Math.min(ROWS - 1, Math.round(sy)));
+        const x1 = Math.max(1, Math.min(COLS - 1, Math.round(tx)));
+        const y1 = Math.max(1, Math.min(ROWS - 1, Math.round(ty)));
+        if (x0 === x1 && y0 === y1) return [];
+        if (!WALKABLE[x1]?.[y1]) return [{ x: x1, y: y1 }];
+
+        const queue = [[x0, y0]];
+        const cameFrom = new Map();
+        const key = (x, y) => `${x},${y}`;
+        cameFrom.set(key(x0, y0), null);
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+        while (queue.length > 0) {
+          const [cx, cy] = queue.shift();
+          if (cx === x1 && cy === y1) break;
+          for (const [dx, dy] of dirs) {
+            const nx = cx + dx;
+            const ny = cy + dy;
+            if (nx < 1 || nx >= COLS || ny < 1 || ny >= ROWS) continue;
+            if (!WALKABLE[nx][ny] && !(nx === x1 && ny === y1)) continue;
+            const k = key(nx, ny);
+            if (!cameFrom.has(k)) {
+              cameFrom.set(k, [cx, cy]);
+              queue.push([nx, ny]);
+            }
+          }
+        }
+
+        if (!cameFrom.has(key(x1, y1))) return [];
+        const path = [];
+        let cur = [x1, y1];
+        while (cur && !(cur[0] === x0 && cur[1] === y0)) {
+          path.push({ x: cur[0], y: cur[1] });
+          cur = cameFrom.get(key(cur[0], cur[1]));
+        }
+        path.reverse();
+        return path;
+      }
+
+      // =========================================================
+      // 5. AGENTS, NATURAL SCHEDULE & PETS SIMULATION
+      // =========================================================
+      const runtimeActors = new Map(); // id -> { gx, gy, path, targetX, targetY, seatIdx, activity, bobPhase }
+      const petsState = {
+        shiba:    { id: 'pet-shiba',    name: '柴犬・旺財', kind: 'shiba',    gx: 7,  gy: 7,  path: [], waitTimer: 1.5, facing: 1,  mood: '巡邏中' },
+        cat:      { id: 'pet-cat',      name: '橘貓・橘寶', kind: 'cat',      gx: 8,  gy: 9,  path: [], waitTimer: 3.0, facing: -1, mood: '打盹曬太陽' },
+        capybara: { id: 'pet-capybara', name: '水豚・柚子', kind: 'capybara', gx: 11, gy: 13, path: [], waitTimer: 4.5, facing: 1,  mood: '發呆賞錦鯉' }
+      };
+
+      const koiList = [
+        { cx: 13.0, cy: 10.2, rx: 0.75, ry: 0.65, speed: 0.62, phase: 0.0, colA: [236, 78, 48],  colB: [252, 248, 240] },
+        { cx: 14.3, cy: 11.4, rx: 0.70, ry: 0.80, speed: 0.50, phase: 1.8, colA: [244, 184, 42], colB: [255, 232, 136] },
+        { cx: 13.4, cy: 12.1, rx: 0.80, ry: 0.55, speed: 0.70, phase: 3.1, colA: [250, 246, 238], colB: [228, 66, 46] },
+        { cx: 14.4, cy: 10.1, rx: 0.60, ry: 0.60, speed: 0.55, phase: 4.5, colA: [234, 96, 36],  colB: [38, 40, 44] },
+        { cx: 12.9, cy: 11.4, rx: 0.55, ry: 0.90, speed: 0.45, phase: 5.4, colA: [248, 206, 82], colB: [252, 248, 242] }
+      ];
+
+      function getCombinedAgents() {
+        const byId = new Map();
+        if (app.localMode === 'live' && app.localAgents.length > 0) {
+          for (const a of app.localAgents) {
+            if (a && a.id) byId.set(a.id, a);
+          }
+          for (const d of app.demoAgents) {
+            if (d && d.id && d.source === 'manual' && !byId.has(d.id)) {
+              byId.set(d.id, d);
+            }
+          }
+        } else {
+          for (const d of app.demoAgents) {
+            if (d && d.id && !byId.has(d.id)) byId.set(d.id, d);
+          }
+        }
+        return Array.from(byId.values()).slice(0, 8);
+      }
+
+      function computeSeatAssignments(agents) {
+        const usedPerZone = { dream: 0, maker: 0, brain: 0, garden: 0 };
+        const map = new Map();
+        agents.forEach((ag, idx) => {
+          const z = ZONES[ag.zone] ? ag.zone : 'maker';
+          const seats = ZONES[z].seats;
+          const sIdx = usedPerZone[z]++;
+          const seat = seats[sIdx % seats.length];
+          map.set(ag.id, { seat, orderInZone: sIdx, globalIdx: idx });
+        });
+        return map;
+      }
+
+      function getEffectiveActivity(agent, globalIdx) {
+        const t = getTaiwanTimeInfo();
+        const h = t.hourFloat;
+        // Coding or waiting never gets pulled away by schedule
+        if (agent.state === 'coding' || agent.state === 'waiting' || agent.state === 'thinking') {
+          return agent.state;
+        }
+        if (agent.state === 'done') return 'done';
+
+        // resting
+        if (!app.scheduleEnabled) return 'taichi';
+        if (h >= 12.0 && h < 13.5) return 'tea'; // Lunch bento at tea pavilion
+        if (h >= 15.5 && h < 16.3) return 'tea'; // Afternoon tea break
+        return (globalIdx % 3 === 2) ? 'tea' : 'taichi';
+      }
+
+      function syncAgentsAndMove(dt, nowSec) {
+        const agents = getCombinedAgents();
+        const assignments = computeSeatAssignments(agents);
+        const activeIds = new Set(agents.map((a) => a.id));
+
+        for (const id of runtimeActors.keys()) {
+          if (!activeIds.has(id)) runtimeActors.delete(id);
+        }
+
+        // Natural break slot for demo schedule: during lunch/tea, idle or resting staff go to tea/taichi
+        const t = getTaiwanTimeInfo();
+        const isLunchOrTea = app.scheduleEnabled && ((t.hourFloat >= 12.0 && t.hourFloat < 13.5) || (t.hourFloat >= 15.5 && t.hourFloat < 16.3));
+
+        agents.forEach((ag, idx) => {
+          const assign = assignments.get(ag.id);
+          let actor = runtimeActors.get(ag.id);
+          if (!actor) {
+            actor = {
+              gx: assign.seat.x,
+              gy: assign.seat.y,
+              path: [],
+              targetX: assign.seat.x,
+              targetY: assign.seat.y,
+              activity: 'coding',
+              bobPhase: idx * 1.4
+            };
+            runtimeActors.set(ag.id, actor);
+          }
+
+          let act = getEffectiveActivity(ag, idx);
+          if (isLunchOrTea && ag.source === 'demo' && ag.state !== 'waiting' && idx % 2 === 1) {
+            act = 'tea';
+          }
+          actor.activity = act;
+
+          let tx = assign.seat.x;
+          let ty = assign.seat.y;
+          if (act === 'taichi') {
+            const spot = TAICHI_SPOTS[idx % TAICHI_SPOTS.length];
+            tx = spot.x;
+            ty = spot.y;
+          } else if (act === 'tea') {
+            const spot = TEA_SPOTS[idx % TEA_SPOTS.length];
+            tx = spot.x;
+            ty = spot.y;
+          }
+
+          if (actor.targetX !== tx || actor.targetY !== ty) {
+            actor.targetX = tx;
+            actor.targetY = ty;
+            actor.path = findPath(actor.gx, actor.gy, tx, ty);
+          }
+
+          if (actor.path.length > 0) {
+            const next = actor.path[0];
+            const dx = next.x - actor.gx;
+            const dy = next.y - actor.gy;
+            const dist = Math.hypot(dx, dy);
+            const speed = 2.1 * dt;
+            if (dist <= speed) {
+              actor.gx = next.x;
+              actor.gy = next.y;
+              actor.path.shift();
+            } else {
+              actor.gx += (dx / dist) * speed;
+              actor.gy += (dy / dist) * speed;
+            }
+          }
+        });
+
+        // Move Pets
+        const petTargets = {
+          shiba:    [{ x: 7, y: 6 }, { x: 8, y: 10 }, { x: 4, y: 8 }, { x: 7, y: 3 }, { x: 11, y: 7 }],
+          cat:      [{ x: 8, y: 9 }, { x: 6, y: 11 }, { x: 2, y: 11 }, { x: 9, y: 8 }],
+          capybara: [{ x: 11, y: 13 }, { x: 11, y: 11 }, { x: 15, y: 14 }, { x: 12, y: 8 }]
+        };
+
+        for (const [k, pet] of Object.entries(petsState)) {
+          if (app.petMode !== 'all' && app.petMode !== k) continue;
+          if (pet.path.length > 0) {
+            const next = pet.path[0];
+            const dx = next.x - pet.gx;
+            const dy = next.y - pet.gy;
+            const dist = Math.hypot(dx, dy);
+            const spd = (k === 'capybara' ? 0.65 : k === 'cat' ? 0.95 : 1.35) * dt;
+            if (dx - dy !== 0) pet.facing = (dx - dy) >= 0 ? 1 : -1;
+            if (dist <= spd) {
+              pet.gx = next.x;
+              pet.gy = next.y;
+              pet.path.shift();
+            } else {
+              pet.gx += (dx / dist) * spd;
+              pet.gy += (dy / dist) * spd;
+            }
+          } else {
+            pet.waitTimer -= dt;
+            if (pet.waitTimer <= 0) {
+              pet.waitTimer = k === 'capybara' ? 6.5 : 3.8 + Math.random() * 3;
+              const spots = petTargets[k];
+              const pick = spots[Math.floor(Math.random() * spots.length)];
+              pet.path = findPath(pet.gx, pet.gy, pick.x, pick.y);
+            }
+          }
+        }
+
+        // Periodic Koi ripples & tea steam particles
+        if (Math.random() < dt * 1.1) {
+          const k = koiList[Math.floor(Math.random() * koiList.length)];
+          const ang = nowSec * k.speed + k.phase;
+          const kx = k.cx + Math.cos(ang) * k.rx;
+          const ky = k.cy + Math.sin(ang) * k.ry;
+          app.ripples.push({ gx: kx, gy: ky, r: 1, maxR: 7, alpha: 0.7 });
+        }
+        const weather = getEffectiveWeather();
+        if (weather.condition === 'rain' || weather.condition === 'storm') {
+          if (Math.random() < dt * 8) {
+            app.ripples.push({
+              gx: 12.2 + Math.random() * 3.4,
+              gy: 9.2 + Math.random() * 4.2,
+              r: 0.8,
+              maxR: 5,
+              alpha: 0.6
+            });
+          }
+        }
+        for (let i = app.ripples.length - 1; i >= 0; i--) {
+          app.ripples[i].r += dt * 4.5;
+          app.ripples[i].alpha -= dt * 0.45;
+          if (app.ripples[i].alpha <= 0 || app.ripples[i].r >= app.ripples[i].maxR) {
+            app.ripples.splice(i, 1);
+          }
+        }
+
+        for (let i = app.particles.length - 1; i >= 0; i--) {
+          const p = app.particles[i];
+          p.y += p.vy * dt;
+          p.x += Math.sin(nowSec * 3 + p.seed) * dt * 2.5;
+          p.life -= dt;
+          if (p.life <= 0) app.particles.splice(i, 1);
+        }
+      }
+
+      // =========================================================
+      // 6. PURE PROCEDURAL 2.5D PIXEL RENDERING ENGINE
+      // =========================================================
+      const canvas = document.getElementById('officeCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const imgData = ctx.createImageData(VW, VH);
+      const pxBuf = imgData.data;
+
+      function clamp(v, lo = 0, hi = 255) {
+        return v < lo ? lo : v > hi ? hi : v | 0;
+      }
+
+      function mixCol(c1, c2, t) {
+        const k = t < 0 ? 0 : t > 1 ? 1 : t;
+        return [
+          (c1[0] + (c2[0] - c1[0]) * k) | 0,
+          (c1[1] + (c2[1] - c1[1]) * k) | 0,
+          (c1[2] + (c2[2] - c1[2]) * k) | 0
+        ];
+      }
+
+      function shade(c, mul) {
+        return [clamp(c[0] * mul), clamp(c[1] * mul), clamp(c[2] * mul)];
+      }
+
+      function shiftRgb(c, dr, dg, db) {
+        return [clamp(c[0] + dr), clamp(c[1] + dg), clamp(c[2] + db)];
+      }
+
+      function hash2(x, y) {
+        let n = (x * 374761393 + y * 668265263) ^ 0x5bf03635;
+        n = (n ^ (n >> 13)) * 1274126177;
+        return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+      }
+
+      function px(x, y, col, a = 1) {
+        const ix = x | 0;
+        const iy = y | 0;
+        if (ix < 0 || ix >= VW || iy < 0 || iy >= VH) return;
+        const idx = (iy * VW + ix) << 2;
+        if (a >= 0.999) {
+          pxBuf[idx] = col[0];
+          pxBuf[idx + 1] = col[1];
+          pxBuf[idx + 2] = col[2];
+          pxBuf[idx + 3] = 255;
+        } else if (a > 0) {
+          const inv = 1 - a;
+          pxBuf[idx] = (pxBuf[idx] * inv + col[0] * a) | 0;
+          pxBuf[idx + 1] = (pxBuf[idx + 1] * inv + col[1] * a) | 0;
+          pxBuf[idx + 2] = (pxBuf[idx + 2] * inv + col[2] * a) | 0;
+          pxBuf[idx + 3] = 255;
+        }
+      }
+
+      function rect(x, y, w, h, col, a = 1) {
+        const x0 = Math.max(0, x | 0);
+        const y0 = Math.max(0, y | 0);
+        const x1 = Math.min(VW, (x + w) | 0);
+        const y1 = Math.min(VH, (y + h) | 0);
+        for (let py = y0; py < y1; py++) {
+          for (let pxX = x0; pxX < x1; pxX++) {
+            px(pxX, py, col, a);
+          }
+        }
+      }
+
+      function isoScreen(gx, gy, gz = 0) {
+        return [
+          Math.round(ORIGIN_X + (gx - gy) * 12),
+          Math.round(ORIGIN_Y + (gx + gy) * 6 - gz * Z_STEP)
+        ];
+      }
+
+      function getDynamicPalette() {
+        const base = PRESETS[app.preset] || PRESETS.hinoki;
+        const ws = app.woodShift;
+        const bs = app.bambooShift;
+        const wts = app.waterShift;
+        return {
+          woodA: shiftRgb(base.woodA, ws, ws * 0.5, -ws * 0.4),
+          woodB: shiftRgb(base.woodB, ws, ws * 0.5, -ws * 0.4),
+          woodSeam: shiftRgb(base.woodSeam, ws * 0.7, ws * 0.4, -ws * 0.3),
+          wallBase: base.wallBase,
+          wallBeam: shiftRgb(base.wallBeam, ws * 0.6, ws * 0.3, -ws * 0.2),
+          tatamiA: shiftRgb(base.tatamiA, -bs * 0.4, bs * 0.8, -bs * 0.2),
+          tatamiB: shiftRgb(base.tatamiB, -bs * 0.4, bs * 0.8, -bs * 0.2),
+          tatamiTrim: shiftRgb(base.tatamiTrim, -bs * 0.3, bs * 0.7, 0),
+          gravel: base.gravel,
+          gravelLine: base.gravelLine,
+          bamboo: shiftRgb(base.bamboo, -bs * 0.5, bs * 1.0, 0),
+          bambooBright: shiftRgb(base.bambooBright, -bs * 0.4, bs * 1.1, bs * 0.2),
+          waterTop: shiftRgb(base.waterTop, -wts * 0.3, wts * 0.6, wts * 1.0),
+          waterDeep: shiftRgb(base.waterDeep, -wts * 0.2, wts * 0.5, wts * 0.9),
+          veranda: shiftRgb(base.veranda, ws * 0.8, ws * 0.4, -ws * 0.3),
+          plinth: base.plinth,
+          rug: base.rug
+        };
+      }
+
+      // Compute sky gradient, light warmth, and night glow factor from hour & weather
+      function getAtmosphere(hourFloat, condition) {
+        const stops = [
+          { h: 0.0,  top: [14, 22, 46],   bot: [28, 42, 74],   amb: [0.56, 0.62, 0.82], night: 1.0 },
+          { h: 5.0,  top: [26, 36, 70],   bot: [74, 72, 114],  amb: [0.68, 0.70, 0.85], night: 0.75 },
+          { h: 6.2,  top: [82, 118, 178], bot: [244, 178, 148],amb: [0.96, 0.88, 0.84], night: 0.2 },
+          { h: 8.5,  top: [92, 168, 232], bot: [198, 230, 248],amb: [1.0, 0.99, 0.97],  night: 0.0 },
+          { h: 12.5, top: [72, 158, 230], bot: [186, 226, 248],amb: [1.02, 1.01, 0.99], night: 0.0 },
+          { h: 16.5, top: [96, 156, 218], bot: [232, 218, 188],amb: [1.0, 0.96, 0.90],  night: 0.05 },
+          { h: 18.0, top: [64, 78, 134],  bot: [242, 134, 88], amb: [0.94, 0.80, 0.72], night: 0.45 },
+          { h: 19.3, top: [24, 34, 68],   bot: [76, 62, 108],  amb: [0.66, 0.68, 0.84], night: 0.88 },
+          { h: 24.0, top: [14, 22, 46],   bot: [28, 42, 74],   amb: [0.56, 0.62, 0.82], night: 1.0 }
+        ];
+        let a = stops[0], b = stops[stops.length - 1];
+        for (let i = 0; i < stops.length - 1; i++) {
+          if (hourFloat >= stops[i].h && hourFloat <= stops[i + 1].h) {
+            a = stops[i]; b = stops[i + 1]; break;
+          }
+        }
+        const t = (b.h === a.h) ? 0 : (hourFloat - a.h) / (b.h - a.h);
+        let top = mixCol(a.top, b.top, t);
+        let bot = mixCol(a.bot, b.bot, t);
+        let amb = [
+          a.amb[0] + (b.amb[0] - a.amb[0]) * t,
+          a.amb[1] + (b.amb[1] - a.amb[1]) * t,
+          a.amb[2] + (b.amb[2] - a.amb[2]) * t
+        ];
+        const night = a.night + (b.night - a.night) * t;
+
+        if (condition === 'cloudy') {
+          top = mixCol(top, [120, 134, 152], 0.35);
+          bot = mixCol(bot, [178, 188, 198], 0.35);
+          amb = amb.map((v) => v * 0.93);
+        } else if (condition === 'rain') {
+          top = mixCol(top, [74, 92, 114], 0.55);
+          bot = mixCol(bot, [124, 140, 158], 0.55);
+          amb = amb.map((v) => v * 0.85);
+        } else if (condition === 'storm') {
+          top = mixCol(top, [46, 56, 76], 0.72);
+          bot = mixCol(bot, [82, 92, 114], 0.72);
+          amb = amb.map((v) => v * 0.76);
+        }
+
+        // Sun direction shifts X shadow bias smoothly
+        const sunNorm = Math.max(-1, Math.min(1, (hourFloat - 12) / 6));
+        return { top, bot, amb, night, sunNorm };
+      }
+
+      // Draw Sky, Celestial Bodies, Clouds, Distant Taipei Mountains & 101 Silhouette
+      function drawSkyBackdrop(atmo, weather, nowSec) {
+        const bayer2 = [[0, 2], [3, 1]];
+        for (let y = 0; y < VH; y++) {
+          const ty = Math.min(1, y / 220);
+          for (let x = 0; x < VW; x++) {
+            const dither = (bayer2[y & 1][x & 1] - 1.5) * 0.04;
+            const c = mixCol(atmo.top, atmo.bot, Math.max(0, Math.min(1, ty + dither)));
+            px(x, y, c);
+          }
+        }
+
+        // Twinkling Stars at Night
+        if (atmo.night > 0.25 && weather.condition !== 'storm') {
+          const starAlpha = Math.min(1, (atmo.night - 0.2) * 1.2) * (weather.condition === 'rain' ? 0.2 : 1);
+          for (let i = 0; i < 65; i++) {
+            const sx = (hash2(i, 17) * VW) | 0;
+            const sy = (hash2(i, 91) * 145) | 0;
+            const twinkle = 0.5 + 0.5 * Math.sin(nowSec * 2.2 + i * 1.9);
+            px(sx, sy, [245, 248, 255], starAlpha * twinkle);
+          }
+        }
+
+        // Sun or Moon
+        const tInfo = getTaiwanTimeInfo();
+        const hf = tInfo.hourFloat;
+        if (hf >= 5.5 && hf <= 18.5 && weather.condition !== 'storm') {
+          const prog = (hf - 5.5) / 13.0;
+          const sx = Math.round(70 + prog * 400);
+          const sy = Math.round(135 - Math.sin(prog * Math.PI) * 105);
+          const sunFade = weather.condition === 'rain' ? 0.25 : weather.condition === 'cloudy' ? 0.55 : 1.0;
+          const sunCol = (hf < 7.2 || hf > 16.8) ? [255, 196, 112] : [255, 246, 194];
+          for (let dy = -9; dy <= 9; dy++) {
+            for (let dx = -9; dx <= 9; dx++) {
+              const d = Math.hypot(dx, dy);
+              if (d <= 4.6) px(sx + dx, sy + dy, sunCol, sunFade);
+              else if (d <= 8.5) px(sx + dx, sy + dy, sunCol, sunFade * (1 - (d - 4.6) / 4.2) * 0.45);
+            }
+          }
+        } else if (weather.condition !== 'storm') {
+          const nightProg = hf >= 18.5 ? (hf - 18.5) / 11 : (hf + 5.5) / 11;
+          const mx = Math.round(90 + nightProg * 360);
+          const my = Math.round(120 - Math.sin(nightProg * Math.PI) * 85);
+          for (let dy = -5; dy <= 5; dy++) {
+            for (let dx = -5; dx <= 5; dx++) {
+              const d = Math.hypot(dx, dy);
+              if (d <= 4.3 && Math.hypot(dx - 2, dy + 1) > 3.6) {
+                px(mx + dx, my + dy, [248, 242, 206], 0.92);
+              }
+            }
+          }
+        }
+
+        // Drifting Pixel Clouds
+        const cloudCount = weather.condition === 'clear' ? 4 : weather.condition === 'cloudy' ? 8 : 11;
+        const cloudLight = mixCol([252, 250, 248], atmo.bot, 0.28);
+        const cloudShade = mixCol([204, 214, 228], atmo.top, 0.35);
+        for (let i = 0; i < cloudCount; i++) {
+          const speed = 3.5 + (i % 3) * 1.6;
+          const cx = (((hash2(i, 3) * 600 + nowSec * speed) % (VW + 120)) - 60) | 0;
+          const cy = (18 + (i * 19) % 108) | 0;
+          const w = 26 + (i % 4) * 10;
+          for (let dy = -5; dy <= 4; dy++) {
+            for (let dx = -w / 2; dx <= w / 2; dx++) {
+              const ell = (dx * dx) / ((w * 0.5) ** 2) + (dy * dy) / 22;
+              const bump = ((dx + 7) ** 2) / 64 + ((dy + 3) ** 2) / 18;
+              if (ell <= 1 || bump <= 1) {
+                px(cx + dx, cy + dy, dy > 1 ? cloudShade : cloudLight, 0.85);
+              }
+            }
+          }
+        }
+
+        // Distant Taiwan Mountain Ridge + Taipei 101 Silhouette (visible behind glass windows!)
+        const mtnFar = mixCol([126, 152, 168], atmo.top, 0.45);
+        const mtnNear = mixCol([92, 122, 134], atmo.top, 0.42);
+        const mistFloor = mixCol([42, 54, 58], atmo.top, 0.35);
+        for (let x = 0; x < VW; x++) {
+          const ridge1 = Math.round(145 - Math.sin(x * 0.017) * 18 - Math.cos(x * 0.041) * 8);
+          for (let y = ridge1; y < 210; y++) px(x, y, mtnFar, 0.65);
+          const ridge2 = Math.round(158 - Math.sin(x * 0.025 + 1.2) * 12 - Math.cos(x * 0.06) * 5);
+          for (let y = ridge2; y < VH; y++) {
+            if (y < 185) {
+              px(x, y, mtnNear, 0.72);
+            } else {
+              const t = Math.min(1, (y - 185) / (VH - 185));
+              px(x, y, mixCol(mtnNear, mistFloor, t), 0.72 + t * 0.28);
+            }
+          }
+        }
+
+        // Subtle Pixel Taipei 101 Silhouette on far right horizon (around x=412)
+        const tx = 416;
+        const tCol = mixCol([78, 108, 126], atmo.top, 0.38);
+        const tGlow = [255, 224, 148];
+        rect(tx - 1, 96, 2, 10, tCol, 0.85); // spire
+        rect(tx - 3, 106, 6, 8, tCol, 0.85);
+        for (let seg = 0; seg < 6; seg++) {
+          const sy = 114 + seg * 7;
+          rect(tx - 4, sy, 8, 6, tCol, 0.88);
+          rect(tx - 5, sy, 10, 2, tCol, 0.88);
+          if (atmo.night > 0.35 && seg % 2 === 0) px(tx, sy + 3, tGlow, atmo.night * 0.8);
+        }
+        rect(tx - 6, 156, 12, 22, tCol, 0.88);
+
+        // Occasional storm flash
+        if (weather.condition === 'storm' && (Math.sin(nowSec * 3.7) > 0.96)) {
+          rect(0, 0, VW, 190, [235, 242, 255], 0.25);
+        }
+      }
+
+      // Draw exact 144-pixel gapless 2:1 isometric tile at (gx, gy)
+      function drawIsoTile(gx, gy, colorFn) {
+        const [cx, cy] = isoScreen(gx, gy, 0);
+        for (let dy = -6; dy <= 4; dy++) {
+          const half = dy < 0 ? (dy + 7) * 2 : (5 - dy) * 2;
+          const py = cy + dy;
+          for (let dx = -half; dx < half; dx++) {
+            const c = colorFn(cx + dx, py, dx, dy);
+            if (c) px(cx + dx, py, c);
+          }
+        }
+      }
+
+      function applyAmb(col, atmo) {
+        return [
+          clamp(col[0] * atmo.amb[0]),
+          clamp(col[1] * atmo.amb[1]),
+          clamp(col[2] * atmo.amb[2])
+        ];
+      }
+
+      // Draw the entire 18x16 floor + koi water + taichi stones + plinth
+      function drawFloorsAndPond(pal, atmo, nowSec) {
+        for (let gx = 0; gx < COLS; gx++) {
+          for (let gy = 0; gy < ROWS; gy++) {
+            const type = FLOOR_TYPE[gx][gy];
+            const [cx, cy] = isoScreen(gx, gy, 0);
+
+            drawIsoTile(gx, gy, (sx, sy, dx, dy) => {
+              let col;
+              if (type === 'wood') {
+                const plank = ((gx * 3 + Math.floor((dy + 6) / 3)) & 1) ? pal.woodA : pal.woodB;
+                const seam = ((sx + sy * 2) % 9 === 0) || (dy === -6 && gx > 0 && FLOOR_TYPE[gx - 1][gy] !== 'wood');
+                col = seam ? pal.woodSeam : plank;
+                if (gx >= 2 && gx <= 5 && gy >= 2 && gy <= 5) {
+                  // Zone 1 subtle woven rug
+                  const isEdge = (gx === 2 || gx === 5 || gy === 2 || gy === 5) && (Math.abs(dx) > 6 || Math.abs(dy) > 2);
+                  col = isEdge ? shade(pal.rug, 1.15) : ((sx + sy) & 1 ? pal.rug : shade(pal.rug, 0.94));
+                }
+              } else if (type === 'tatami') {
+                const pair = ((gx + Math.floor(gy / 2)) & 1);
+                const base = pair ? pal.tatamiA : pal.tatamiB;
+                const weave = ((sx ^ sy) & 1) ? shade(base, 0.96) : base;
+                const border = (gy % 2 === 1 && dy >= 3) || (gy % 2 === 0 && dy <= -5);
+                col = border ? pal.tatamiTrim : weave;
+              } else if (type === 'veranda') {
+                col = (Math.abs(dy) === 0 || Math.abs(dy) === 3) ? shade(pal.veranda, 0.86) : pal.veranda;
+              } else if (type === 'gravel') {
+                // Raked Zen sand waves + Yin-Yang Taichi inlay around (10, 11.5)
+                const wave = Math.sin(sx * 0.45 + sy * 0.25) > 0.55;
+                col = wave ? pal.gravelLine : pal.gravel;
+                const ddx = (gx + dx / 24) - 10.0;
+                const ddy = (gy + dy / 12) - 11.5;
+                const dist = Math.hypot(ddx, ddy);
+                if (dist < 1.15) {
+                  if (dist > 0.98) {
+                    col = shade(pal.gravelLine, 0.72);
+                  } else {
+                    const topHalf = ddy < 0;
+                    const inTopSub = Math.hypot(ddx, ddy + 0.5) < 0.48;
+                    const inBotSub = Math.hypot(ddx, ddy - 0.5) < 0.48;
+                    let isDark = ddx > 0;
+                    if (inTopSub) isDark = false;
+                    if (inBotSub) isDark = true;
+                    if (Math.hypot(ddx, ddy + 0.5) < 0.16) isDark = true;
+                    if (Math.hypot(ddx, ddy - 0.5) < 0.16) isDark = false;
+                    col = isDark ? [92, 98, 102] : [244, 242, 236];
+                    if (topHalf && !isDark && dist < 0.98) col = [244, 242, 236];
+                  }
+                }
+              } else if (type === 'pond') {
+                // Sunken stone inner bank along gx=12 and gy=9 edges
+                if ((gx === 12 && dx < -3) || (gy === 9 && dx > 3)) {
+                  col = [118, 122, 118];
+                } else {
+                  const centerDist = Math.hypot(gx - 13.5, gy - 11.0);
+                  const depthT = Math.max(0, Math.min(1, centerDist / 2.6));
+                  col = mixCol(pal.waterDeep, pal.waterTop, depthT);
+                  const shimmer = Math.sin(sx * 0.35 + nowSec * 2.2 + sy * 0.4) > 0.86;
+                  if (shimmer) col = mixCol(col, [215, 248, 248], 0.45);
+                }
+              } else {
+                // Moss garden + stepping stones
+                const n = hash2(sx, sy);
+                col = n > 0.65 ? shiftRgb(pal.bambooBright, -18, -28, -14) : shiftRgb(pal.bamboo, -12, -16, -8);
+                if ((gx === 11 && gy === 14) || (gx === 13 && gy === 14) || (gx === 15 && gy === 8)) {
+                  if (Math.hypot(dx * 0.6, dy) < 4.5) col = [178, 176, 168];
+                }
+              }
+              return applyAmb(col, atmo);
+            });
+
+            // Floor slab thickness on front-bottom edges (gx === 17 or gy === 15)
+            if (gy === ROWS - 1) {
+              // Bottom-left edge of tile (cx-12..cx) slopes down right
+              for (let i = 0; i < 12; i++) {
+                const ex = cx - 12 + i;
+                const ey = cy + Math.floor(i / 2);
+                for (let h = 1; h <= 8; h++) {
+                  px(ex, ey + h, applyAmb(shade(pal.plinth, 0.85), atmo));
+                }
+              }
+            }
+            if (gx === COLS - 1) {
+              // Bottom-right edge of tile (cx..cx+11) slopes up right
+              for (let i = 0; i < 12; i++) {
+                const ex = cx + i;
+                const ey = cy + 5 - Math.floor(i / 2);
+                for (let h = 1; h <= 8; h++) {
+                  px(ex, ey + h, applyAmb(shade(pal.plinth, 0.68), atmo));
+                }
+              }
+            }
+          }
+        }
+
+        // Pond Rim Stones, Lily Pads, Koi Fish & Water Ripples
+        const lilySpots = [
+          { gx: 12.6, gy: 12.4, lotus: [246, 168, 192] },
+          { gx: 14.8, gy: 9.8,  lotus: [252, 244, 246] },
+          { gx: 14.5, gy: 12.6, lotus: null }
+        ];
+
+        // Swimming Koi Fish (rendered beneath lily pads)
+        for (const k of koiList) {
+          const ang = nowSec * k.speed + k.phase;
+          const kx = k.cx + Math.cos(ang) * k.rx;
+          const ky = k.cy + Math.sin(ang) * k.ry;
+          const vx = -Math.sin(ang) * k.rx;
+          const vy = Math.cos(ang) * k.ry;
+          const [sx, sy] = isoScreen(kx, ky, 0);
+          const sdx = (vx - vy);
+          const sdy = (vx + vy) * 0.5;
+          const len = Math.hypot(sdx, sdy) || 1;
+          const ux = sdx / len;
+          const uy = sdy / len;
+          const wag = Math.sin(nowSec * 8 + k.phase) * 1.1;
+          px(sx + ux * 2, sy + uy * 2, applyAmb(k.colA, atmo));
+          px(sx + ux, sy + uy, applyAmb(k.colA, atmo));
+          px(sx, sy, applyAmb(k.colB, atmo));
+          px(sx - ux, sy - uy, applyAmb(k.colB, atmo));
+          px(sx - ux * 2 + wag * -uy, sy - uy * 2 + wag * ux, applyAmb(k.colA, atmo));
+        }
+
+        // Lily Pads & Lotus Flowers
+        for (const lp of lilySpots) {
+          const [lx, ly] = isoScreen(lp.gx, lp.gy, 0);
+          for (let dy = -3; dy <= 3; dy++) {
+            for (let dx = -5; dx <= 5; dx++) {
+              if ((dx * dx) / 25 + (dy * dy) / 9 <= 1 && !(dx > 1 && dy === 0)) {
+                px(lx + dx, ly + dy, applyAmb([68, 146, 86], atmo));
+              }
+            }
+          }
+          if (lp.lotus) {
+            px(lx - 1, ly - 1, applyAmb(lp.lotus, atmo));
+            px(lx + 1, ly - 1, applyAmb(lp.lotus, atmo));
+            px(lx, ly - 2, applyAmb([255, 232, 138], atmo));
+          }
+        }
+
+        // Expanding Water Ripples
+        for (const rp of app.ripples) {
+          const [rx, ry] = isoScreen(rp.gx, rp.gy, 0);
+          const steps = Math.max(12, Math.round(rp.r * 6));
+          for (let i = 0; i < steps; i++) {
+            const a = (i / steps) * Math.PI * 2;
+            px(rx + Math.cos(a) * rp.r * 1.6, ry + Math.sin(a) * rp.r * 0.8, [224, 250, 250], rp.alpha * 0.75);
+          }
+        }
+      }
+
+      // Draw Panoramic Timber & Shoji Back Walls (letting sky + mountains shine through!)
+      function drawBackWalls(pal, atmo, tInfo) {
+        const wallH = 44;
+        const beamCol = applyAmb(pal.wallBeam, atmo);
+        const wallCol = applyAmb(pal.wallBase, atmo);
+        const leftWallCol = shade(wallCol, 0.94);
+        const rightWallCol = shade(wallCol, 0.86);
+        const glassCol = atmo.night > 0.4 ? [76, 102, 136] : [188, 224, 240];
+
+        // Left Back Wall (along gx = 0, gy = 0..15)
+        for (let gy = 0; gy < ROWS; gy++) {
+          const [cx, cy] = isoScreen(0, gy, 0);
+          const isPillar = (gy === 0 || gy === 5 || gy === 10 || gy === 15);
+          const isScrollPanel = (gy === 4);
+          for (let i = 0; i < 12; i++) {
+            const wx = cx - i;
+            const wy = cy - 6 + Math.floor(i / 2);
+            for (let h = 0; h < wallH; h++) {
+              const py = wy - h;
+              const isBase = h < 11;
+              const isTop = h >= wallH - 4;
+              const isLattice = (h === 24 || h === 34) || (i === 5 && h > 10);
+              if (isPillar || isScrollPanel || isBase || isTop) {
+                px(wx, py, (isTop || isPillar) ? beamCol : leftWallCol);
+              } else if (isLattice) {
+                px(wx, py, beamCol, 0.85);
+              } else {
+                // Transparent panoramic glass pane!
+                px(wx, py, glassCol, 0.22);
+                if (((wx + py) % 19 === 0) && h > 15) px(wx, py, [255, 255, 255], 0.14);
+              }
+            }
+          }
+        }
+
+        // Zen Hanging Scroll (掛軸) on panel gy = 4..5
+        const [sx0, sy0] = isoScreen(0, 4.7, 0);
+        for (let dy = 0; dy < 16; dy++) {
+          for (let dx = 0; dx < 7; dx++) {
+            const ppy = sy0 - 30 + dy + Math.floor(dx / 2);
+            const ppx = sx0 - 2 + dx;
+            const border = dy === 0 || dy === 15 || dx === 0 || dx === 6;
+            px(ppx, ppy, applyAmb(border ? [138, 122, 92] : [248, 244, 232], atmo));
+          }
+        }
+        // Ink Enso circle on scroll
+        px(sx0 + 1, sy0 - 23, [46, 50, 48]);
+        px(sx0 + 2, sy0 - 23, [46, 50, 48]);
+        px(sx0, sy0 - 22, [46, 50, 48]);
+        px(sx0 + 3, sy0 - 21, [46, 50, 48]);
+        px(sx0 + 1, sy0 - 20, [46, 50, 48]);
+        px(sx0 + 2, sy0 - 20, [46, 50, 48]);
+
+        // Right Back Wall (along gy = 0, gx = 0..17)
+        for (let gx = 0; gx < COLS; gx++) {
+          const [cx, cy] = isoScreen(gx, 0, 0);
+          const isPillar = (gx === 0 || gx === 6 || gx === 12 || gx === 17);
+          const isBoard = (gx === 8 || gx === 9);
+          for (let i = 0; i < 12; i++) {
+            const wx = cx + i;
+            const wy = cy - 6 + Math.floor(i / 2);
+            for (let h = 0; h < wallH; h++) {
+              const py = wy - h;
+              const isBase = h < 11;
+              const isTop = h >= wallH - 4;
+              const isLattice = (h === 24 || h === 34) || (i === 6 && h > 10);
+              if (isPillar || isBase || isTop) {
+                px(wx, py, (isTop || isPillar) ? shade(beamCol, 0.9) : rightWallCol);
+              } else if (isBoard && h >= 15 && h <= 31) {
+                const frame = h === 15 || h === 31 || (gx === 8 && i === 0) || (gx === 9 && i === 11);
+                px(wx, py, frame ? beamCol : [44, 58, 54]);
+                if (!frame && (h % 4 === 0) && (i % 3 === 1)) {
+                  px(wx, py, (gx === 8 ? [102, 234, 178] : [250, 198, 96]), 0.9);
+                }
+              } else if (isLattice) {
+                px(wx, py, shade(beamCol, 0.9), 0.85);
+              } else {
+                px(wx, py, glassCol, 0.20);
+                if (((wx - py) % 21 === 0) && h > 15) px(wx, py, [255, 255, 255], 0.14);
+              }
+            }
+          }
+        }
+
+        // Real-Time Wall Clock on pillar gx = 6, gy = 0
+        const [clkX, clkY] = isoScreen(6.2, 0.1, 0);
+        const cyClock = clkY - 26;
+        for (let dy = -3; dy <= 3; dy++) {
+          for (let dx = -3; dx <= 3; dx++) {
+            const d = Math.hypot(dx, dy);
+            if (d <= 3.5) px(clkX + dx, cyClock + dy, d > 2.6 ? beamCol : [252, 248, 236]);
+          }
+        }
+        const hAng = ((tInfo.hour % 12) + tInfo.minute / 60) * (Math.PI / 6) - Math.PI / 2;
+        const mAng = (tInfo.minute / 60) * Math.PI * 2 - Math.PI / 2;
+        px(clkX, cyClock, [32, 36, 38]);
+        px(clkX + Math.round(Math.cos(hAng) * 1.4), cyClock + Math.round(Math.sin(hAng) * 1.4), [32, 36, 38]);
+        px(clkX + Math.round(Math.cos(mAng) * 2.2), cyClock + Math.round(Math.sin(mAng) * 2.2), [200, 62, 62]);
+      }
+
+      // Draw crisp isometric 3D box at fractional tile coords (u, v, z) with size (du, dv) and height hPx
+      function drawIsoBox(u, v, z, du, dv, hPx, topCol, leftCol, rightCol, atmo) {
+        const pTop = isoScreen(u, v, z);
+        const pLeft = isoScreen(u, v + dv, z);
+        const pBot = isoScreen(u + du, v + dv, z);
+        const pRight = isoScreen(u + du, v, z);
+
+        // Top vertex is (pTop[0], pTop[1] - 6)
+        const tx = pTop[0], ty = pTop[1] - 6 - hPx;
+        const lx = pLeft[0], ly = pLeft[1] - 6 - hPx;
+        const bx = pBot[0], by = pBot[1] - 6 - hPx;
+        const rx = pRight[0], ry = pRight[1] - 6 - hPx;
+
+        const cTop = applyAmb(topCol, atmo);
+        const cLeft = applyAmb(leftCol, atmo);
+        const cRight = applyAmb(rightCol, atmo);
+
+        // Top face (scanline convex quad)
+        const minY = Math.min(ty, ly, by, ry);
+        const maxY = Math.max(ty, ly, by, ry);
+        const verts = [[tx, ty], [rx, ry], [bx, by], [lx, ly]];
+        for (let py = minY; py <= maxY; py++) {
+          const xs = [];
+          for (let i = 0; i < 4; i++) {
+            const [x1, y1] = verts[i];
+            const [x2, y2] = verts[(i + 1) % 4];
+            if ((y1 <= py && y2 > py) || (y2 <= py && y1 > py)) {
+              xs.push(x1 + ((py - y1) * (x2 - x1)) / (y2 - y1));
+            }
+          }
+          if (xs.length >= 2) {
+            const xStart = Math.round(Math.min(...xs));
+            const xEnd = Math.round(Math.max(...xs));
+            for (let pxX = xStart; pxX <= xEnd; pxX++) {
+              px(pxX, py, cTop);
+            }
+          }
+        }
+
+        // Left-front face (from lx,ly to bx,by)
+        if (bx > lx) {
+          for (let pxX = lx; pxX <= bx; pxX++) {
+            const t = (pxX - lx) / (bx - lx);
+            const yTop = Math.round(ly + (by - ly) * t);
+            for (let k = 0; k < hPx; k++) {
+              px(pxX, yTop + k, k === 0 ? shade(cLeft, 1.08) : cLeft);
+            }
+          }
+        }
+        // Right-front face (from bx,by to rx,ry)
+        if (rx > bx) {
+          for (let pxX = bx; pxX <= rx; pxX++) {
+            const t = (pxX - bx) / (rx - bx);
+            const yTop = Math.round(by + (ry - by) * t);
+            for (let k = 0; k < hPx; k++) {
+              px(pxX, yTop + k, k === 0 ? shade(cRight, 1.08) : cRight);
+            }
+          }
+        }
+      }
+
+      // Draw Desk with animated glowing screen (chart or code) & desk accessories
+      function drawDeskUnit(gx, gy, mode, pal, atmo, nowSec) {
+        const topWood = shade(pal.woodA, 1.06);
+        const leftWood = shade(pal.woodB, 0.92);
+        const rightWood = shade(pal.woodB, 0.78);
+
+        // Legs
+        drawIsoBox(gx + 0.1, gy + 0.1, 0, 0.2, 0.2, 7, topWood, leftWood, rightWood, atmo);
+        drawIsoBox(gx + 1.5, gy + 0.1, 0, 0.2, 0.2, 7, topWood, leftWood, rightWood, atmo);
+        drawIsoBox(gx + 0.1, gy + 0.7, 0, 0.2, 0.2, 7, topWood, leftWood, rightWood, atmo);
+        drawIsoBox(gx + 1.5, gy + 0.7, 0, 0.2, 0.2, 7, topWood, leftWood, rightWood, atmo);
+
+        // Tabletop
+        drawIsoBox(gx, gy + 0.05, 0.85, 1.85, 0.85, 3, topWood, leftWood, rightWood, atmo);
+
+        // Monitor stand + Frame facing down-left (+gy)
+        const [mx, my] = isoScreen(gx + 0.75, gy + 0.42, 1.25);
+        rect(mx - 6, my - 12, 14, 10, applyAmb([44, 48, 56], atmo));
+        rect(mx - 1, my - 2, 3, 2, applyAmb([68, 72, 82], atmo));
+
+        // Screen content (always crisp, brightens at night!)
+        const screenBg = mode === 'chart' ? [14, 34, 42] : mode === 'brain' ? [28, 38, 34] : [18, 24, 36];
+        rect(mx - 5, my - 11, 12, 8, screenBg);
+
+        if (mode === 'chart') {
+          // Animated candlestick / portfolio curve
+          const phase = Math.floor(nowSec * 2);
+          for (let i = 0; i < 5; i++) {
+            const h = 2 + ((i * 3 + phase) % 5);
+            const barCol = ((i + phase) % 3 === 0) ? [244, 98, 122] : [48, 224, 168];
+            rect(mx - 4 + i * 2, my - 4 - h, 1, h, barCol);
+          }
+          // Mini asset ring dot
+          px(mx + 5, my - 9, [96, 188, 255]);
+        } else if (mode === 'code') {
+          // Animated scrolling code lines
+          const off = Math.floor(nowSec * 3.5);
+          for (let r = 0; r < 4; r++) {
+            const w = 4 + ((r * 3 + off) % 6);
+            const c = r % 2 === 0 ? [86, 226, 178] : [126, 198, 255];
+            rect(mx - 4, my - 10 + r * 2, w, 1, c);
+          }
+        } else {
+          // Second Brain PARA notes diagram
+          rect(mx - 4, my - 10, 4, 2, [244, 186, 86]);
+          rect(mx + 1, my - 10, 5, 2, [102, 214, 178]);
+          rect(mx - 4, my - 7, 9, 1, [224, 228, 232]);
+          rect(mx - 4, my - 5, 6, 1, [168, 198, 246]);
+        }
+
+        // Tiny second monitor for dream & maker
+        if (mode === 'chart' || mode === 'code') {
+          const [m2x, m2y] = isoScreen(gx + 1.4, gy + 0.35, 1.25);
+          rect(m2x - 4, m2y - 10, 9, 8, applyAmb([44, 48, 56], atmo));
+          rect(m2x - 3, m2y - 9, 7, 6, [18, 30, 38]);
+          rect(m2x - 2, m2y - 8, 5, 1, [246, 198, 86]);
+          rect(m2x - 2, m2y - 6, 4, 2, [56, 214, 162]);
+        }
+
+        // Desk lamp (glows warmly at dusk/night!)
+        const [lx, ly] = isoScreen(gx + 0.25, gy + 0.35, 1.25);
+        rect(lx, ly - 5, 1, 5, applyAmb([92, 86, 78], atmo));
+        rect(lx - 1, ly - 6, 3, 2, atmo.night > 0.25 ? [255, 224, 128] : applyAmb([224, 198, 146], atmo));
+        if (atmo.night > 0.2) {
+          for (let dy = -3; dy <= 5; dy++) {
+            for (let dx = -5; dx <= 5; dx++) {
+              const d = Math.hypot(dx, dy);
+              if (d < 5.5) px(lx + dx, ly - 3 + dy, [255, 206, 108], atmo.night * (1 - d / 5.5) * 0.28);
+            }
+          }
+        }
+      }
+
+      // Draw PARA 4-tier colorful Bookshelf
+      function drawBookshelf(gx, gy, pal, atmo) {
+        drawIsoBox(gx, gy, 0, 0.75, 1.6, 26, pal.woodA, pal.woodB, shade(pal.woodB, 0.8), atmo);
+        // Draw colorful PARA book spines on the right-facing front side
+        const [bx, by] = isoScreen(gx + 0.75, gy + 1.6, 0);
+        const tierCols = [
+          [232, 98, 114],  // 01 Projects coral
+          [42, 168, 124],  // 02 Areas emerald
+          [66, 148, 218],  // 03 Resources sky
+          [224, 162, 68]   // 04 Archive amber
+        ];
+        for (let tier = 0; tier < 4; tier++) {
+          const ty = by - 9 - tier * 5;
+          for (let i = 1; i < 15; i += 2) {
+            const xPos = bx + i;
+            const yPos = ty - Math.floor(i / 2);
+            const c = tierCols[(tier + (i > 7 ? 1 : 0)) % 4];
+            rect(xPos, yPos - 3, 1, 4, applyAmb(shade(c, 0.9 + (i % 3) * 0.08), atmo));
+          }
+        }
+      }
+
+      // Draw Idea Whiteboard with sticky notes
+      function drawWhiteboard(gx, gy, pal, atmo) {
+        drawIsoBox(gx, gy, 0, 0.3, 1.1, 22, pal.wallBeam, [238, 238, 232], [244, 244, 238], atmo);
+        const [wx, wy] = isoScreen(gx + 0.3, gy + 0.85, 1.1);
+        const sticky = [[250, 216, 102], [134, 228, 178], [246, 152, 168], [136, 198, 250]];
+        for (let i = 0; i < 4; i++) {
+          rect(wx + 2 + (i % 2) * 4, wy - 12 + Math.floor(i / 2) * 5, 3, 3, applyAmb(sticky[i], atmo));
+        }
+      }
+
+      // Draw Server Tower (Zone 2 Maker)
+      function drawServerRack(gx, gy, pal, atmo, nowSec) {
+        drawIsoBox(gx, gy, 0, 0.75, 0.75, 22, [68, 76, 86], [48, 54, 62], [38, 44, 52], atmo);
+        const [sx, sy] = isoScreen(gx + 0.35, gy + 0.75, 0);
+        for (let i = 0; i < 4; i++) {
+          const on = Math.sin(nowSec * 4 + i * 2.1) > 0;
+          px(sx + 1, sy - 9 - i * 4, on ? [72, 242, 184] : [32, 92, 74]);
+          px(sx + 3, sy - 9 - i * 4, on ? [96, 188, 255] : [34, 64, 96]);
+        }
+      }
+
+      // Draw Potted Indoor Plant
+      function drawPlant(gx, gy, pal, atmo) {
+        drawIsoBox(gx + 0.25, gy + 0.25, 0, 0.45, 0.45, 6, [154, 98, 66], [134, 82, 54], [112, 68, 44], atmo);
+        const [pxX, pxY] = isoScreen(gx + 0.48, gy + 0.48, 0.8);
+        const leaves = [[-3, -6], [0, -8], [3, -6], [-4, -3], [4, -3], [0, -4], [-2, -9], [2, -8]];
+        for (const [dx, dy] of leaves) {
+          rect(pxX + dx - 1, pxY + dy - 1, 3, 2, applyAmb(dy < -6 ? pal.bambooBright : pal.bamboo, atmo));
+        }
+      }
+
+      // Draw Bamboo Clump (animated gentle breeze!)
+      function drawBamboo(gx, gy, pal, atmo, nowSec) {
+        const [bx, by] = isoScreen(gx + 0.5, gy + 0.5, 0);
+        const stalks = [[-4, -2, 26], [0, 0, 32], [4, -1, 24], [-1, 2, 22]];
+        for (let s = 0; s < stalks.length; s++) {
+          const [ox, oy, h] = stalks[s];
+          const sway = Math.round(Math.sin(nowSec * 1.6 + gx + s) * 1.2);
+          for (let i = 0; i < h; i++) {
+            const x = bx + ox + Math.round((i / h) * sway);
+            const y = by + oy - i;
+            const node = i % 6 === 0;
+            px(x, y, applyAmb(node ? pal.bambooBright : pal.bamboo, atmo));
+            px(x + 1, y, applyAmb(shade(pal.bamboo, 0.84), atmo));
+            if (i > 12 && i % 5 === 0) {
+              const dir = (i + s) % 2 === 0 ? 1 : -1;
+              px(x + dir * 2, y - 1, applyAmb(pal.bambooBright, atmo));
+              px(x + dir * 3, y - 1, applyAmb(pal.bambooBright, atmo));
+              px(x + dir * 4, y, applyAmb(pal.bamboo, atmo));
+            }
+          }
+        }
+      }
+
+      // Draw Stone Lantern (Ishidoro) with warm night glow
+      function drawLantern(gx, gy, atmo) {
+        drawIsoBox(gx + 0.25, gy + 0.25, 0, 0.45, 0.45, 4, [156, 158, 152], [132, 134, 128], [114, 116, 112], atmo);
+        drawIsoBox(gx + 0.35, gy + 0.35, 0.5, 0.25, 0.25, 7, [156, 158, 152], [128, 130, 124], [110, 112, 108], atmo);
+        drawIsoBox(gx + 0.28, gy + 0.28, 1.35, 0.38, 0.38, 5, [164, 166, 160], [136, 138, 132], [116, 118, 112], atmo);
+        drawIsoBox(gx + 0.18, gy + 0.18, 2.0, 0.58, 0.58, 3, [172, 174, 168], [142, 144, 138], [122, 124, 118], atmo);
+        const [lx, ly] = isoScreen(gx + 0.46, gy + 0.46, 1.55);
+        const lit = atmo.night > 0.25;
+        rect(lx - 1, ly - 3, 3, 3, lit ? [255, 224, 124] : [86, 88, 84]);
+        if (lit) {
+          for (let dy = -12; dy <= 12; dy++) {
+            for (let dx = -16; dx <= 16; dx++) {
+              const d = Math.hypot(dx * 0.75, dy);
+              if (d < 12) {
+                px(lx + dx, ly + dy, [255, 198, 92], atmo.night * (1 - d / 12) * 0.35);
+              }
+            }
+          }
+        }
+      }
+
+      // Draw Tea Table + Teapot + Steam + Lunch Bento
+      function drawTeaPavilion(gx, gy, pal, atmo, nowSec, tInfo) {
+        // Two cushions
+        drawIsoBox(8.85, 7.95, 0, 0.65, 0.65, 2, [196, 114, 92], [164, 88, 68], [142, 74, 58], atmo);
+        drawIsoBox(10.85, 8.95, 0, 0.65, 0.65, 2, [74, 134, 108], [58, 108, 86], [48, 92, 72], atmo);
+        // Low tea table
+        drawIsoBox(gx, gy, 0, 0.9, 0.9, 5, shade(pal.woodA, 1.08), pal.woodB, shade(pal.woodB, 0.82), atmo);
+        const [tx, ty] = isoScreen(gx + 0.45, gy + 0.45, 0.7);
+        // Clay teapot + cups
+        rect(tx - 2, ty - 4, 4, 3, applyAmb([142, 74, 52], atmo));
+        px(tx, ty - 5, applyAmb([112, 54, 38], atmo));
+        px(tx - 5, ty - 2, applyAmb([242, 238, 226], atmo));
+        px(tx + 4, ty - 1, applyAmb([242, 238, 226], atmo));
+
+        // Lunch bento box during 12:00-13:30
+        if (tInfo.hourFloat >= 12.0 && tInfo.hourFloat < 13.5) {
+          rect(tx + 1, ty - 3, 4, 2, applyAmb([52, 42, 38], atmo));
+          px(tx + 2, ty - 3, applyAmb([246, 242, 230], atmo));
+          px(tx + 3, ty - 3, applyAmb([224, 92, 78], atmo));
+        }
+
+        // Rising steam pixels
+        for (let s = 0; s < 3; s++) {
+          const st = (nowSec * 1.4 + s * 0.9) % 2.5;
+          const sy = ty - 6 - st * 4;
+          const sx = tx + Math.round(Math.sin(nowSec * 2.5 + s) * 1.5);
+          px(sx, sy, [248, 250, 252], Math.max(0, 0.72 - st * 0.28));
+        }
+      }
+
+      // Draw Cute Pixel AI Employee Sprite
+      function drawEmployeeSprite(agent, actor, atmo, nowSec, isSelected) {
+        const [sx, sy] = isoScreen(actor.gx + 0.45, actor.gy + 0.45, 0);
+        const palette = TOOL_COLORS[agent.tool] || TOOL_COLORS.custom;
+        const shirt = applyAmb(palette.shirt, atmo);
+        const hair = applyAmb(palette.hair, atmo);
+        const skin = applyAmb(palette.skin, atmo);
+        const pants = applyAmb([54, 62, 74], atmo);
+        const act = actor.activity;
+        const moving = actor.path.length > 0;
+
+        // Selection ring on floor
+        if (isSelected) {
+          for (let a = 0; a < 16; a++) {
+            const ang = (a / 16) * Math.PI * 2;
+            px(sx + Math.cos(ang) * 7, sy + Math.sin(ang) * 3.5, [255, 228, 92], 0.95);
+          }
+        } else {
+          // Soft shadow
+          for (let dx = -3; dx <= 3; dx++) px(sx + dx, sy, [20, 26, 24], 0.35);
+        }
+
+        const walkBob = moving ? Math.abs(Math.round(Math.sin(nowSec * 10 + actor.bobPhase))) : 0;
+        const baseY = sy - walkBob;
+
+        // Legs
+        const legSwing = moving ? Math.round(Math.sin(nowSec * 10 + actor.bobPhase)) : 0;
+        rect(sx - 2, baseY - 4 + (legSwing > 0 ? -1 : 0), 2, 4, pants);
+        rect(sx + 1, baseY - 4 + (legSwing < 0 ? -1 : 0), 2, 4, pants);
+
+        // Torso
+        rect(sx - 3, baseY - 10, 7, 6, shirt);
+        rect(sx - 2, baseY - 9, 5, 1, shade(shirt, 1.15));
+
+        // Arms animated by state!
+        if (act === 'taichi') {
+          // Slow 4-frame Taichi push hands
+          const tf = Math.floor(nowSec * 1.2 + actor.bobPhase) % 4;
+          const armShifts = [[-4, -9, 3, -9], [-5, -10, 4, -8], [-3, -11, 5, -9], [-4, -8, 3, -10]];
+          const [lx, ly, rx, ry] = armShifts[tf];
+          rect(sx + lx, baseY + ly, 2, 2, skin);
+          rect(sx + rx, baseY + ry, 2, 2, skin);
+        } else if (act === 'coding') {
+          const tap = Math.floor(nowSec * 7 + actor.bobPhase) % 2;
+          rect(sx - 4, baseY - 8 - tap, 2, 2, skin);
+          rect(sx + 3, baseY - 9 + tap, 2, 2, skin);
+        } else if (act === 'waiting') {
+          // Raised waving hand!
+          const wave = Math.sin(nowSec * 6 + actor.bobPhase) > 0 ? 1 : 0;
+          rect(sx - 4, baseY - 8, 2, 2, skin);
+          rect(sx + 3, baseY - 13 - wave, 2, 4, skin);
+        } else if (act === 'thinking') {
+          rect(sx - 4, baseY - 8, 2, 2, skin);
+          rect(sx + 2, baseY - 10, 2, 2, skin);
+        } else {
+          rect(sx - 4, baseY - 8, 1, 3, shirt);
+          rect(sx + 4, baseY - 8, 1, 3, shirt);
+        }
+
+        // Head & Hair
+        rect(sx - 3, baseY - 16, 7, 6, skin);
+        rect(sx - 3, baseY - 17, 7, 3, hair);
+        if ((agent.avatarVar || 0) % 2 === 0) {
+          rect(sx - 4, baseY - 16, 1, 4, hair);
+          rect(sx + 4, baseY - 16, 1, 4, hair);
+        }
+        // Eyes
+        px(sx - 1, baseY - 13, [26, 28, 34]);
+        px(sx + 2, baseY - 13, [26, 28, 34]);
+
+        // Pixel State Indicator Bubble right above head
+        if (act === 'waiting') {
+          const bounce = Math.round(Math.sin(nowSec * 5) * 1.5);
+          const by = baseY - 26 + bounce;
+          rect(sx - 3, by, 7, 6, [226, 48, 88]);
+          rect(sx - 2, by + 1, 5, 4, [255, 244, 246]);
+          px(sx, by + 1, [206, 24, 62]);
+          px(sx, by + 2, [206, 24, 62]);
+          px(sx, by + 4, [206, 24, 62]);
+        } else if (act === 'thinking') {
+          const by = baseY - 24;
+          rect(sx - 4, by, 9, 5, [252, 248, 232]);
+          const dot = Math.floor(nowSec * 3) % 3;
+          for (let d = 0; d < 3; d++) {
+            px(sx - 2 + d * 2, by + 2, d === dot ? [217, 119, 6] : [156, 163, 175]);
+          }
+        } else if (act === 'coding') {
+          const pulse = Math.sin(nowSec * 6 + actor.bobPhase) > 0;
+          px(sx, baseY - 20, pulse ? [52, 232, 168] : [34, 197, 94]);
+        }
+
+        return [sx, baseY - 18];
+      }
+
+      // Draw Cute Pixel Pets (Shiba Inu, Orange Cat, Capybara with Yuzu!)
+      function drawPetSprite(pet, atmo, nowSec) {
+        const [sx, sy] = isoScreen(pet.gx + 0.45, pet.gy + 0.45, 0);
+        const hop = pet.path.length > 0 ? Math.abs(Math.round(Math.sin(nowSec * 11))) : 0;
+        const y = sy - hop;
+
+        for (let dx = -3; dx <= 3; dx++) px(sx + dx, sy + 1, [20, 26, 22], 0.3);
+
+        if (pet.kind === 'shiba') {
+          const fur = applyAmb([224, 152, 68], atmo);
+          const cream = applyAmb([250, 238, 212], atmo);
+          rect(sx - 4, y - 4, 8, 4, fur);
+          rect(sx - 3, y - 2, 6, 2, cream);
+          rect(sx - 3, y - 8, 5, 4, fur); // head
+          rect(sx - 2, y - 6, 3, 2, cream);
+          px(sx - 3, y - 9, fur); px(sx + 1, y - 9, fur); // pointy ears
+          px(sx - 1, y - 7, [24, 24, 28]); px(sx + 1, y - 7, [24, 24, 28]);
+          // Wagging curly tail
+          const wag = Math.sin(nowSec * 9) > 0 ? -1 : 0;
+          px(sx + 4, y - 5 + wag, fur);
+          px(sx + 5, y - 6 + wag, cream);
+        } else if (pet.kind === 'cat') {
+          const orange = applyAmb([238, 146, 56], atmo);
+          const stripe = applyAmb([194, 96, 32], atmo);
+          rect(sx - 3, y - 4, 6, 4, orange);
+          px(sx - 1, y - 4, stripe); px(sx + 1, y - 4, stripe);
+          rect(sx - 3, y - 7, 5, 3, orange);
+          px(sx - 3, y - 8, orange); px(sx + 1, y - 8, orange);
+          px(sx - 2, y - 6, [30, 32, 30]); px(sx, y - 6, [30, 32, 30]);
+          const swish = Math.round(Math.sin(nowSec * 3.5));
+          rect(sx + 3, y - 4 + swish, 2, 1, stripe);
+        } else if (pet.kind === 'capybara') {
+          const coat = applyAmb([158, 114, 78], atmo);
+          const snout = applyAmb([112, 78, 54], atmo);
+          rect(sx - 5, y - 6, 10, 6, coat);
+          rect(sx - 6, y - 8, 5, 4, coat);
+          rect(sx - 6, y - 6, 2, 2, snout);
+          px(sx - 4, y - 7, [24, 22, 22]);
+          // Signature tiny orange Yuzu on head!
+          rect(sx - 4, y - 10, 2, 2, applyAmb([248, 168, 38], atmo));
+          px(sx - 4, y - 11, applyAmb([68, 154, 76], atmo));
+        }
+        return [sx, y - 10];
+      }
+
+      // Draw Outdoor Rain & Floating Hearts/Sparkles
+      function drawParticlesAndWeatherFx(weather, nowSec) {
+        if (weather.condition === 'rain' || weather.condition === 'storm') {
+          const count = weather.condition === 'storm' ? 95 : 55;
+          for (let i = 0; i < count; i++) {
+            const rx = ((hash2(i, 5) * VW + nowSec * 90) % VW) | 0;
+            const ry = ((hash2(i, 19) * VH + nowSec * 240) % VH) | 0;
+            px(rx, ry, [198, 228, 248], 0.55);
+            px(rx - 1, ry + 2, [198, 228, 248], 0.45);
+            px(rx - 2, ry + 4, [198, 228, 248], 0.30);
+          }
+        }
+
+        for (const p of app.particles) {
+          const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+          if (p.kind === 'heart') {
+            px(p.x - 1, p.y - 1, [244, 72, 118], alpha);
+            px(p.x + 1, p.y - 1, [244, 72, 118], alpha);
+            rect(p.x - 1, p.y, 3, 1, [244, 72, 118], alpha);
+            px(p.x, p.y + 1, [244, 72, 118], alpha);
+          } else {
+            px(p.x, p.y, [252, 232, 114], alpha);
+          }
+        }
+      }
+
+      // =========================================================
+      // 7. MASTER RENDER LOOP + HIT-TESTING
+      // =========================================================
+      let screenTargets = []; // hit boxes for agents and pets
+      const agentHudContainer = document.getElementById('agentHudContainer');
+      const hudNodes = new Map();
+
+      function syncAgentHudPills(agents, pillPositions) {
+        const activeIds = new Set(agents.map((a) => a.id));
+        for (const [id, node] of hudNodes.entries()) {
+          if (!activeIds.has(id)) {
+            node.remove();
+            hudNodes.delete(id);
+          }
+        }
+        for (const ag of agents) {
+          const pos = pillPositions.get(ag.id);
+          if (!pos) continue;
+          let node = hudNodes.get(ag.id);
+          if (!node) {
+            node = document.createElement('button');
+            node.type = 'button';
+            node.className = 'agent-pill';
+            node.addEventListener('click', (e) => {
+              e.stopPropagation();
+              selectInspectorAgent(ag.id);
+            });
+            agentHudContainer.appendChild(node);
+            hudNodes.set(ag.id, node);
+          }
+          const actor = runtimeActors.get(ag.id);
+          const act = actor ? actor.activity : ag.state;
+          const badge = act === 'taichi'
+            ? { icon: '☯️', text: '打太極' }
+            : act === 'tea'
+              ? { icon: '🍵', text: '品茶' }
+              : (STATE_LABELS[ag.state] || STATE_LABELS.coding);
+          const shortName = ag.name.split('・')[0];
+          const label = `${badge.icon} ${shortName}`;
+          if (node.textContent !== label) node.textContent = label;
+          node.dataset.state = ag.state;
+          node.style.left = `${(pos[0] / VW) * 100}%`;
+          node.style.top = `${Math.max(7, (pos[1] / VH) * 100)}%`;
+        }
+      }
+
+      let lastFrameTs = performance.now();
+      let lastHudUpdateTs = 0;
+
+      function renderFrame(ts) {
+        const dt = Math.min(0.1, Math.max(0.001, (ts - lastFrameTs) / 1000));
+        lastFrameTs = ts;
+        const nowSec = ts / 1000;
+
+        syncAgentsAndMove(dt, nowSec);
+
+        const pal = getDynamicPalette();
+        const tInfo = getTaiwanTimeInfo();
+        const weather = getEffectiveWeather();
+        const atmo = getAtmosphere(tInfo.hourFloat, weather.condition);
+
+        drawSkyBackdrop(atmo, weather, nowSec);
+        drawFloorsAndPond(pal, atmo, nowSec);
+        drawBackWalls(pal, atmo, tInfo);
+
+        // Gather all depth-sorted 3D items
+        const drawables = [];
+        const addItem = (gx, gy, layer, fn) => {
+          drawables.push({ depth: (gx + gy) * 100 + layer, fn });
+        };
+
+        // Zone 1: 築夢資產分析區
+        addItem(2.5, 2.2, 20, () => drawDeskUnit(2, 2, 'chart', pal, atmo, nowSec));
+        addItem(5.5, 2.2, 20, () => drawDeskUnit(5, 2, 'chart', pal, atmo, nowSec));
+        addItem(1, 5, 15, () => drawPlant(1, 5, pal, atmo));
+
+        // Zone 2: AI 創客工坊
+        addItem(9.5, 2.2, 20, () => drawDeskUnit(9, 2, 'code', pal, atmo, nowSec));
+        addItem(13.5, 2.2, 20, () => drawDeskUnit(13, 2, 'code', pal, atmo, nowSec));
+        addItem(14.5, 4.2, 20, () => drawDeskUnit(14, 4, 'code', pal, atmo, nowSec));
+        addItem(16, 1, 18, () => drawServerRack(16, 1, pal, atmo, nowSec));
+
+        // Zone 3: 第二大腦智庫
+        addItem(1, 8.5, 20, () => drawBookshelf(1, 8, pal, atmo));
+        addItem(1, 10.5, 20, () => drawBookshelf(1, 10, pal, atmo));
+        addItem(1, 13, 18, () => drawWhiteboard(1, 13, pal, atmo));
+        addItem(3.5, 9.2, 20, () => drawDeskUnit(3, 9, 'brain', pal, atmo, nowSec));
+        addItem(3.5, 12.2, 20, () => drawDeskUnit(3, 12, 'brain', pal, atmo, nowSec));
+
+        // Zone 4: 太極茶席與錦鯉中庭
+        addItem(10, 8, 20, () => drawTeaPavilion(10, 8, pal, atmo, nowSec, tInfo));
+        addItem(9, 9, 25, () => drawLantern(9, 9, atmo));
+        addItem(15, 8, 25, () => drawLantern(15, 8, atmo));
+        addItem(16, 7, 25, () => drawBamboo(16, 7, pal, atmo, nowSec));
+        addItem(16, 10, 25, () => drawBamboo(16, 10, pal, atmo, nowSec));
+        addItem(16, 13, 25, () => drawBamboo(16, 13, pal, atmo, nowSec));
+        addItem(15, 14, 25, () => drawBamboo(15, 14, pal, atmo, nowSec));
+        addItem(9, 14, 25, () => drawBamboo(9, 14, pal, atmo, nowSec));
+
+        const agents = getCombinedAgents();
+        const nextHitTargets = [];
+        const pillPositions = new Map();
+
+        agents.forEach((ag) => {
+          const actor = runtimeActors.get(ag.id);
+          if (!actor) return;
+          addItem(actor.gx, actor.gy, 35, () => {
+            const topPos = drawEmployeeSprite(ag, actor, atmo, nowSec, app.selectedAgentId === ag.id);
+            pillPositions.set(ag.id, topPos);
+            nextHitTargets.push({ kind: 'agent', id: ag.id, x: topPos[0], y: topPos[1] + 9, r: 12 });
+          });
+        });
+
+        for (const [k, pet] of Object.entries(petsState)) {
+          if (app.petMode !== 'all' && app.petMode !== k) continue;
+          addItem(pet.gx, pet.gy, 34, () => {
+            const topPos = drawPetSprite(pet, atmo, nowSec);
+            nextHitTargets.push({ kind: 'pet', id: k, x: topPos[0], y: topPos[1] + 5, r: 11 });
+          });
+        }
+
+        drawables.sort((a, b) => a.depth - b.depth);
+        for (const item of drawables) item.fn();
+
+        drawParticlesAndWeatherFx(weather, nowSec);
+
+        ctx.putImageData(imgData, 0, 0);
+        screenTargets = nextHitTargets;
+
+        if (ts - lastHudUpdateTs > 90) {
+          lastHudUpdateTs = ts;
+          syncAgentHudPills(agents, pillPositions);
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      // =========================================================
+      // 8. CANVAS CLICK & INSPECTOR / UI WIRING
+      // =========================================================
+      canvas.addEventListener('click', (e) => {
+        const rectBox = canvas.getBoundingClientRect();
+        const vx = ((e.clientX - rectBox.left) / rectBox.width) * VW;
+        const vy = ((e.clientY - rectBox.top) / rectBox.height) * VH;
+
+        let best = null;
+        let bestDist = 999;
+        for (const t of screenTargets) {
+          const d = Math.hypot(vx - t.x, vy - t.y);
+          if (d <= t.r && d < bestDist) {
+            best = t;
+            bestDist = d;
+          }
+        }
+        if (!best) {
+          closeInspector();
+          return;
+        }
+        if (best.kind === 'pet') {
+          const p = petsState[best.id];
+          for (let i = 0; i < 4; i++) {
+            app.particles.push({
+              kind: 'heart',
+              x: best.x + (Math.random() - 0.5) * 10,
+              y: best.y - 4,
+              vy: -12 - Math.random() * 6,
+              seed: Math.random() * 6,
+              life: 1.2,
+              maxLife: 1.2
+            });
+          }
+          document.getElementById('stageCaption').textContent = `${p.name} 開心地搖搖尾巴！（${p.mood}）`;
+        } else if (best.kind === 'agent') {
+          selectInspectorAgent(best.id);
+        }
+      });
+
+      const inspectorCard = document.getElementById('inspectorCard');
+      function selectInspectorAgent(id) {
+        const ag = getCombinedAgents().find((a) => a.id === id);
+        if (!ag) return;
+        app.selectedAgentId = id;
+        const toolLabel = TOOL_COLORS[ag.tool]?.label || ag.tool;
+        const modelPart = (ag.model && ag.model.toLowerCase() !== toolLabel.toLowerCase()) ? ` · ${ag.model}` : '';
+        document.getElementById('inspName').textContent = ag.name;
+        document.getElementById('inspSub').textContent = `${toolLabel}${modelPart} · ${ZONES[ag.zone]?.name || ''}`;
+        document.getElementById('inspStats').textContent = `今日額度：${(ag.tokensToday || 0).toLocaleString()} tokens ・ ${ag.turnsToday || 0} 回合`;
+        document.getElementById('inspTaskInput').value = ag.task || '';
+        document.getElementById('inspZoneSelect').value = ag.zone || 'maker';
+        document.getElementById('inspDeleteBtn').style.display = (ag.source === 'manual' || ag.source === 'demo') && !ag.id.startsWith('res-') ? 'inline-flex' : 'none';
+        document.querySelectorAll('#inspStateBtns .state-chip').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.state === ag.state);
+        });
+        inspectorCard.classList.add('open');
+        document.getElementById('hudLayer').classList.add('inspector-open');
+      }
+
+      function closeInspector() {
+        app.selectedAgentId = null;
+        inspectorCard.classList.remove('open');
+        document.getElementById('hudLayer').classList.remove('inspector-open');
+      }
+
+      document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
+
+      async function mutateAgent(id, patch) {
+        const localDemo = app.demoAgents.find((a) => a.id === id);
+        if (localDemo) {
+          Object.assign(localDemo, patch);
+          if (patch.state === 'coding' && localDemo.source === 'demo') {
+            localDemo.tokensToday += 450;
+            localDemo.turnsToday += 1;
+            app.standaloneTokensByTool[localDemo.tool] = (app.standaloneTokensByTool[localDemo.tool] || 0) + 450;
+            app.standaloneTurns += 1;
+          }
+          savePrefs();
+        }
+        const liveMatch = app.localAgents.find((a) => a.id === id);
+        if (app.localMode === 'live' && liveMatch) {
+          try {
+            await fetch(`${app.watcherUrl}/api/report`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id, ...liveMatch, ...patch })
+            });
+          } catch {}
+        }
+        updateHeaderAndStatusUI();
+        renderRosterList();
+        if (app.selectedAgentId === id) selectInspectorAgent(id);
+      }
+
+      document.querySelectorAll('#inspStateBtns .state-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (app.selectedAgentId) mutateAgent(app.selectedAgentId, { state: btn.dataset.state });
+        });
+      });
+
+      document.getElementById('inspTaskInput').addEventListener('change', (e) => {
+        if (app.selectedAgentId) mutateAgent(app.selectedAgentId, { task: e.target.value.trim() });
+      });
+
+      document.getElementById('inspZoneSelect').addEventListener('change', (e) => {
+        if (app.selectedAgentId) mutateAgent(app.selectedAgentId, { zone: e.target.value });
+      });
+
+      document.getElementById('inspDeleteBtn').addEventListener('click', () => {
+        if (!app.selectedAgentId) return;
+        removeAgent(app.selectedAgentId);
+        closeInspector();
+      });
+
+      document.querySelectorAll('.zone-tag').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const z = btn.dataset.zone;
+          const zAg = getCombinedAgents().find((a) => a.zone === z);
+          if (zAg) {
+            selectInspectorAgent(zAg.id);
+          } else {
+            openDrawer('dispatch');
+            document.getElementById('newAgentZone').value = z;
+          }
+        });
+      });
+
+      // =========================================================
+      // 9. UI SYNC, ROSTER, DRAWER, & LOCAL WATCHER CONNECTION
+      // =========================================================
+      function updateHeaderAndStatusUI() {
+        const agents = getCombinedAgents();
+        const counts = { coding: 0, thinking: 0, waiting: 0, resting: 0 };
+        agents.forEach((a) => {
+          if (a.state === 'coding') counts.coding += 1;
+          else if (a.state === 'thinking') counts.thinking += 1;
+          else if (a.state === 'waiting') counts.waiting += 1;
+          else counts.resting += 1;
+        });
+
+        document.getElementById('statCoding').textContent = `💻 寫程式 ${counts.coding}`;
+        document.getElementById('statThinking').textContent = `💭 思考 ${counts.thinking}`;
+        const waitEl = document.getElementById('statWaiting');
+        waitEl.textContent = `✋ 等回覆 ${counts.waiting}`;
+        waitEl.classList.toggle('waiting-alert', counts.waiting > 0);
+        document.getElementById('statResting').textContent = `☯️ 休憩 ${counts.resting}`;
+
+        const tInfo = getTaiwanTimeInfo();
+        const weather = getEffectiveWeather();
+        const cityLabel = CITIES[app.city]?.name.replace(/[市縣]/, '') || '台北';
+        document.getElementById('weatherIcon').textContent = weather.icon;
+        document.getElementById('weatherLabel').textContent = `${cityLabel} ${tInfo.str}・${weather.temp}°C`;
+        document.getElementById('weatherDetailText').textContent = `氣象狀態：${weather.label} (${weather.temp}°C) ・ 來源：${weather.source}`;
+
+        const dot = document.getElementById('connDot');
+        const cLabel = document.getElementById('connLabel');
+        dot.className = 'conn-dot';
+        if (app.localMode === 'live') {
+          dot.classList.add('live');
+          cLabel.textContent = '本機即時連線';
+        } else if (app.localMode === 'connecting') {
+          dot.classList.add('connecting');
+          cLabel.textContent = '連線中…';
+        } else {
+          cLabel.textContent = '單機互動';
+        }
+
+        resetStandaloneQuotaIfNewDay(true);
+
+        // Quota Bar
+        let byTool = app.standaloneTokensByTool;
+        let totalTurns = app.standaloneTurns;
+        if (app.localMode === 'live' && app.localQuota) {
+          byTool = {
+            claude: app.localQuota.byTool?.claude?.tokens || 0,
+            codex: app.localQuota.byTool?.codex?.tokens || 0,
+            gemini: app.localQuota.byTool?.gemini?.tokens || 0,
+            custom: app.localQuota.byTool?.custom?.tokens || 0
+          };
+          totalTurns = app.localQuota.todayTurns || 0;
+        }
+        const totalTok = (byTool.claude || 0) + (byTool.codex || 0) + (byTool.gemini || 0) + (byTool.custom || 0);
+        const budget = Math.max(10000, app.budgetTokens);
+        const pct = Math.min(100, Math.round((totalTok / budget) * 100));
+
+        document.getElementById('quotaSummary').textContent = `📊 今日 AI 額度：${totalTok.toLocaleString()} / ${budget.toLocaleString()} tokens (${pct}%)`;
+        document.getElementById('quotaTurns').textContent = `對話回合：${totalTurns.toLocaleString()} 回`;
+
+        document.getElementById('qBarClaude').style.width = `${Math.min(100, ((byTool.claude || 0) / budget) * 100)}%`;
+        document.getElementById('qBarCodex').style.width = `${Math.min(100, ((byTool.codex || 0) / budget) * 100)}%`;
+        document.getElementById('qBarGemini').style.width = `${Math.min(100, ((byTool.gemini || 0) / budget) * 100)}%`;
+        document.getElementById('qBarCustom').style.width = `${Math.min(100, ((byTool.custom || 0) / budget) * 100)}%`;
+
+        const legendItems = [
+          { label: `● Claude: ${(byTool.claude || 0).toLocaleString()}`, color: '#1f7a63' },
+          { label: `● Codex: ${(byTool.codex || 0).toLocaleString()}`, color: '#0284c7' },
+          { label: `● Gemini: ${(byTool.gemini || 0).toLocaleString()}`, color: '#d97706' },
+          { label: `● 自訂: ${(byTool.custom || 0).toLocaleString()}`, color: '' }
+        ];
+        const legendNodes = legendItems.map((it) => {
+          const sp = document.createElement('span');
+          if (it.color) sp.style.color = it.color;
+          sp.textContent = it.label;
+          return sp;
+        });
+        document.getElementById('quotaLegend').replaceChildren(...legendNodes);
+
+        document.getElementById('hudLayer').classList.toggle('hidden-labels', !app.showHud);
+      }
+
+      function renderRosterList() {
+        const agents = getCombinedAgents();
+        document.getElementById('rosterCountLabel').textContent = `${agents.length} / 8 位`;
+        const box = document.getElementById('agentRosterList');
+        box.replaceChildren();
+
+        agents.forEach((ag) => {
+          const card = document.createElement('div');
+          card.className = 'agent-roster-card';
+
+          const top = document.createElement('div');
+          top.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:6px;';
+          const title = document.createElement('strong');
+          title.textContent = ag.name;
+          const badge = document.createElement('span');
+          badge.className = 'muted';
+          badge.textContent = `${TOOL_COLORS[ag.tool]?.label || ag.tool} · ${ZONES[ag.zone]?.name || ''}`;
+          top.append(title, badge);
+
+          const taskTxt = document.createElement('div');
+          taskTxt.className = 'muted';
+          taskTxt.textContent = ag.task || '專注處理任務中';
+
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; flex-wrap:wrap; gap:4px; align-items:center;';
+          ['coding', 'thinking', 'waiting', 'resting', 'done'].forEach((st) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `state-chip${ag.state === st ? ' active' : ''}`;
+            b.textContent = `${STATE_LABELS[st].icon} ${STATE_LABELS[st].text}`;
+            b.addEventListener('click', () => mutateAgent(ag.id, { state: st }));
+            row.appendChild(b);
+          });
+
+          if (!ag.id.startsWith('res-')) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'state-chip';
+            del.style.color = '#c82b4d';
+            del.textContent = '移除';
+            del.addEventListener('click', () => removeAgent(ag.id));
+            row.appendChild(del);
+          }
+
+          card.append(top, taskTxt, row);
+          box.appendChild(card);
+        });
+      }
+
+      async function addAgent(payload) {
+        const agents = getCombinedAgents();
+        if (agents.length >= 8) {
+          document.getElementById('stageCaption').textContent = '辦公室 8 個工位已滿，請先移除部分訪客對話專員。';
+          return;
+        }
+        const id = `manual-${Date.now()}`;
+        const tool = payload.tool || 'claude';
+        const zone = payload.zone || 'maker';
+        const state = payload.state || 'coding';
+        const name = (payload.name || '').trim() || `${TOOL_COLORS[tool]?.label || 'AI'}・新對話`;
+        const task = (payload.task || '').trim() || '處理指派任務中';
+
+        const newRec = {
+          id,
+          name,
+          tool,
+          model: TOOL_COLORS[tool]?.label || tool,
+          zone,
+          state,
+          task,
+          tokensToday: 1200,
+          turnsToday: 1,
+          source: 'manual',
+          avatarVar: Math.floor(Math.random() * 4)
+        };
+
+        app.demoAgents.push(newRec);
+        app.standaloneTokensByTool[tool] = (app.standaloneTokensByTool[tool] || 0) + 1200;
+        app.standaloneTurns += 1;
+        savePrefs();
+
+        if (app.localMode === 'live') {
+          try {
+            await fetch(`${app.watcherUrl}/api/report`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id, name, tool, zone, state, task, tokensDelta: 1200 })
+            });
+          } catch {}
+        }
+
+        updateHeaderAndStatusUI();
+        renderRosterList();
+        selectInspectorAgent(id);
+      }
+
+      async function removeAgent(id) {
+        app.demoAgents = app.demoAgents.filter((a) => a.id !== id);
+        app.localAgents = app.localAgents.filter((a) => a.id !== id);
+        savePrefs();
+        if (app.localMode === 'live') {
+          try {
+            await fetch(`${app.watcherUrl}/api/agent/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          } catch {}
+        }
+        updateHeaderAndStatusUI();
+        renderRosterList();
+      }
+
+      // Drawer Controls
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      function openDrawer(tab = 'dispatch') {
+        drawerBackdrop.classList.add('open');
+        drawerBackdrop.setAttribute('aria-hidden', 'false');
+        switchDrawerTab(tab);
+      }
+      function closeDrawer() {
+        drawerBackdrop.classList.remove('open');
+        drawerBackdrop.setAttribute('aria-hidden', 'true');
+      }
+      function switchDrawerTab(tab) {
+        app.activeTab = tab;
+        document.querySelectorAll('.drawer-tab').forEach((t) => {
+          t.classList.toggle('active', t.dataset.tab === tab);
+        });
+        document.querySelectorAll('.tab-pane').forEach((p) => {
+          p.classList.toggle('active', p.id === `pane-${tab}`);
+        });
+      }
+
+      document.getElementById('openDrawerBtn').addEventListener('click', () => openDrawer(app.activeTab));
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', (e) => {
+        if (e.target === drawerBackdrop) closeDrawer();
+      });
+      document.querySelectorAll('.drawer-tab').forEach((t) => {
+        t.addEventListener('click', () => switchDrawerTab(t.dataset.tab));
+      });
+      document.getElementById('weatherBadgeBtn').addEventListener('click', () => openDrawer('scene'));
+      document.getElementById('connBadgeBtn').addEventListener('click', () => openDrawer('local'));
+      document.getElementById('toggleHudBtn').addEventListener('click', () => {
+        app.showHud = !app.showHud;
+        savePrefs();
+        updateHeaderAndStatusUI();
+      });
+
+      // Quick bottom buttons
+      document.getElementById('quickAddAgentBtn').addEventListener('click', () => {
+        openDrawer('dispatch');
+        document.getElementById('newAgentName').focus();
+      });
+
+      async function setBatchState(nextState) {
+        app.demoAgents.forEach((a) => { a.state = nextState; });
+        savePrefs();
+        if (app.localMode === 'live') {
+          const hooks = app.localAgents.filter((a) => a.source === 'webhook');
+          for (const h of hooks) {
+            try {
+              await fetch(`${app.watcherUrl}/api/report`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...h, state: nextState })
+              });
+            } catch {}
+          }
+          if (app.localAgents.some((a) => a.source === 'local')) {
+            document.getElementById('stageCaption').textContent = '已切換手動員工狀態（本機真實 CLI 對話由檔案狀態自動驅動）。';
+          }
+        }
+        updateHeaderAndStatusUI();
+        renderRosterList();
+      }
+
+      document.getElementById('quickWorkAllBtn').addEventListener('click', () => setBatchState('coding'));
+      document.getElementById('quickTaichiAllBtn').addEventListener('click', () => setBatchState('resting'));
+
+      const TIME_QUICK_STOPS = [
+        { label: '實時', min: -1 },
+        { label: '晨光 06:30', min: 390 },
+        { label: '正午 12:30', min: 750 },
+        { label: '夕陽 17:45', min: 1065 },
+        { label: '夜燈 21:30', min: 1290 }
+      ];
+      let timeCycleIdx = 0;
+      document.getElementById('quickTimeCycleBtn').addEventListener('click', () => {
+        timeCycleIdx = (timeCycleIdx + 1) % TIME_QUICK_STOPS.length;
+        const stop = TIME_QUICK_STOPS[timeCycleIdx];
+        app.timePreviewMinutes = stop.min;
+        document.getElementById('quickTimeText').textContent = stop.label;
+        document.getElementById('timeSlider').value = stop.min;
+        updateTimeSliderReadout();
+        updateHeaderAndStatusUI();
+      });
+
+      // Tab 1 controls
+      document.getElementById('scheduleToggle').checked = app.scheduleEnabled;
+      document.getElementById('scheduleToggle').addEventListener('change', (e) => {
+        app.scheduleEnabled = e.target.checked;
+        savePrefs();
+      });
+
+      function submitNewAgentForm() {
+        addAgent({
+          name: document.getElementById('newAgentName').value,
+          tool: document.getElementById('newAgentTool').value,
+          zone: document.getElementById('newAgentZone').value,
+          state: document.getElementById('newAgentState').value,
+          task: document.getElementById('newAgentTask').value
+        });
+        document.getElementById('newAgentName').value = '';
+        document.getElementById('newAgentTask').value = '';
+      }
+
+      document.getElementById('addAgentSubmitBtn').addEventListener('click', submitNewAgentForm);
+      ['newAgentName', 'newAgentTask'].forEach((elId) => {
+        document.getElementById(elId).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitNewAgentForm();
+          }
+        });
+      });
+
+      // Tab 2 controls (Palette, Sliders, Pets, City, Weather, Time)
+      function syncSceneControlsUI() {
+        document.querySelectorAll('#palettePresetGrid .preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.preset === app.preset);
+        });
+        document.getElementById('sliderWood').value = app.woodShift;
+        document.getElementById('valWood').textContent = app.woodShift;
+        document.getElementById('sliderBamboo').value = app.bambooShift;
+        document.getElementById('valBamboo').textContent = app.bambooShift;
+        document.getElementById('sliderWater').value = app.waterShift;
+        document.getElementById('valWater').textContent = app.waterShift;
+        document.querySelectorAll('#petSelectorGrid .preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.pet === app.petMode);
+        });
+        document.getElementById('citySelect').value = app.city;
+        document.getElementById('weatherModeSelect').value = app.weatherMode;
+        document.getElementById('timeSlider').value = app.timePreviewMinutes;
+        updateTimeSliderReadout();
+      }
+
+      function updateTimeSliderReadout() {
+        const valEl = document.getElementById('timeSliderVal');
+        if (app.timePreviewMinutes < 0) {
+          valEl.textContent = '即時台灣時間';
+        } else {
+          const h = String(Math.floor(app.timePreviewMinutes / 60)).padStart(2, '0');
+          const m = String(app.timePreviewMinutes % 60).padStart(2, '0');
+          valEl.textContent = `預覽 ${h}:${m}`;
+        }
+      }
+
+      document.querySelectorAll('#palettePresetGrid .preset-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          app.preset = b.dataset.preset;
+          syncSceneControlsUI();
+          savePrefs();
+        });
+      });
+
+      ['Wood', 'Bamboo', 'Water'].forEach((k) => {
+        const keyProp = k.toLowerCase() + 'Shift';
+        document.getElementById(`slider${k}`).addEventListener('input', (e) => {
+          app[keyProp] = Number(e.target.value);
+          document.getElementById(`val${k}`).textContent = e.target.value;
+          savePrefs();
+        });
+      });
+
+      document.querySelectorAll('#petSelectorGrid .preset-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          app.petMode = b.dataset.pet;
+          syncSceneControlsUI();
+          savePrefs();
+        });
+      });
+
+      document.getElementById('citySelect').addEventListener('change', (e) => {
+        app.city = e.target.value;
+        savePrefs();
+        fetchCityWeather();
+      });
+
+      document.getElementById('weatherModeSelect').addEventListener('change', (e) => {
+        app.weatherMode = e.target.value;
+        savePrefs();
+        updateHeaderAndStatusUI();
+      });
+
+      document.getElementById('timeSlider').addEventListener('input', (e) => {
+        app.timePreviewMinutes = Number(e.target.value);
+        updateTimeSliderReadout();
+        updateHeaderAndStatusUI();
+      });
+
+      document.getElementById('syncRealTimeBtn').addEventListener('click', () => {
+        app.timePreviewMinutes = -1;
+        timeCycleIdx = 0;
+        document.getElementById('quickTimeText').textContent = '實時';
+        syncSceneControlsUI();
+        updateHeaderAndStatusUI();
+      });
+
+      document.getElementById('resetThemeBtn').addEventListener('click', () => {
+        app.preset = 'hinoki';
+        app.woodShift = 0;
+        app.bambooShift = 0;
+        app.waterShift = 0;
+        app.petMode = 'all';
+        app.weatherMode = 'auto';
+        app.timePreviewMinutes = -1;
+        timeCycleIdx = 0;
+        document.getElementById('quickTimeText').textContent = '實時';
+        syncSceneControlsUI();
+        savePrefs();
+        updateHeaderAndStatusUI();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (drawerBackdrop.classList.contains('open')) closeDrawer();
+          else if (inspectorCard.classList.contains('open')) closeInspector();
+        }
+      });
+
+      // Tab 3: Local Watcher Connection (SSE + fallback polling, strictly opt-in unless localhost)
+      let eventSource = null;
+      let pollTimer = null;
+
+      function validateLocalWatcherUrl(rawUrl) {
+        try {
+          const parsed = new URL(String(rawUrl || '').trim());
+          if (parsed.protocol !== 'http:') {
+            return { ok: false, error: '基於安全考量，僅允許本機 http:// 連線。' };
+          }
+          if (parsed.hostname !== '127.0.0.1' && parsed.hostname !== 'localhost') {
+            return { ok: false, error: '基於資安隔離原則，禁止連線外部網域，僅允許 127.0.0.1 或 localhost。' };
+          }
+          return { ok: true, origin: parsed.origin };
+        } catch {
+          return { ok: false, error: '無效的本機位址格式，請使用例如 http://127.0.0.1:3899。' };
+        }
+      }
+
+      function applyWatcherSnapshot(snap) {
+        if (!snap || !snap.ok) return;
+        app.localMode = 'live';
+        app.localAgents = Array.isArray(snap.agents)
+          ? snap.agents.map((a, i) => ({ ...a, avatarVar: i % 4 }))
+          : [];
+        app.localQuota = snap.quota || null;
+        document.getElementById('localStatusText').textContent =
+          `已連線本機監控 (${app.watcherUrl}) ・ 偵測到 ${app.localAgents.length} 個對話 ・ 最後同步 ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`;
+        updateHeaderAndStatusUI();
+        renderRosterList();
+      }
+
+      function disconnectWatcher() {
+        if (eventSource) {
+          eventSource.close();
+          eventSource = null;
+        }
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+        app.localMode = 'standalone';
+        document.getElementById('localStatusText').textContent = '已切換回「單機互動模式」（未輪詢本機埠號）。';
+        updateHeaderAndStatusUI();
+        renderRosterList();
+      }
+
+      async function connectWatcher() {
+        disconnectWatcher();
+        const rawInput = (document.getElementById('watcherUrlInput').value || 'http://127.0.0.1:3899').replace(/\/+$/, '');
+        const check = validateLocalWatcherUrl(rawInput);
+        if (!check.ok) {
+          app.localMode = 'standalone';
+          document.getElementById('localStatusText').textContent = check.error;
+          updateHeaderAndStatusUI();
+          return;
+        }
+        const url = check.origin;
+        app.watcherUrl = url;
+        app.localMode = 'connecting';
+        document.getElementById('localStatusText').textContent = `正在嘗試連線 ${url}...`;
+        updateHeaderAndStatusUI();
+
+        try {
+          const res = await fetch(`${url}/api/state`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const snap = await res.json();
+          applyWatcherSnapshot(snap);
+
+          try {
+            eventSource = new EventSource(`${url}/api/events`);
+            eventSource.addEventListener('state', (ev) => {
+              try {
+                applyWatcherSnapshot(JSON.parse(ev.data));
+              } catch {}
+            });
+            eventSource.onerror = () => {
+              if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+              }
+              if (!pollTimer && app.localMode === 'live') {
+                pollTimer = setInterval(async () => {
+                  try {
+                    const r = await fetch(`${url}/api/state`);
+                    if (r.ok) applyWatcherSnapshot(await r.json());
+                  } catch {
+                    disconnectWatcher();
+                  }
+                }, 3000);
+              }
+            };
+          } catch {
+            pollTimer = setInterval(async () => {
+              try {
+                const r = await fetch(`${url}/api/state`);
+                if (r.ok) applyWatcherSnapshot(await r.json());
+              } catch {
+                disconnectWatcher();
+              }
+            }, 3000);
+          }
+        } catch {
+          app.localMode = 'standalone';
+          document.getElementById('localStatusText').textContent =
+            `無法連線至 ${url}（請確認已在電腦執行 node watcher.mjs），目前維持單機互動模式。`;
+          updateHeaderAndStatusUI();
+        }
+      }
+
+      document.getElementById('watcherUrlInput').value = app.watcherUrl;
+      document.getElementById('connectLocalBtn').addEventListener('click', connectWatcher);
+      document.getElementById('disconnectLocalBtn').addEventListener('click', disconnectWatcher);
+
+      document.getElementById('budgetInput').value = app.budgetTokens;
+      document.getElementById('budgetInput').addEventListener('change', (e) => {
+        app.budgetTokens = Math.max(10000, Number(e.target.value) || 500000);
+        savePrefs();
+        updateHeaderAndStatusUI();
+      });
+
+      document.getElementById('simAddTokensBtn').addEventListener('click', () => {
+        app.standaloneTokensByTool.claude += 6000;
+        app.standaloneTokensByTool.codex += 4000;
+        app.standaloneTokensByTool.gemini += 2000;
+        app.standaloneTurns += 5;
+        savePrefs();
+        updateHeaderAndStatusUI();
+      });
+
+      document.getElementById('resetQuotaBtn').addEventListener('click', () => {
+        app.standaloneTokensByTool = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+        app.standaloneTurns = 0;
+        app.demoAgents.forEach((a) => { a.tokensToday = 0; a.turnsToday = 0; });
+        savePrefs();
+        updateHeaderAndStatusUI();
+      });
+
+      document.getElementById('downloadWatcherBtn').addEventListener('click', () => {
+        const src = document.getElementById('watcher-source').textContent.trim() + '\n';
+        const blob = new Blob([src], { type: 'text/javascript;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'watcher.mjs';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 500);
+      });
+
+      // Live host themechange sync
+      window.addEventListener('themechange', () => {
+        updateHeaderAndStatusUI();
+      });
+
+      // =========================================================
+      // 10. BOOTSTRAP
+      // =========================================================
+      syncSceneControlsUI();
+      updateHeaderAndStatusUI();
+      renderRosterList();
+      fetchCityWeather();
+
+      setInterval(updateHeaderAndStatusUI, 30000);
+      setInterval(fetchCityWeather, 600000);
+
+      if (isLocalOrigin) {
+        connectWatcher();
+      }
+
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>
