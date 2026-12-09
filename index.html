@@ -26,12 +26,14 @@
     }
 
     .app-shell {
-      max-width: 1180px;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100dvh;
       margin: 0 auto;
-      padding: 12px 14px 20px;
+      padding: 6px 8px 8px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
       min-width: 0;
     }
 
@@ -41,9 +43,9 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 12px;
-      padding: 10px 14px;
-      border-radius: 14px;
+      gap: 6px 10px;
+      padding: 6px 10px;
+      border-radius: 12px;
       background: var(--card, #fffdf8);
       border: 1px solid var(--border, #dcd4c3);
       box-shadow: 0 2px 10px rgba(24, 32, 26, 0.05);
@@ -195,21 +197,27 @@
     /* Pixel Stage Card */
     .stage-card {
       position: relative;
-      border-radius: 16px;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border, #dcd4c3);
-      background: var(--stage-bg, #f4c694);
+      background: linear-gradient(180deg, var(--stage-bg, #f4c694), var(--stage-edge, #e6b07c));
       box-shadow: 0 8px 26px rgba(18, 28, 22, 0.12);
     }
 
     .stage-viewport {
       position: relative;
-      width: 100%;
-      aspect-ratio: 460 / 290;
-      max-height: 70vh;
+      width: min(100%, calc((100dvh - 150px) * 368 / 242));
+      max-width: 100%;
+      aspect-ratio: 368 / 242;
+      max-height: calc(100dvh - 150px);
       margin: 0 auto;
       overflow: hidden;
-      background: var(--stage-bg, #f4c694);
+      background: transparent;
     }
 
     #officeCanvas {
@@ -219,6 +227,52 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       cursor: pointer;
+    }
+
+    /* Cinema / Fullscreen Mode */
+    #exitCinemaBtn {
+      display: none;
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(20, 28, 24, 0.78);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(4px);
+    }
+
+    #exitCinemaBtn:hover {
+      background: rgba(31, 122, 99, 0.92);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    body.cinema-mode .topbar,
+    body.cinema-mode .bottom-bar {
+      display: none;
+    }
+
+    body.cinema-mode .app-shell {
+      padding: 0;
+      gap: 0;
+    }
+
+    body.cinema-mode .stage-card {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      border-radius: 0;
+      border: 0;
+    }
+
+    body.cinema-mode .stage-viewport {
+      width: min(100vw, calc(100dvh * 368 / 242));
+      max-height: 100dvh;
+    }
+
+    body.cinema-mode #exitCinemaBtn {
+      display: inline-flex;
     }
 
     /* Overlay HUD Layer (legible >=12px labels) */
@@ -236,7 +290,7 @@
     }
 
     @media (min-width: 641px) {
-      .hud-layer.inspector-open .zone-tag[data-zone="maker"] {
+      .hud-layer.inspector-open .zone-tag[data-zone="dream"] {
         opacity: 0;
         pointer-events: none;
       }
@@ -372,9 +426,9 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 14px;
-      padding: 10px 14px;
-      border-radius: 14px;
+      gap: 6px 12px;
+      padding: 6px 10px;
+      border-radius: 12px;
       background: var(--card, #fffdf8);
       border: 1px solid var(--border, #dcd4c3);
     }
@@ -600,8 +654,10 @@
     .muted { color: var(--muted-foreground, #5a645d); font-size: 12px; }
 
     @media (max-width: 640px) {
-      .app-shell { padding: 8px 8px 16px; }
+      .app-shell { padding: 6px 6px 12px; min-height: auto; }
       .topbar { padding: 8px 10px; }
+      .stage-card { flex: 0 0 auto; }
+      .stage-viewport { width: 100%; max-height: none; }
       .zone-tag { font-size: 12px; padding: 1px 6px; }
       .agent-pill { font-size: 12px; padding: 1px 6px; }
       .stage-caption { display: none; }
@@ -644,6 +700,9 @@
         <button type="button" class="btn btn-sm" id="toggleHudBtn" title="顯示或隱藏畫布上的文字標籤">
           👁️ 標籤
         </button>
+        <button type="button" class="btn btn-sm" id="toggleCinemaBtn" title="切換滿版全螢幕模式（放大辦公室至極限）">
+          ⛶ 全螢幕
+        </button>
         <button type="button" class="btn btn-sm btn-primary" id="openDrawerBtn">
           ⚙️ 調色與派工
         </button>
@@ -652,14 +711,15 @@
 
     <!-- Main 2.5D Procedural Pixel Office Stage -->
     <main class="stage-card">
+      <button type="button" class="btn btn-sm" id="exitCinemaBtn" aria-label="退出全螢幕滿版模式">✕ 退出滿版 (ESC)</button>
       <div class="stage-viewport" id="stageViewport">
-        <canvas id="officeCanvas" width="460" height="290" aria-label="台灣禪風 2.5D 暖木像素 AI 辦公室畫布"></canvas>
+        <canvas id="officeCanvas" width="368" height="242" aria-label="台灣禪風 2.5D 暖木像素 AI 辦公室畫布"></canvas>
 
         <div class="hud-layer" id="hudLayer">
-          <button type="button" class="zone-tag" style="left: 10px; top: 10px;" data-zone="brain">📚 第二大腦書牆</button>
-          <button type="button" class="zone-tag" style="right: 10px; top: 10px;" data-zone="dream">💎 築夢決策室</button>
-          <button type="button" class="zone-tag" style="left: 10px; bottom: 10%;" data-zone="maker">⚡ AI 創客工坊</button>
-          <button type="button" class="zone-tag" style="right: 10px; bottom: 10%;" data-zone="garden">🍵 茶水吧・沙發區</button>
+          <button type="button" class="zone-tag" style="left: 8px; top: 6px;" data-zone="brain">📚 第二大腦書牆</button>
+          <button type="button" class="zone-tag" style="right: 8px; top: 6px;" data-zone="dream">💎 築夢決策室</button>
+          <button type="button" class="zone-tag" style="left: 8px; bottom: 8px;" data-zone="maker">⚡ AI 創客工坊</button>
+          <button type="button" class="zone-tag" style="right: 8px; bottom: 8px;" data-zone="garden">🍵 茶水吧・沙發區</button>
           <div id="agentHudContainer"></div>
         </div>
 
@@ -2362,12 +2422,12 @@ function doPost(e) {
       // =========================================================
       // 1. CONSTANTS, CITIES, PALETTES & STATE
       // =========================================================
-      const VW = 460;
-      const VH = 290;
+      const VW = 368;
+      const VH = 242;
       const COLS = 19;
       const ROWS = 11;
-      const ORIGIN_X = 184;
-      const ORIGIN_Y = 60;
+      const ORIGIN_X = 136;
+      const ORIGIN_Y = 53;
       const Z_STEP = 8;
 
       const STORAGE_KEY = 'zen_ai_office_state_v1';
@@ -3258,20 +3318,20 @@ function doPost(e) {
 
       // Draw warm apricot (or theme) illustrated backdrop + floating slab drop shadow (cached!)
       function drawWarmStageFrame(pal) {
-        if (lastStageCss !== pal.cssStage) {
-          lastStageCss = pal.cssStage;
-          document.documentElement.style.setProperty('--stage-bg', pal.cssStage);
-        }
         const bgKey = `${pal.stageBg.join(',')}|${pal.stageEdge.join(',')}|${pal.outline.join(',')}`;
+        if (lastStageCss !== bgKey) {
+          lastStageCss = bgKey;
+          document.documentElement.style.setProperty('--stage-bg', `rgb(${pal.stageBg.map((v) => clamp(v)).join(',')})`);
+          document.documentElement.style.setProperty('--stage-edge', `rgb(${pal.stageEdge.map((v) => clamp(v)).join(',')})`);
+        }
         if (cachedBgKey !== bgKey) {
           cachedBgKey = bgKey;
           const bayer2 = [[0, 2], [3, 1]];
           for (let y = 0; y < VH; y++) {
             const vy = y / VH;
             for (let x = 0; x < VW; x++) {
-              const vx = Math.abs(x - VW * 0.5) / (VW * 0.5);
               const dither = (bayer2[y & 1][x & 1] - 1.5) * 0.015;
-              const k = Math.max(0, Math.min(1, vy * 0.65 + vx * 0.28 + dither));
+              const k = Math.max(0, Math.min(1, vy + dither));
               const idx = (y * VW + x) << 2;
               cachedBgBuf[idx] = (pal.stageBg[0] + (pal.stageEdge[0] - pal.stageBg[0]) * k) | 0;
               cachedBgBuf[idx + 1] = (pal.stageBg[1] + (pal.stageEdge[1] - pal.stageBg[1]) * k) | 0;
@@ -4828,6 +4888,23 @@ function doPost(e) {
         updateHeaderAndStatusUI();
       });
 
+      const toggleCinemaBtn = document.getElementById('toggleCinemaBtn');
+      const exitCinemaBtn = document.getElementById('exitCinemaBtn');
+      function setCinemaMode(enabled) {
+        document.body.classList.toggle('cinema-mode', enabled);
+        if (toggleCinemaBtn) {
+          toggleCinemaBtn.textContent = enabled ? '⛶ 退出滿版' : '⛶ 全螢幕';
+        }
+      }
+      if (toggleCinemaBtn) {
+        toggleCinemaBtn.addEventListener('click', () => {
+          setCinemaMode(!document.body.classList.contains('cinema-mode'));
+        });
+      }
+      if (exitCinemaBtn) {
+        exitCinemaBtn.addEventListener('click', () => setCinemaMode(false));
+      }
+
       // Quick bottom buttons
       document.getElementById('quickAddAgentBtn').addEventListener('click', () => {
         openDrawer('dispatch');
@@ -5012,6 +5089,7 @@ function doPost(e) {
         if (e.key === 'Escape') {
           if (drawerBackdrop.classList.contains('open')) closeDrawer();
           else if (inspectorCard.classList.contains('open')) closeInspector();
+          else if (document.body.classList.contains('cinema-mode')) setCinemaMode(false);
         }
       });
 
