@@ -198,18 +198,18 @@
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--border, #dcd4c3);
-      background: #1a2328;
+      background: var(--stage-bg, #f4c694);
       box-shadow: 0 8px 26px rgba(18, 28, 22, 0.12);
     }
 
     .stage-viewport {
       position: relative;
       width: 100%;
-      aspect-ratio: 540 / 330;
+      aspect-ratio: 460 / 290;
       max-height: 70vh;
       margin: 0 auto;
       overflow: hidden;
-      background: #1a2328;
+      background: var(--stage-bg, #f4c694);
     }
 
     #officeCanvas {
@@ -653,18 +653,18 @@
     <!-- Main 2.5D Procedural Pixel Office Stage -->
     <main class="stage-card">
       <div class="stage-viewport" id="stageViewport">
-        <canvas id="officeCanvas" width="540" height="330" aria-label="台灣禪風 2.5D 像素 AI 辦公室畫布"></canvas>
+        <canvas id="officeCanvas" width="460" height="290" aria-label="台灣禪風 2.5D 暖木像素 AI 辦公室畫布"></canvas>
 
         <div class="hud-layer" id="hudLayer">
-          <button type="button" class="zone-tag" style="left: 10px; top: 10px;" data-zone="dream">📊 築夢資產分析區</button>
-          <button type="button" class="zone-tag" style="right: 10px; top: 10px;" data-zone="maker">⚡ AI 創客工坊</button>
-          <button type="button" class="zone-tag" style="left: 10px; bottom: 12%;" data-zone="brain">📚 第二大腦智庫</button>
-          <button type="button" class="zone-tag" style="right: 10px; bottom: 12%;" data-zone="garden">☯️ 太極茶席・錦鯉庭</button>
+          <button type="button" class="zone-tag" style="left: 10px; top: 10px;" data-zone="brain">📚 第二大腦書牆</button>
+          <button type="button" class="zone-tag" style="right: 10px; top: 10px;" data-zone="dream">💎 築夢決策室</button>
+          <button type="button" class="zone-tag" style="left: 10px; bottom: 10%;" data-zone="maker">⚡ AI 創客工坊</button>
+          <button type="button" class="zone-tag" style="right: 10px; bottom: 10%;" data-zone="garden">🍵 茶水吧・沙發區</button>
           <div id="agentHudContainer"></div>
         </div>
 
         <div class="stage-caption" id="stageCaption">
-          點擊畫布上任一 AI 員工可即時指揮狀態，點擊池畔小動物可互動
+          點擊畫布上任一 AI 員工可即時指揮狀態，點擊暖木辦公室裡的小動物可互動
         </div>
       </div>
 
@@ -682,7 +682,7 @@
           <button type="button" class="state-chip" data-state="coding">💻 寫程式</button>
           <button type="button" class="state-chip" data-state="thinking">💭 思考中</button>
           <button type="button" class="state-chip" data-state="waiting">✋ 等回覆</button>
-          <button type="button" class="state-chip" data-state="resting">☯️ 打太極</button>
+          <button type="button" class="state-chip" data-state="resting">☕ 休憩</button>
           <button type="button" class="state-chip" data-state="done">✨ 完成</button>
         </div>
         <div class="field-row" style="margin-bottom:8px;">
@@ -691,10 +691,10 @@
         </div>
         <div style="display:flex; gap:6px; justify-content:space-between; align-items:center;">
           <select id="inspZoneSelect" class="select-ctrl" aria-label="調整所屬分區" style="flex:1;">
-            <option value="dream">📊 築夢資產分析區</option>
+            <option value="dream">💎 築夢決策室</option>
             <option value="maker">⚡ AI 創客工坊</option>
-            <option value="brain">📚 第二大腦智庫</option>
-            <option value="garden">☯️ 太極茶席中庭</option>
+            <option value="brain">📚 第二大腦書牆</option>
+            <option value="garden">🍵 茶水吧・沙發區</option>
           </select>
           <button type="button" class="btn btn-sm" id="inspDeleteBtn" style="color:#c82b4d; display:none;">移除</button>
         </div>
@@ -726,14 +726,14 @@
         <div class="quick-controls">
           <button type="button" class="btn btn-sm btn-primary" id="quickAddAgentBtn">+ 開新 AI 對話</button>
           <button type="button" class="btn btn-sm" id="quickWorkAllBtn">🚀 全員開工</button>
-          <button type="button" class="btn btn-sm" id="quickTaichiAllBtn">☯️ 全員打太極</button>
+          <button type="button" class="btn btn-sm" id="quickTaichiAllBtn">🍵 全員午茶</button>
           <button type="button" class="btn btn-sm" id="quickTimeCycleBtn" title="快速預覽晨光 / 正午 / 夕陽 / 夜燈">🕒 <span id="quickTimeText">實時</span></button>
         </div>
         <div class="gemini-quick-row" id="mobileGeminiBar" aria-label="手機 Gemini App 快速打卡">
           <span class="muted" style="font-weight:700;">📱 Gemini：</span>
           <button type="button" class="btn btn-sm gemini-check-btn" data-gstate="thinking">💭 Gemini 思考</button>
           <button type="button" class="btn btn-sm gemini-check-btn" data-gstate="waiting">✋ Gemini 等回覆</button>
-          <button type="button" class="btn btn-sm gemini-check-btn" data-gstate="resting">☯️ Gemini 休憩</button>
+          <button type="button" class="btn btn-sm gemini-check-btn" data-gstate="resting">☕ Gemini 休憩</button>
         </div>
       </div>
     </footer>
@@ -765,7 +765,7 @@
               </label>
             </div>
             <p class="muted" style="margin:0;">
-              開啟後，休息中或午休（12:00–13:30）／下午茶（15:30–16:15）時段，閒置員工會自動走往太極石庭打太極或至茶席品茶；正在寫程式或等回覆的員工不受打擾。
+              開啟後，休息中或午休（12:00–13:30）／下午茶（15:30–16:15）時段，閒置員工會自動走往左側茶水吧泡茶或至前區沙發休息；正在寫程式或等回覆的員工不受打擾。
             </p>
           </div>
 
@@ -789,9 +789,9 @@
                 <label for="newAgentZone">駐點專區</label>
                 <select id="newAgentZone" class="select-ctrl">
                   <option value="maker">⚡ AI 創客工坊</option>
-                  <option value="dream">📊 築夢資產分析區</option>
-                  <option value="brain">📚 第二大腦智庫</option>
-                  <option value="garden">☯️ 太極茶席中庭</option>
+                  <option value="dream">💎 築夢決策室</option>
+                  <option value="brain">📚 第二大腦書牆</option>
+                  <option value="garden">🍵 茶水吧・沙發區</option>
                 </select>
               </div>
               <div class="field-row">
@@ -800,7 +800,7 @@
                   <option value="coding">💻 寫程式</option>
                   <option value="thinking">💭 思考中</option>
                   <option value="waiting">✋ 等回覆</option>
-                  <option value="resting">☯️ 打太極休憩</option>
+                  <option value="resting">☕ 午茶休憩</option>
                 </select>
               </div>
             </div>
@@ -825,14 +825,14 @@
           <div class="panel-box">
             <h3>即時色票風格預設（免改程式碼）</h3>
             <div class="grid-2" id="palettePresetGrid">
-              <button type="button" class="preset-btn active" data-preset="hinoki">
-                <span class="swatch" style="background:linear-gradient(135deg,#d8a870,#388e6c);"></span>檜木溫潤
+              <button type="button" class="preset-btn active" data-preset="cream">
+                <span class="swatch" style="background:linear-gradient(135deg,#f4c694,#e8b074);"></span>暖杏奶油
+              </button>
+              <button type="button" class="preset-btn" data-preset="hinoki">
+                <span class="swatch" style="background:linear-gradient(135deg,#d8a870,#388e6c);"></span>檜木翡翠
               </button>
               <button type="button" class="preset-btn" data-preset="matcha">
                 <span class="swatch" style="background:linear-gradient(135deg,#c9b88a,#5a8f49);"></span>京都抹茶
-              </button>
-              <button type="button" class="preset-btn" data-preset="akamatsu">
-                <span class="swatch" style="background:linear-gradient(135deg,#b56b45,#c8883a);"></span>古都赤松
               </button>
               <button type="button" class="preset-btn" data-preset="sumi">
                 <span class="swatch" style="background:linear-gradient(135deg,#5a544e,#2d6a62);"></span>暮色墨竹
@@ -840,15 +840,15 @@
             </div>
 
             <div class="field-row">
-              <label for="sliderWood">木地板與建築色溫 <span id="valWood">0</span></label>
+              <label for="sliderWood">木地板與暖木牆色溫 <span id="valWood">0</span></label>
               <input type="range" id="sliderWood" class="range-ctrl" min="-30" max="30" value="0" />
             </div>
             <div class="field-row">
-              <label for="sliderBamboo">竹林與植栽濃淡 <span id="valBamboo">0</span></label>
+              <label for="sliderBamboo">植栽竹韻與燈飾亮度 <span id="valBamboo">0</span></label>
               <input type="range" id="sliderBamboo" class="range-ctrl" min="-30" max="30" value="0" />
             </div>
             <div class="field-row">
-              <label for="sliderWater">錦鯉池水色明暗 <span id="valWater">0</span></label>
+              <label for="sliderWater">玻璃隔間與布藝冷暖調 <span id="valWater">0</span></label>
               <input type="range" id="sliderWater" class="range-ctrl" min="-30" max="30" value="0" />
             </div>
           </div>
@@ -884,10 +884,10 @@
                 <label for="weatherModeSelect">天候表現</label>
                 <select id="weatherModeSelect" class="select-ctrl">
                   <option value="auto">自動即時氣象</option>
-                  <option value="clear">晴朗天藍</option>
-                  <option value="cloudy">多雲微風</option>
-                  <option value="rain">細雨落池</option>
-                  <option value="storm">午後雷雨</option>
+                  <option value="clear">晴朗窗景</option>
+                  <option value="cloudy">多雲微光</option>
+                  <option value="rain">窗外細雨</option>
+                  <option value="storm">夜雨雷電</option>
                 </select>
               </div>
             </div>
@@ -2362,12 +2362,12 @@ function doPost(e) {
       // =========================================================
       // 1. CONSTANTS, CITIES, PALETTES & STATE
       // =========================================================
-      const VW = 540;
-      const VH = 330;
-      const COLS = 18;
-      const ROWS = 16;
-      const ORIGIN_X = 258;
-      const ORIGIN_Y = 92;
+      const VW = 460;
+      const VH = 290;
+      const COLS = 19;
+      const ROWS = 11;
+      const ORIGIN_X = 184;
+      const ORIGIN_Y = 60;
       const Z_STEP = 8;
 
       const STORAGE_KEY = 'zen_ai_office_state_v1';
@@ -2385,83 +2385,91 @@ function doPost(e) {
       };
 
       const PRESETS = {
+        cream: {
+          label: '暖杏奶油',
+          cssStage: '#f4c694',
+          stageBg: [244, 198, 148], stageEdge: [230, 176, 124],
+          woodA: [232, 186, 134], woodB: [216, 168, 118], woodSeam: [182, 134, 88],
+          wallTop: [250, 238, 214], wallStripe: [240, 222, 194], wainscotA: [196, 142, 92], wainscotB: [172, 120, 74],
+          wallBeam: [118, 78, 48], outline: [75, 52, 38],
+          bamboo: [74, 154, 92], bambooBright: [118, 196, 124],
+          glassTint: [176, 222, 240], sofaA: [116, 174, 218], sofaB: [88, 144, 192],
+          runnerRug: [154, 186, 166], loungeRug: [242, 182, 178], execRug: [176, 86, 84],
+          tileA: [244, 232, 212], tileB: [226, 210, 188], plinth: [142, 96, 64]
+        },
         hinoki: {
-          label: '檜木溫潤',
+          label: '檜木翡翠',
+          cssStage: '#e5c8a2',
+          stageBg: [229, 200, 162], stageEdge: [210, 176, 134],
           woodA: [216, 173, 120], woodB: [198, 152, 99], woodSeam: [162, 118, 70],
-          wallBase: [239, 232, 214], wallBeam: [122, 86, 52],
-          tatamiA: [188, 198, 142], tatamiB: [173, 184, 126], tatamiTrim: [56, 102, 72],
-          gravel: [232, 228, 218], gravelLine: [204, 198, 186],
-          bamboo: [72, 148, 86], bambooBright: [110, 188, 114],
-          waterTop: [54, 154, 150], waterDeep: [32, 112, 116],
-          veranda: [176, 130, 82], plinth: [110, 96, 84], rug: [48, 72, 98]
+          wallTop: [242, 234, 216], wallStripe: [232, 222, 200], wainscotA: [176, 130, 82], wainscotB: [152, 110, 68],
+          wallBeam: [112, 80, 48], outline: [68, 48, 34],
+          bamboo: [68, 148, 86], bambooBright: [110, 188, 114],
+          glassTint: [164, 214, 226], sofaA: [88, 158, 148], sofaB: [64, 128, 120],
+          runnerRug: [72, 138, 112], loungeRug: [218, 196, 164], execRug: [152, 78, 72],
+          tileA: [238, 232, 216], tileB: [216, 210, 192], plinth: [118, 88, 66]
         },
         matcha: {
           label: '京都抹茶',
-          woodA: [204, 182, 134], woodB: [186, 162, 116], woodSeam: [148, 128, 88],
-          wallBase: [236, 238, 222], wallBeam: [104, 88, 60],
-          tatamiA: [164, 186, 112], tatamiB: [148, 172, 98], tatamiTrim: [48, 92, 54],
-          gravel: [226, 228, 214], gravelLine: [194, 198, 180],
-          bamboo: [68, 142, 66], bambooBright: [118, 190, 96],
-          waterTop: [62, 158, 138], waterDeep: [36, 114, 104],
-          veranda: [162, 140, 96], plinth: [98, 102, 88], rug: [62, 96, 78]
-        },
-        akamatsu: {
-          label: '古都赤松',
-          woodA: [194, 130, 88], woodB: [176, 114, 74], woodSeam: [138, 82, 50],
-          wallBase: [242, 228, 212], wallBeam: [96, 56, 38],
-          tatamiA: [194, 188, 136], tatamiB: [178, 172, 120], tatamiTrim: [122, 58, 48],
-          gravel: [232, 222, 212], gravelLine: [202, 188, 176],
-          bamboo: [76, 138, 74], bambooBright: [126, 176, 98],
-          waterTop: [52, 142, 148], waterDeep: [32, 98, 110],
-          veranda: [154, 96, 62], plinth: [102, 84, 78], rug: [112, 56, 58]
+          cssStage: '#d6debe',
+          stageBg: [214, 222, 190], stageEdge: [192, 202, 164],
+          woodA: [214, 188, 142], woodB: [196, 170, 124], woodSeam: [158, 134, 94],
+          wallTop: [240, 242, 226], wallStripe: [228, 232, 212], wainscotA: [166, 142, 98], wainscotB: [144, 122, 82],
+          wallBeam: [102, 86, 58], outline: [62, 54, 38],
+          bamboo: [72, 146, 68], bambooBright: [122, 194, 98],
+          glassTint: [180, 218, 214], sofaA: [118, 164, 136], sofaB: [92, 136, 110],
+          runnerRug: [132, 168, 114], loungeRug: [232, 206, 174], execRug: [156, 98, 78],
+          tileA: [238, 240, 224], tileB: [216, 222, 202], plinth: [106, 98, 76]
         },
         sumi: {
           label: '暮色墨竹',
-          woodA: [134, 118, 104], woodB: [118, 102, 88], woodSeam: [86, 74, 64],
-          wallBase: [204, 202, 194], wallBeam: [58, 54, 52],
-          tatamiA: [132, 148, 116], tatamiB: [118, 134, 102], tatamiTrim: [38, 76, 68],
-          gravel: [196, 198, 196], gravelLine: [164, 168, 166],
-          bamboo: [54, 122, 88], bambooBright: [86, 162, 118],
-          waterTop: [46, 126, 132], waterDeep: [26, 86, 98],
-          veranda: [102, 90, 80], plinth: [64, 66, 70], rug: [42, 56, 72]
+          cssStage: '#5a5652',
+          stageBg: [90, 86, 82], stageEdge: [72, 68, 66],
+          woodA: [168, 142, 118], woodB: [148, 124, 102], woodSeam: [112, 92, 76],
+          wallTop: [222, 218, 208], wallStripe: [208, 204, 194], wainscotA: [122, 98, 78], wainscotB: [102, 82, 64],
+          wallBeam: [72, 58, 48], outline: [46, 36, 32],
+          bamboo: [60, 130, 92], bambooBright: [94, 168, 122],
+          glassTint: [144, 186, 212], sofaA: [86, 122, 152], sofaB: [66, 96, 124],
+          runnerRug: [72, 108, 102], loungeRug: [184, 132, 132], execRug: [138, 66, 68],
+          tileA: [212, 208, 200], tileB: [188, 184, 176], plinth: [68, 60, 58]
         }
       };
 
       const ZONES = {
         dream: {
-          name: '築夢資產分析區',
-          seats: [{ x: 2, y: 3, deskX: 2, deskY: 2 }, { x: 5, y: 3, deskX: 5, deskY: 2 }]
+          name: '築夢決策室',
+          seats: [{ x: 15, y: 3, deskX: 15, deskY: 4 }, { x: 16, y: 5, deskX: 16, deskY: 4 }, { x: 17, y: 3, deskX: 16, deskY: 4 }]
         },
         maker: {
           name: 'AI 創客工坊',
-          seats: [{ x: 9, y: 3, deskX: 9, deskY: 2 }, { x: 13, y: 3, deskX: 13, deskY: 2 }, { x: 14, y: 5, deskX: 14, deskY: 4 }]
+          seats: [{ x: 2, y: 6, deskX: 2, deskY: 7 }, { x: 5, y: 6, deskX: 5, deskY: 7 }, { x: 8, y: 6, deskX: 8, deskY: 7 }, { x: 10, y: 2, deskX: 10, deskY: 3 }]
         },
         brain: {
-          name: '第二大腦智庫',
-          seats: [{ x: 3, y: 10, deskX: 3, deskY: 9 }, { x: 3, y: 13, deskX: 3, deskY: 12 }]
+          name: '第二大腦書牆',
+          seats: [{ x: 4, y: 2, deskX: 4, deskY: 3 }, { x: 7, y: 2, deskX: 7, deskY: 3 }, { x: 11, y: 2, deskX: 10, deskY: 3 }]
         },
         garden: {
-          name: '太極茶席中庭',
-          seats: [{ x: 9, y: 8, deskX: 10, deskY: 8 }, { x: 11, y: 9, deskX: 10, deskY: 8 }]
+          name: '茶水吧・沙發區',
+          seats: [{ x: 11, y: 8, deskX: 11, deskY: 9 }, { x: 12, y: 8, deskX: 12, deskY: 9 }, { x: 1, y: 3, deskX: 0, deskY: 3 }, { x: 10, y: 9, deskX: 11, deskY: 9 }]
         }
       };
 
-      const TAICHI_SPOTS = [{ x: 9, y: 11 }, { x: 10, y: 12 }, { x: 11, y: 11 }, { x: 10, y: 10 }];
-      const TEA_SPOTS = [{ x: 9, y: 8 }, { x: 11, y: 9 }];
+      const TAICHI_SPOTS = [{ x: 11, y: 8 }, { x: 12, y: 8 }, { x: 10, y: 9 }, { x: 13, y: 9 }];
+      const TEA_SPOTS = [{ x: 1, y: 3 }, { x: 1, y: 4 }, { x: 10, y: 9 }];
 
       const STATE_LABELS = {
         coding:   { text: '寫程式', icon: '💻' },
         thinking: { text: '思考中', icon: '💭' },
         waiting:  { text: '等回覆', icon: '✋' },
-        resting:  { text: '休憩中', icon: '☯️' },
+        resting:  { text: '休憩中', icon: '☕' },
         done:     { text: '已完成', icon: '✨' }
       };
 
       const TOOL_COLORS = {
-        claude: { shirt: [31, 122, 99],  hair: [38, 36, 44],  skin: [246, 210, 178], label: 'Claude' },
-        codex:  { shirt: [30, 114, 184], hair: [56, 44, 38],  skin: [244, 206, 172], label: 'Codex' },
-        gemini: { shirt: [212, 130, 38], hair: [28, 32, 46],  skin: [246, 212, 182], label: 'Gemini' },
-        custom: { shirt: [122, 92, 168], hair: [72, 52, 44],  skin: [242, 204, 174], label: '自訂' }
+        claude: { shirt: [42, 136, 108], hair: [58, 42, 36],  skin: [248, 214, 182], label: 'Claude' },
+        codex:  { shirt: [48, 126, 198], hair: [68, 52, 42],  skin: [246, 210, 176], label: 'Codex' },
+        gemini: { shirt: [228, 144, 46], hair: [44, 40, 48],  skin: [248, 216, 186], label: 'Gemini' },
+        custom: { shirt: [134, 102, 178], hair: [76, 56, 46], skin: [244, 208, 178], label: '自訂' }
       };
 
       const DEFAULT_RESIDENTS = [
@@ -2472,7 +2480,7 @@ function doPost(e) {
         },
         {
           id: 'res-maker1', name: '小碼・創客工程', tool: 'codex', model: 'Codex',
-          zone: 'maker', state: 'coding', task: '建置 2.5D 像素渲染模組',
+          zone: 'maker', state: 'coding', task: '建置 2.5D 暖木像素渲染引擎',
           tokensToday: 51400, turnsToday: 22, source: 'demo', avatarVar: 1
         },
         {
@@ -2508,7 +2516,8 @@ function doPost(e) {
       }
 
       const app = {
-        preset: 'hinoki',
+        preset: 'cream',
+        v2Defaulted: true,
         woodShift: 0,
         bambooShift: 0,
         waterShift: 0,
@@ -2559,7 +2568,7 @@ function doPost(e) {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           const p = JSON.parse(raw);
-          if (p.preset && PRESETS[p.preset]) app.preset = p.preset;
+          if (p.v2Defaulted && p.preset && PRESETS[p.preset]) app.preset = p.preset;
           if (typeof p.woodShift === 'number') app.woodShift = p.woodShift;
           if (typeof p.bambooShift === 'number') app.bambooShift = p.bambooShift;
           if (typeof p.waterShift === 'number') app.waterShift = p.waterShift;
@@ -2584,6 +2593,7 @@ function doPost(e) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             preset: app.preset,
+            v2Defaulted: true,
             woodShift: app.woodShift,
             bambooShift: app.bambooShift,
             waterShift: app.waterShift,
@@ -2698,7 +2708,6 @@ function doPost(e) {
           };
         } catch {
           clearTimeout(timer);
-          // Silent smooth fallback when offline or blocked by strict sandbox CSP
           const h = getTaiwanTimeInfo().hour;
           const baseTemp = app.city === 'kaohsiung' || app.city === 'tainan' ? 26 : 23;
           const tempAdj = (h >= 11 && h <= 15) ? 3 : (h < 6 || h > 20 ? -2 : 0);
@@ -2721,7 +2730,7 @@ function doPost(e) {
       }
 
       // =========================================================
-      // 4. FLOOR GRID, WALKABILITY & BFS PATHFINDING
+      // 4. FLOOR GRID, WALKABILITY & BFS PATHFINDING (19x11)
       // =========================================================
       const FLOOR_TYPE = Array.from({ length: COLS }, () => Array(ROWS).fill('wood'));
       const WALKABLE = Array.from({ length: COLS }, () => Array(ROWS).fill(true));
@@ -2732,43 +2741,45 @@ function doPost(e) {
             FLOOR_TYPE[gx][gy] = 'wood';
             WALKABLE[gx][gy] = true;
 
-            // Zone 3: Tatami floor (gx 1..6, gy 7..14)
-            if (gx >= 1 && gx <= 6 && gy >= 7 && gy <= 14) {
-              FLOOR_TYPE[gx][gy] = 'tatami';
+            // Left Pantry Kitchenette tile floor (gx 0..1, gy 1..5)
+            if (gx <= 1 && gy >= 1 && gy <= 5) {
+              FLOOR_TYPE[gx][gy] = 'pantryTile';
             }
-            // Zone 4: Engawa border + open Zen garden
-            if (gx >= 8 && gy >= 7) {
-              if (gx === 8 || gy === 7) FLOOR_TYPE[gx][gy] = 'veranda';
-              else FLOOR_TYPE[gx][gy] = 'moss';
+            // Central aisle woven runner rug (gx 3..12, gy 5)
+            if (gx >= 3 && gx <= 12 && gy === 5) {
+              FLOOR_TYPE[gx][gy] = 'runner';
             }
-            // Taichi dry gravel court (gx 9..11, gy 10..13)
-            if (gx >= 9 && gx <= 11 && gy >= 10 && gy <= 13) {
-              FLOOR_TYPE[gx][gy] = 'gravel';
+            // Executive Suite burgundy rug (gx 14..17, gy 2..6)
+            if (gx >= 14 && gx <= 17 && gy >= 2 && gy <= 6) {
+              FLOOR_TYPE[gx][gy] = 'execRug';
             }
-            // Tea veranda platform (gx 9..11, gy 8..9)
-            if (gx >= 9 && gx <= 11 && gy >= 8 && gy <= 9) {
-              FLOOR_TYPE[gx][gy] = 'veranda';
+            // Front Sofa Lounge pink plush rug (gx 10..14, gy 8..9)
+            if (gx >= 10 && gx <= 14 && gy >= 8 && gy <= 9) {
+              FLOOR_TYPE[gx][gy] = 'loungeRug';
             }
-            // Koi pond (gx 12..15, gy 9..13)
-            if (gx >= 12 && gx <= 15 && gy >= 9 && gy <= 13) {
-              FLOOR_TYPE[gx][gy] = 'pond';
-              WALKABLE[gx][gy] = false;
-            }
-            // Perimeter back walls occupy gx=0 / gy=0 edges slightly, keep walkable inside >=1
+            // Back perimeter walls occupy gx=0 / gy=0
             if (gx === 0 || gy === 0) WALKABLE[gx][gy] = false;
           }
         }
 
-        // Mark furniture footprints unwalkable
         const blocked = [
-          // Zone 1 Desks + planter
-          [2, 2], [3, 2], [5, 2], [6, 2], [1, 5],
-          // Zone 2 Desks + server rack
-          [9, 2], [10, 2], [13, 2], [14, 2], [14, 4], [15, 4], [16, 1],
-          // Zone 3 Bookshelves, whiteboard, desks
-          [1, 8], [1, 9], [1, 10], [1, 11], [1, 13], [3, 9], [4, 9], [3, 12], [4, 12],
-          // Zone 4 Tea table, stone lanterns, bamboo clumps
-          [10, 8], [9, 9], [15, 8], [16, 7], [16, 10], [16, 13], [15, 14], [9, 14]
+          // Left Pantry Bar
+          [0, 1], [0, 2], [0, 3], [0, 4], [0, 5],
+          // Back wall shelves, plants & server rack
+          [1, 0], [2, 0], [3, 0], [5, 0], [6, 0], [9, 0], [10, 0], [11, 0], [12, 0], [17, 0], [18, 0],
+          // Row 1 Desks (Brain / Maker)
+          [4, 3], [5, 3], [7, 3], [8, 3], [10, 3], [11, 3],
+          // Row 2 Desks (Maker)
+          [2, 7], [3, 7], [5, 7], [6, 7], [8, 7], [9, 7],
+          // Left bottom console / cabinet & plant
+          [0, 8], [0, 9], [0, 10],
+          // Glass Partition Wall enclosing Executive Suite (doorway open at [13,5] & [13,6])
+          [13, 0], [13, 1], [13, 2], [13, 3], [13, 4], [13, 7],
+          [14, 7], [15, 7], [16, 7], [17, 7], [18, 7],
+          // Executive Suite desk
+          [15, 4], [16, 4],
+          // Sofa Lounge coffee table, right-side floor lamp & corner plant
+          [11, 9], [12, 9], [14, 8], [16, 9]
         ];
         for (const [bx, by] of blocked) {
           if (WALKABLE[bx]) WALKABLE[bx][by] = false;
@@ -2820,20 +2831,12 @@ function doPost(e) {
       // =========================================================
       // 5. AGENTS, NATURAL SCHEDULE & PETS SIMULATION
       // =========================================================
-      const runtimeActors = new Map(); // id -> { gx, gy, path, targetX, targetY, seatIdx, activity, bobPhase }
+      const runtimeActors = new Map();
       const petsState = {
-        shiba:    { id: 'pet-shiba',    name: '柴犬・旺財', kind: 'shiba',    gx: 7,  gy: 7,  path: [], waitTimer: 1.5, facing: 1,  mood: '巡邏中' },
-        cat:      { id: 'pet-cat',      name: '橘貓・橘寶', kind: 'cat',      gx: 8,  gy: 9,  path: [], waitTimer: 3.0, facing: -1, mood: '打盹曬太陽' },
-        capybara: { id: 'pet-capybara', name: '水豚・柚子', kind: 'capybara', gx: 11, gy: 13, path: [], waitTimer: 4.5, facing: 1,  mood: '發呆賞錦鯉' }
+        shiba:    { id: 'pet-shiba',    name: '柴犬・旺財', kind: 'shiba',    gx: 6,  gy: 5, path: [], waitTimer: 1.5, facing: 1,  mood: '辦公室巡邏中' },
+        cat:      { id: 'pet-cat',      name: '橘貓・橘寶', kind: 'cat',      gx: 13, gy: 9, path: [], waitTimer: 5.5, facing: -1, mood: '暖燈沙發打盹中' },
+        capybara: { id: 'pet-capybara', name: '水豚・柚子', kind: 'capybara', gx: 2,  gy: 4, path: [], waitTimer: 4.5, facing: 1,  mood: '茶水吧旁發呆' }
       };
-
-      const koiList = [
-        { cx: 13.0, cy: 10.2, rx: 0.75, ry: 0.65, speed: 0.62, phase: 0.0, colA: [236, 78, 48],  colB: [252, 248, 240] },
-        { cx: 14.3, cy: 11.4, rx: 0.70, ry: 0.80, speed: 0.50, phase: 1.8, colA: [244, 184, 42], colB: [255, 232, 136] },
-        { cx: 13.4, cy: 12.1, rx: 0.80, ry: 0.55, speed: 0.70, phase: 3.1, colA: [250, 246, 238], colB: [228, 66, 46] },
-        { cx: 14.4, cy: 10.1, rx: 0.60, ry: 0.60, speed: 0.55, phase: 4.5, colA: [234, 96, 36],  colB: [38, 40, 44] },
-        { cx: 12.9, cy: 11.4, rx: 0.55, ry: 0.90, speed: 0.45, phase: 5.4, colA: [248, 206, 82], colB: [252, 248, 242] }
-      ];
 
       function getCombinedAgents() {
         const byId = new Map();
@@ -2874,17 +2877,15 @@ function doPost(e) {
       function getEffectiveActivity(agent, globalIdx) {
         const t = getTaiwanTimeInfo();
         const h = t.hourFloat;
-        // Coding or waiting never gets pulled away by schedule
         if (agent.state === 'coding' || agent.state === 'waiting' || agent.state === 'thinking') {
           return agent.state;
         }
         if (agent.state === 'done') return 'done';
 
-        // resting
         if (!app.scheduleEnabled) return 'taichi';
-        if (h >= 12.0 && h < 13.5) return 'tea'; // Lunch bento at tea pavilion
-        if (h >= 15.5 && h < 16.3) return 'tea'; // Afternoon tea break
-        return (globalIdx % 3 === 2) ? 'tea' : 'taichi';
+        if (h >= 12.0 && h < 13.5) return 'tea';
+        if (h >= 15.5 && h < 16.3) return 'tea';
+        return (globalIdx % 2 === 0) ? 'tea' : 'taichi';
       }
 
       function syncAgentsAndMove(dt, nowSec) {
@@ -2896,7 +2897,6 @@ function doPost(e) {
           if (!activeIds.has(id)) runtimeActors.delete(id);
         }
 
-        // Natural break slot for demo schedule: during lunch/tea, idle or resting staff go to tea/taichi
         const t = getTaiwanTimeInfo();
         const isLunchOrTea = app.scheduleEnabled && ((t.hourFloat >= 12.0 && t.hourFloat < 13.5) || (t.hourFloat >= 15.5 && t.hourFloat < 16.3));
 
@@ -2945,7 +2945,7 @@ function doPost(e) {
             const dx = next.x - actor.gx;
             const dy = next.y - actor.gy;
             const dist = Math.hypot(dx, dy);
-            const speed = 2.1 * dt;
+            const speed = 2.2 * dt;
             if (dist <= speed) {
               actor.gx = next.x;
               actor.gy = next.y;
@@ -2957,11 +2957,11 @@ function doPost(e) {
           }
         });
 
-        // Move Pets
+        // Move Pets across the cozy indoor aisles & lounge rug
         const petTargets = {
-          shiba:    [{ x: 7, y: 6 }, { x: 8, y: 10 }, { x: 4, y: 8 }, { x: 7, y: 3 }, { x: 11, y: 7 }],
-          cat:      [{ x: 8, y: 9 }, { x: 6, y: 11 }, { x: 2, y: 11 }, { x: 9, y: 8 }],
-          capybara: [{ x: 11, y: 13 }, { x: 11, y: 11 }, { x: 15, y: 14 }, { x: 12, y: 8 }]
+          shiba:    [{ x: 4, y: 5 }, { x: 9, y: 5 }, { x: 14, y: 5 }, { x: 7, y: 9 }, { x: 2, y: 4 }],
+          cat:      [{ x: 13, y: 9 }, { x: 13, y: 8 }, { x: 10, y: 9 }, { x: 11, y: 5 }],
+          capybara: [{ x: 2, y: 4 }, { x: 3, y: 5 }, { x: 14, y: 9 }, { x: 1, y: 6 }]
         };
 
         for (const [k, pet] of Object.entries(petsState)) {
@@ -2971,7 +2971,7 @@ function doPost(e) {
             const dx = next.x - pet.gx;
             const dy = next.y - pet.gy;
             const dist = Math.hypot(dx, dy);
-            const spd = (k === 'capybara' ? 0.65 : k === 'cat' ? 0.95 : 1.35) * dt;
+            const spd = (k === 'capybara' ? 0.65 : k === 'cat' ? 0.90 : 1.35) * dt;
             if (dx - dy !== 0) pet.facing = (dx - dy) >= 0 ? 1 : -1;
             if (dist <= spd) {
               pet.gx = next.x;
@@ -2984,39 +2984,11 @@ function doPost(e) {
           } else {
             pet.waitTimer -= dt;
             if (pet.waitTimer <= 0) {
-              pet.waitTimer = k === 'capybara' ? 6.5 : 3.8 + Math.random() * 3;
+              pet.waitTimer = k === 'cat' ? 7.5 : k === 'capybara' ? 6.5 : 4.2 + Math.random() * 2.5;
               const spots = petTargets[k];
               const pick = spots[Math.floor(Math.random() * spots.length)];
               pet.path = findPath(pet.gx, pet.gy, pick.x, pick.y);
             }
-          }
-        }
-
-        // Periodic Koi ripples & tea steam particles
-        if (Math.random() < dt * 1.1) {
-          const k = koiList[Math.floor(Math.random() * koiList.length)];
-          const ang = nowSec * k.speed + k.phase;
-          const kx = k.cx + Math.cos(ang) * k.rx;
-          const ky = k.cy + Math.sin(ang) * k.ry;
-          app.ripples.push({ gx: kx, gy: ky, r: 1, maxR: 7, alpha: 0.7 });
-        }
-        const weather = getEffectiveWeather();
-        if (weather.condition === 'rain' || weather.condition === 'storm') {
-          if (Math.random() < dt * 8) {
-            app.ripples.push({
-              gx: 12.2 + Math.random() * 3.4,
-              gy: 9.2 + Math.random() * 4.2,
-              r: 0.8,
-              maxR: 5,
-              alpha: 0.6
-            });
-          }
-        }
-        for (let i = app.ripples.length - 1; i >= 0; i--) {
-          app.ripples[i].r += dt * 4.5;
-          app.ripples[i].alpha -= dt * 0.45;
-          if (app.ripples[i].alpha <= 0 || app.ripples[i].r >= app.ripples[i].maxR) {
-            app.ripples.splice(i, 1);
           }
         }
 
@@ -3102,44 +3074,52 @@ function doPost(e) {
         ];
       }
 
+      let lastStageCss = '';
+
       function getDynamicPalette() {
-        const base = PRESETS[app.preset] || PRESETS.hinoki;
+        const base = PRESETS[app.preset] || PRESETS.cream;
         const ws = app.woodShift;
         const bs = app.bambooShift;
         const wts = app.waterShift;
         return {
+          cssStage: base.cssStage,
+          stageBg: shiftRgb(base.stageBg, ws * 0.5, ws * 0.25, -ws * 0.2),
+          stageEdge: shiftRgb(base.stageEdge, ws * 0.5, ws * 0.25, -ws * 0.2),
           woodA: shiftRgb(base.woodA, ws, ws * 0.5, -ws * 0.4),
           woodB: shiftRgb(base.woodB, ws, ws * 0.5, -ws * 0.4),
           woodSeam: shiftRgb(base.woodSeam, ws * 0.7, ws * 0.4, -ws * 0.3),
-          wallBase: base.wallBase,
+          wallTop: shiftRgb(base.wallTop, ws * 0.3, ws * 0.2, 0),
+          wallStripe: shiftRgb(base.wallStripe, ws * 0.35, ws * 0.2, 0),
+          wainscotA: shiftRgb(base.wainscotA, ws * 0.85, ws * 0.4, -ws * 0.3),
+          wainscotB: shiftRgb(base.wainscotB, ws * 0.8, ws * 0.4, -ws * 0.3),
           wallBeam: shiftRgb(base.wallBeam, ws * 0.6, ws * 0.3, -ws * 0.2),
-          tatamiA: shiftRgb(base.tatamiA, -bs * 0.4, bs * 0.8, -bs * 0.2),
-          tatamiB: shiftRgb(base.tatamiB, -bs * 0.4, bs * 0.8, -bs * 0.2),
-          tatamiTrim: shiftRgb(base.tatamiTrim, -bs * 0.3, bs * 0.7, 0),
-          gravel: base.gravel,
-          gravelLine: base.gravelLine,
+          outline: base.outline,
           bamboo: shiftRgb(base.bamboo, -bs * 0.5, bs * 1.0, 0),
           bambooBright: shiftRgb(base.bambooBright, -bs * 0.4, bs * 1.1, bs * 0.2),
-          waterTop: shiftRgb(base.waterTop, -wts * 0.3, wts * 0.6, wts * 1.0),
-          waterDeep: shiftRgb(base.waterDeep, -wts * 0.2, wts * 0.5, wts * 0.9),
-          veranda: shiftRgb(base.veranda, ws * 0.8, ws * 0.4, -ws * 0.3),
-          plinth: base.plinth,
-          rug: base.rug
+          glassTint: shiftRgb(base.glassTint, -wts * 0.3, wts * 0.3, wts * 0.9),
+          sofaA: shiftRgb(base.sofaA, -wts * 0.3, wts * 0.3, wts * 0.85),
+          sofaB: shiftRgb(base.sofaB, -wts * 0.3, wts * 0.25, wts * 0.8),
+          runnerRug: shiftRgb(base.runnerRug, -bs * 0.25, bs * 0.5, wts * 0.3),
+          loungeRug: shiftRgb(base.loungeRug, wts * 0.35, -wts * 0.2, -wts * 0.25),
+          execRug: shiftRgb(base.execRug, ws * 0.35, -wts * 0.25, -wts * 0.2),
+          tileA: base.tileA,
+          tileB: base.tileB,
+          plinth: shiftRgb(base.plinth, ws * 0.5, ws * 0.3, -ws * 0.2)
         };
       }
 
-      // Compute sky gradient, light warmth, and night glow factor from hour & weather
+      // Outdoor atmosphere drives window sky gradient, Taipei skyline & lighting warmth
       function getAtmosphere(hourFloat, condition) {
         const stops = [
-          { h: 0.0,  top: [14, 22, 46],   bot: [28, 42, 74],   amb: [0.56, 0.62, 0.82], night: 1.0 },
-          { h: 5.0,  top: [26, 36, 70],   bot: [74, 72, 114],  amb: [0.68, 0.70, 0.85], night: 0.75 },
-          { h: 6.2,  top: [82, 118, 178], bot: [244, 178, 148],amb: [0.96, 0.88, 0.84], night: 0.2 },
-          { h: 8.5,  top: [92, 168, 232], bot: [198, 230, 248],amb: [1.0, 0.99, 0.97],  night: 0.0 },
-          { h: 12.5, top: [72, 158, 230], bot: [186, 226, 248],amb: [1.02, 1.01, 0.99], night: 0.0 },
-          { h: 16.5, top: [96, 156, 218], bot: [232, 218, 188],amb: [1.0, 0.96, 0.90],  night: 0.05 },
-          { h: 18.0, top: [64, 78, 134],  bot: [242, 134, 88], amb: [0.94, 0.80, 0.72], night: 0.45 },
-          { h: 19.3, top: [24, 34, 68],   bot: [76, 62, 108],  amb: [0.66, 0.68, 0.84], night: 0.88 },
-          { h: 24.0, top: [14, 22, 46],   bot: [28, 42, 74],   amb: [0.56, 0.62, 0.82], night: 1.0 }
+          { h: 0.0,  top: [26, 22, 58],   bot: [76, 56, 112],  amb: [0.58, 0.60, 0.82], night: 1.0 },
+          { h: 5.0,  top: [36, 34, 78],   bot: [98, 78, 128],  amb: [0.68, 0.70, 0.86], night: 0.78 },
+          { h: 6.2,  top: [86, 126, 188], bot: [248, 186, 148],amb: [0.96, 0.88, 0.84], night: 0.22 },
+          { h: 8.5,  top: [88, 172, 238], bot: [198, 234, 250],amb: [1.0, 0.99, 0.97],  night: 0.0 },
+          { h: 12.5, top: [72, 162, 236], bot: [188, 228, 248],amb: [1.02, 1.01, 0.99], night: 0.0 },
+          { h: 16.5, top: [96, 158, 222], bot: [236, 220, 192],amb: [1.0, 0.96, 0.90],  night: 0.06 },
+          { h: 18.0, top: [64, 72, 134],  bot: [242, 136, 94], amb: [0.94, 0.82, 0.74], night: 0.46 },
+          { h: 19.3, top: [30, 26, 68],   bot: [88, 62, 118],  amb: [0.64, 0.64, 0.84], night: 0.90 },
+          { h: 24.0, top: [26, 22, 58],   bot: [76, 56, 112],  amb: [0.58, 0.60, 0.82], night: 1.0 }
         ];
         let a = stops[0], b = stops[stops.length - 1];
         for (let i = 0; i < stops.length - 1; i++) {
@@ -3160,131 +3140,176 @@ function doPost(e) {
         if (condition === 'cloudy') {
           top = mixCol(top, [120, 134, 152], 0.35);
           bot = mixCol(bot, [178, 188, 198], 0.35);
-          amb = amb.map((v) => v * 0.93);
+          amb = amb.map((v) => v * 0.94);
         } else if (condition === 'rain') {
           top = mixCol(top, [74, 92, 114], 0.55);
           bot = mixCol(bot, [124, 140, 158], 0.55);
-          amb = amb.map((v) => v * 0.85);
+          amb = amb.map((v) => v * 0.88);
         } else if (condition === 'storm') {
           top = mixCol(top, [46, 56, 76], 0.72);
           bot = mixCol(bot, [82, 92, 114], 0.72);
-          amb = amb.map((v) => v * 0.76);
+          amb = amb.map((v) => v * 0.80);
         }
 
-        // Sun direction shifts X shadow bias smoothly
-        const sunNorm = Math.max(-1, Math.min(1, (hourFloat - 12) / 6));
-        return { top, bot, amb, night, sunNorm };
+        // Indoor remains warmly illuminated at night so cozy colors pop cleanly!
+        const inAmb = [
+          0.99 + (amb[0] - 0.8) * 0.05 + night * 0.02,
+          0.95 + (amb[1] - 0.8) * 0.06 - night * 0.01,
+          0.90 + (amb[2] - 0.8) * 0.09 - night * 0.06
+        ];
+
+        return { top, bot, amb, inAmb, night };
       }
 
-      // Draw Sky, Celestial Bodies, Clouds, Distant Taipei Mountains & 101 Silhouette
-      function drawSkyBackdrop(atmo, weather, nowSec) {
-        const bayer2 = [[0, 2], [3, 1]];
-        for (let y = 0; y < VH; y++) {
-          const ty = Math.min(1, y / 220);
-          for (let x = 0; x < VW; x++) {
-            const dither = (bayer2[y & 1][x & 1] - 1.5) * 0.04;
-            const c = mixCol(atmo.top, atmo.bot, Math.max(0, Math.min(1, ty + dither)));
-            px(x, y, c);
-          }
-        }
+      function applyAmb(col, atmo) {
+        const a = atmo.inAmb || atmo.amb;
+        return [
+          clamp(col[0] * a[0]),
+          clamp(col[1] * a[1]),
+          clamp(col[2] * a[2])
+        ];
+      }
 
-        // Twinkling Stars at Night
-        if (atmo.night > 0.25 && weather.condition !== 'storm') {
-          const starAlpha = Math.min(1, (atmo.night - 0.2) * 1.2) * (weather.condition === 'rain' ? 0.2 : 1);
-          for (let i = 0; i < 65; i++) {
-            const sx = (hash2(i, 17) * VW) | 0;
-            const sy = (hash2(i, 91) * 145) | 0;
-            const twinkle = 0.5 + 0.5 * Math.sin(nowSec * 2.2 + i * 1.9);
-            px(sx, sy, [245, 248, 255], starAlpha * twinkle);
-          }
+      function drawPixelLine(x0, y0, x1, y1, col, alpha = 1) {
+        let ix0 = Math.round(x0), iy0 = Math.round(y0);
+        const ix1 = Math.round(x1), iy1 = Math.round(y1);
+        const dx = Math.abs(ix1 - ix0), sx = ix0 < ix1 ? 1 : -1;
+        const dy = -Math.abs(iy1 - iy0), sy = iy0 < iy1 ? 1 : -1;
+        let err = dx + dy;
+        for (let steps = 0; steps < 600; steps++) {
+          px(ix0, iy0, col, alpha);
+          if (ix0 === ix1 && iy0 === iy1) break;
+          const e2 = err * 2;
+          if (e2 >= dy) { err += dy; ix0 += sx; }
+          if (e2 <= dx) { err += dx; iy0 += sy; }
         }
+      }
 
-        // Sun or Moon
-        const tInfo = getTaiwanTimeInfo();
-        const hf = tInfo.hourFloat;
-        if (hf >= 5.5 && hf <= 18.5 && weather.condition !== 'storm') {
-          const prog = (hf - 5.5) / 13.0;
-          const sx = Math.round(70 + prog * 400);
-          const sy = Math.round(135 - Math.sin(prog * Math.PI) * 105);
-          const sunFade = weather.condition === 'rain' ? 0.25 : weather.condition === 'cloudy' ? 0.55 : 1.0;
-          const sunCol = (hf < 7.2 || hf > 16.8) ? [255, 196, 112] : [255, 246, 194];
-          for (let dy = -9; dy <= 9; dy++) {
-            for (let dx = -9; dx <= 9; dx++) {
-              const d = Math.hypot(dx, dy);
-              if (d <= 4.6) px(sx + dx, sy + dy, sunCol, sunFade);
-              else if (d <= 8.5) px(sx + dx, sy + dy, sunCol, sunFade * (1 - (d - 4.6) / 4.2) * 0.45);
+      function drawRadialGlow(cx, cy, radius, col, maxAlpha) {
+        const r = Math.ceil(radius);
+        const r2 = radius * radius;
+        for (let dy = -r; dy <= r; dy++) {
+          const dy2 = dy * dy;
+          for (let dx = -r; dx <= r; dx++) {
+            const d2 = dx * dx * 0.68 + dy2;
+            if (d2 < r2) {
+              const fall = 1 - Math.sqrt(d2) / radius;
+              px(cx + dx, cy + dy, col, fall * fall * maxAlpha);
             }
+          }
+        }
+      }
+
+      // Clipped exterior window view: twilight purple/blue sky + clouds/stars + Taipei skyline + 101
+      function getWindowSkyCol(wx, h, windowId, atmo, weather, nowSec) {
+        const ty = clamp((38 - h) / 24 * 255, 0, 255) / 255;
+        let c = mixCol(atmo.top, atmo.bot, ty);
+
+        if (atmo.night > 0.25 && weather.condition !== 'storm') {
+          if (hash2(wx, h) > 0.965 && h > 24) {
+            const tw = 0.55 + 0.45 * Math.sin(nowSec * 2.5 + wx * 0.7);
+            c = mixCol(c, [255, 248, 224], atmo.night * tw);
           }
         } else if (weather.condition !== 'storm') {
-          const nightProg = hf >= 18.5 ? (hf - 18.5) / 11 : (hf + 5.5) / 11;
-          const mx = Math.round(90 + nightProg * 360);
-          const my = Math.round(120 - Math.sin(nightProg * Math.PI) * 85);
-          for (let dy = -5; dy <= 5; dy++) {
-            for (let dx = -5; dx <= 5; dx++) {
-              const d = Math.hypot(dx, dy);
-              if (d <= 4.3 && Math.hypot(dx - 2, dy + 1) > 3.6) {
-                px(mx + dx, my + dy, [248, 242, 206], 0.92);
+          const cloudShift = Math.floor(nowSec * 2 + wx) % 19;
+          if (h >= 27 && h <= 33 && cloudShift < 7 && (h - 27 + Math.abs(cloudShift - 3)) < 5) {
+            c = mixCol(c, [250, 252, 255], 0.65);
+          }
+        }
+
+        const colBucket = Math.floor(wx / 4);
+        const bldgH = 19 + Math.floor(hash2(colBucket, 41) * 7);
+        const isTower101 = (windowId === 3 && Math.abs((wx % 48) - 24) <= 3);
+        const towerTop = 34;
+
+        if (isTower101 && h <= towerTop) {
+          const distCenter = Math.abs((wx % 48) - 24);
+          const inSpire = h >= 30 && distCenter === 0;
+          const inTier = h < 30 && distCenter <= (h < 20 ? 3 : 2);
+          if (inSpire || inTier) {
+            const tCol = mixCol([54, 48, 76], atmo.top, 0.35);
+            c = tCol;
+            if (atmo.night > 0.2 && (h % 3 === 0) && distCenter <= 1) {
+              c = [255, 224, 138];
+            }
+          }
+        } else if (h <= bldgH) {
+          const bCol = mixCol([52, 46, 76], atmo.top, 0.42);
+          c = bCol;
+          if (atmo.night > 0.25 && h > 17 && h < bldgH - 1 && (wx % 4 === 1 || wx % 4 === 2) && (h % 3 === 1)) {
+            if (hash2(wx, h) > 0.38) {
+              c = mixCol(bCol, [255, 218, 128], atmo.night * 0.92);
+            }
+          }
+        }
+
+        if (weather.condition === 'storm' && Math.sin(nowSec * 3.7) > 0.96) {
+          c = mixCol(c, [235, 244, 255], 0.38);
+        } else if (weather.condition === 'rain' || weather.condition === 'storm') {
+          const drop = ((wx * 7 + h * 3 + Math.floor(nowSec * 28)) % 17 === 0);
+          if (drop) c = mixCol(c, [214, 236, 252], 0.55);
+        }
+
+        return c;
+      }
+
+      let cachedBgKey = '';
+      const cachedBgBuf = new Uint8ClampedArray(VW * VH * 4);
+
+      // Draw warm apricot (or theme) illustrated backdrop + floating slab drop shadow (cached!)
+      function drawWarmStageFrame(pal) {
+        if (lastStageCss !== pal.cssStage) {
+          lastStageCss = pal.cssStage;
+          document.documentElement.style.setProperty('--stage-bg', pal.cssStage);
+        }
+        const bgKey = `${pal.stageBg.join(',')}|${pal.stageEdge.join(',')}|${pal.outline.join(',')}`;
+        if (cachedBgKey !== bgKey) {
+          cachedBgKey = bgKey;
+          const bayer2 = [[0, 2], [3, 1]];
+          for (let y = 0; y < VH; y++) {
+            const vy = y / VH;
+            for (let x = 0; x < VW; x++) {
+              const vx = Math.abs(x - VW * 0.5) / (VW * 0.5);
+              const dither = (bayer2[y & 1][x & 1] - 1.5) * 0.015;
+              const k = Math.max(0, Math.min(1, vy * 0.65 + vx * 0.28 + dither));
+              const idx = (y * VW + x) << 2;
+              cachedBgBuf[idx] = (pal.stageBg[0] + (pal.stageEdge[0] - pal.stageBg[0]) * k) | 0;
+              cachedBgBuf[idx + 1] = (pal.stageBg[1] + (pal.stageEdge[1] - pal.stageBg[1]) * k) | 0;
+              cachedBgBuf[idx + 2] = (pal.stageBg[2] + (pal.stageEdge[2] - pal.stageBg[2]) * k) | 0;
+              cachedBgBuf[idx + 3] = 255;
+            }
+          }
+          const shadowCol = shade(pal.outline, 0.85);
+          const blendBg = (bx, by, a) => {
+            if (bx < 0 || bx >= VW || by < 0 || by >= VH) return;
+            const idx = (by * VW + bx) << 2;
+            const inv = 1 - a;
+            cachedBgBuf[idx] = (cachedBgBuf[idx] * inv + shadowCol[0] * a) | 0;
+            cachedBgBuf[idx + 1] = (cachedBgBuf[idx + 1] * inv + shadowCol[1] * a) | 0;
+            cachedBgBuf[idx + 2] = (cachedBgBuf[idx + 2] * inv + shadowCol[2] * a) | 0;
+          };
+          for (let gy = 0; gy < ROWS; gy++) {
+            const [cx, cy] = isoScreen(COLS - 1, gy, 0);
+            for (let i = 0; i < 12; i++) {
+              const sx = cx + i;
+              const sy = cy + 6 - Math.floor(i / 2);
+              for (let k = 8; k <= 15; k++) {
+                blendBg(sx, sy + k, Math.max(0, (16 - k) / 8) * 0.22);
+              }
+            }
+          }
+          for (let gx = 0; gx < COLS; gx++) {
+            const [cx, cy] = isoScreen(gx, ROWS - 1, 0);
+            for (let i = 0; i < 12; i++) {
+              const sx = cx - 12 + i;
+              const sy = cy + 1 + Math.floor(i / 2);
+              for (let k = 8; k <= 16; k++) {
+                blendBg(sx, sy + k, Math.max(0, (17 - k) / 9) * 0.25);
               }
             }
           }
         }
-
-        // Drifting Pixel Clouds
-        const cloudCount = weather.condition === 'clear' ? 4 : weather.condition === 'cloudy' ? 8 : 11;
-        const cloudLight = mixCol([252, 250, 248], atmo.bot, 0.28);
-        const cloudShade = mixCol([204, 214, 228], atmo.top, 0.35);
-        for (let i = 0; i < cloudCount; i++) {
-          const speed = 3.5 + (i % 3) * 1.6;
-          const cx = (((hash2(i, 3) * 600 + nowSec * speed) % (VW + 120)) - 60) | 0;
-          const cy = (18 + (i * 19) % 108) | 0;
-          const w = 26 + (i % 4) * 10;
-          for (let dy = -5; dy <= 4; dy++) {
-            for (let dx = -w / 2; dx <= w / 2; dx++) {
-              const ell = (dx * dx) / ((w * 0.5) ** 2) + (dy * dy) / 22;
-              const bump = ((dx + 7) ** 2) / 64 + ((dy + 3) ** 2) / 18;
-              if (ell <= 1 || bump <= 1) {
-                px(cx + dx, cy + dy, dy > 1 ? cloudShade : cloudLight, 0.85);
-              }
-            }
-          }
-        }
-
-        // Distant Taiwan Mountain Ridge + Taipei 101 Silhouette (visible behind glass windows!)
-        const mtnFar = mixCol([126, 152, 168], atmo.top, 0.45);
-        const mtnNear = mixCol([92, 122, 134], atmo.top, 0.42);
-        const mistFloor = mixCol([42, 54, 58], atmo.top, 0.35);
-        for (let x = 0; x < VW; x++) {
-          const ridge1 = Math.round(145 - Math.sin(x * 0.017) * 18 - Math.cos(x * 0.041) * 8);
-          for (let y = ridge1; y < 210; y++) px(x, y, mtnFar, 0.65);
-          const ridge2 = Math.round(158 - Math.sin(x * 0.025 + 1.2) * 12 - Math.cos(x * 0.06) * 5);
-          for (let y = ridge2; y < VH; y++) {
-            if (y < 185) {
-              px(x, y, mtnNear, 0.72);
-            } else {
-              const t = Math.min(1, (y - 185) / (VH - 185));
-              px(x, y, mixCol(mtnNear, mistFloor, t), 0.72 + t * 0.28);
-            }
-          }
-        }
-
-        // Subtle Pixel Taipei 101 Silhouette on far right horizon (around x=412)
-        const tx = 416;
-        const tCol = mixCol([78, 108, 126], atmo.top, 0.38);
-        const tGlow = [255, 224, 148];
-        rect(tx - 1, 96, 2, 10, tCol, 0.85); // spire
-        rect(tx - 3, 106, 6, 8, tCol, 0.85);
-        for (let seg = 0; seg < 6; seg++) {
-          const sy = 114 + seg * 7;
-          rect(tx - 4, sy, 8, 6, tCol, 0.88);
-          rect(tx - 5, sy, 10, 2, tCol, 0.88);
-          if (atmo.night > 0.35 && seg % 2 === 0) px(tx, sy + 3, tGlow, atmo.night * 0.8);
-        }
-        rect(tx - 6, 156, 12, 22, tCol, 0.88);
-
-        // Occasional storm flash
-        if (weather.condition === 'storm' && (Math.sin(nowSec * 3.7) > 0.96)) {
-          rect(0, 0, VW, 190, [235, 242, 255], 0.25);
-        }
+        pxBuf.set(cachedBgBuf);
       }
 
       // Draw exact 144-pixel gapless 2:1 isometric tile at (gx, gy)
@@ -3300,273 +3325,13 @@ function doPost(e) {
         }
       }
 
-      function applyAmb(col, atmo) {
-        return [
-          clamp(col[0] * atmo.amb[0]),
-          clamp(col[1] * atmo.amb[1]),
-          clamp(col[2] * atmo.amb[2])
-        ];
-      }
-
-      // Draw the entire 18x16 floor + koi water + taichi stones + plinth
-      function drawFloorsAndPond(pal, atmo, nowSec) {
-        for (let gx = 0; gx < COLS; gx++) {
-          for (let gy = 0; gy < ROWS; gy++) {
-            const type = FLOOR_TYPE[gx][gy];
-            const [cx, cy] = isoScreen(gx, gy, 0);
-
-            drawIsoTile(gx, gy, (sx, sy, dx, dy) => {
-              let col;
-              if (type === 'wood') {
-                const plank = ((gx * 3 + Math.floor((dy + 6) / 3)) & 1) ? pal.woodA : pal.woodB;
-                const seam = ((sx + sy * 2) % 9 === 0) || (dy === -6 && gx > 0 && FLOOR_TYPE[gx - 1][gy] !== 'wood');
-                col = seam ? pal.woodSeam : plank;
-                if (gx >= 2 && gx <= 5 && gy >= 2 && gy <= 5) {
-                  // Zone 1 subtle woven rug
-                  const isEdge = (gx === 2 || gx === 5 || gy === 2 || gy === 5) && (Math.abs(dx) > 6 || Math.abs(dy) > 2);
-                  col = isEdge ? shade(pal.rug, 1.15) : ((sx + sy) & 1 ? pal.rug : shade(pal.rug, 0.94));
-                }
-              } else if (type === 'tatami') {
-                const pair = ((gx + Math.floor(gy / 2)) & 1);
-                const base = pair ? pal.tatamiA : pal.tatamiB;
-                const weave = ((sx ^ sy) & 1) ? shade(base, 0.96) : base;
-                const border = (gy % 2 === 1 && dy >= 3) || (gy % 2 === 0 && dy <= -5);
-                col = border ? pal.tatamiTrim : weave;
-              } else if (type === 'veranda') {
-                col = (Math.abs(dy) === 0 || Math.abs(dy) === 3) ? shade(pal.veranda, 0.86) : pal.veranda;
-              } else if (type === 'gravel') {
-                // Raked Zen sand waves + Yin-Yang Taichi inlay around (10, 11.5)
-                const wave = Math.sin(sx * 0.45 + sy * 0.25) > 0.55;
-                col = wave ? pal.gravelLine : pal.gravel;
-                const ddx = (gx + dx / 24) - 10.0;
-                const ddy = (gy + dy / 12) - 11.5;
-                const dist = Math.hypot(ddx, ddy);
-                if (dist < 1.15) {
-                  if (dist > 0.98) {
-                    col = shade(pal.gravelLine, 0.72);
-                  } else {
-                    const topHalf = ddy < 0;
-                    const inTopSub = Math.hypot(ddx, ddy + 0.5) < 0.48;
-                    const inBotSub = Math.hypot(ddx, ddy - 0.5) < 0.48;
-                    let isDark = ddx > 0;
-                    if (inTopSub) isDark = false;
-                    if (inBotSub) isDark = true;
-                    if (Math.hypot(ddx, ddy + 0.5) < 0.16) isDark = true;
-                    if (Math.hypot(ddx, ddy - 0.5) < 0.16) isDark = false;
-                    col = isDark ? [92, 98, 102] : [244, 242, 236];
-                    if (topHalf && !isDark && dist < 0.98) col = [244, 242, 236];
-                  }
-                }
-              } else if (type === 'pond') {
-                // Sunken stone inner bank along gx=12 and gy=9 edges
-                if ((gx === 12 && dx < -3) || (gy === 9 && dx > 3)) {
-                  col = [118, 122, 118];
-                } else {
-                  const centerDist = Math.hypot(gx - 13.5, gy - 11.0);
-                  const depthT = Math.max(0, Math.min(1, centerDist / 2.6));
-                  col = mixCol(pal.waterDeep, pal.waterTop, depthT);
-                  const shimmer = Math.sin(sx * 0.35 + nowSec * 2.2 + sy * 0.4) > 0.86;
-                  if (shimmer) col = mixCol(col, [215, 248, 248], 0.45);
-                }
-              } else {
-                // Moss garden + stepping stones
-                const n = hash2(sx, sy);
-                col = n > 0.65 ? shiftRgb(pal.bambooBright, -18, -28, -14) : shiftRgb(pal.bamboo, -12, -16, -8);
-                if ((gx === 11 && gy === 14) || (gx === 13 && gy === 14) || (gx === 15 && gy === 8)) {
-                  if (Math.hypot(dx * 0.6, dy) < 4.5) col = [178, 176, 168];
-                }
-              }
-              return applyAmb(col, atmo);
-            });
-
-            // Floor slab thickness on front-bottom edges (gx === 17 or gy === 15)
-            if (gy === ROWS - 1) {
-              // Bottom-left edge of tile (cx-12..cx) slopes down right
-              for (let i = 0; i < 12; i++) {
-                const ex = cx - 12 + i;
-                const ey = cy + Math.floor(i / 2);
-                for (let h = 1; h <= 8; h++) {
-                  px(ex, ey + h, applyAmb(shade(pal.plinth, 0.85), atmo));
-                }
-              }
-            }
-            if (gx === COLS - 1) {
-              // Bottom-right edge of tile (cx..cx+11) slopes up right
-              for (let i = 0; i < 12; i++) {
-                const ex = cx + i;
-                const ey = cy + 5 - Math.floor(i / 2);
-                for (let h = 1; h <= 8; h++) {
-                  px(ex, ey + h, applyAmb(shade(pal.plinth, 0.68), atmo));
-                }
-              }
-            }
-          }
-        }
-
-        // Pond Rim Stones, Lily Pads, Koi Fish & Water Ripples
-        const lilySpots = [
-          { gx: 12.6, gy: 12.4, lotus: [246, 168, 192] },
-          { gx: 14.8, gy: 9.8,  lotus: [252, 244, 246] },
-          { gx: 14.5, gy: 12.6, lotus: null }
-        ];
-
-        // Swimming Koi Fish (rendered beneath lily pads)
-        for (const k of koiList) {
-          const ang = nowSec * k.speed + k.phase;
-          const kx = k.cx + Math.cos(ang) * k.rx;
-          const ky = k.cy + Math.sin(ang) * k.ry;
-          const vx = -Math.sin(ang) * k.rx;
-          const vy = Math.cos(ang) * k.ry;
-          const [sx, sy] = isoScreen(kx, ky, 0);
-          const sdx = (vx - vy);
-          const sdy = (vx + vy) * 0.5;
-          const len = Math.hypot(sdx, sdy) || 1;
-          const ux = sdx / len;
-          const uy = sdy / len;
-          const wag = Math.sin(nowSec * 8 + k.phase) * 1.1;
-          px(sx + ux * 2, sy + uy * 2, applyAmb(k.colA, atmo));
-          px(sx + ux, sy + uy, applyAmb(k.colA, atmo));
-          px(sx, sy, applyAmb(k.colB, atmo));
-          px(sx - ux, sy - uy, applyAmb(k.colB, atmo));
-          px(sx - ux * 2 + wag * -uy, sy - uy * 2 + wag * ux, applyAmb(k.colA, atmo));
-        }
-
-        // Lily Pads & Lotus Flowers
-        for (const lp of lilySpots) {
-          const [lx, ly] = isoScreen(lp.gx, lp.gy, 0);
-          for (let dy = -3; dy <= 3; dy++) {
-            for (let dx = -5; dx <= 5; dx++) {
-              if ((dx * dx) / 25 + (dy * dy) / 9 <= 1 && !(dx > 1 && dy === 0)) {
-                px(lx + dx, ly + dy, applyAmb([68, 146, 86], atmo));
-              }
-            }
-          }
-          if (lp.lotus) {
-            px(lx - 1, ly - 1, applyAmb(lp.lotus, atmo));
-            px(lx + 1, ly - 1, applyAmb(lp.lotus, atmo));
-            px(lx, ly - 2, applyAmb([255, 232, 138], atmo));
-          }
-        }
-
-        // Expanding Water Ripples
-        for (const rp of app.ripples) {
-          const [rx, ry] = isoScreen(rp.gx, rp.gy, 0);
-          const steps = Math.max(12, Math.round(rp.r * 6));
-          for (let i = 0; i < steps; i++) {
-            const a = (i / steps) * Math.PI * 2;
-            px(rx + Math.cos(a) * rp.r * 1.6, ry + Math.sin(a) * rp.r * 0.8, [224, 250, 250], rp.alpha * 0.75);
-          }
-        }
-      }
-
-      // Draw Panoramic Timber & Shoji Back Walls (letting sky + mountains shine through!)
-      function drawBackWalls(pal, atmo, tInfo) {
-        const wallH = 44;
-        const beamCol = applyAmb(pal.wallBeam, atmo);
-        const wallCol = applyAmb(pal.wallBase, atmo);
-        const leftWallCol = shade(wallCol, 0.94);
-        const rightWallCol = shade(wallCol, 0.86);
-        const glassCol = atmo.night > 0.4 ? [76, 102, 136] : [188, 224, 240];
-
-        // Left Back Wall (along gx = 0, gy = 0..15)
-        for (let gy = 0; gy < ROWS; gy++) {
-          const [cx, cy] = isoScreen(0, gy, 0);
-          const isPillar = (gy === 0 || gy === 5 || gy === 10 || gy === 15);
-          const isScrollPanel = (gy === 4);
-          for (let i = 0; i < 12; i++) {
-            const wx = cx - i;
-            const wy = cy - 6 + Math.floor(i / 2);
-            for (let h = 0; h < wallH; h++) {
-              const py = wy - h;
-              const isBase = h < 11;
-              const isTop = h >= wallH - 4;
-              const isLattice = (h === 24 || h === 34) || (i === 5 && h > 10);
-              if (isPillar || isScrollPanel || isBase || isTop) {
-                px(wx, py, (isTop || isPillar) ? beamCol : leftWallCol);
-              } else if (isLattice) {
-                px(wx, py, beamCol, 0.85);
-              } else {
-                // Transparent panoramic glass pane!
-                px(wx, py, glassCol, 0.22);
-                if (((wx + py) % 19 === 0) && h > 15) px(wx, py, [255, 255, 255], 0.14);
-              }
-            }
-          }
-        }
-
-        // Zen Hanging Scroll (掛軸) on panel gy = 4..5
-        const [sx0, sy0] = isoScreen(0, 4.7, 0);
-        for (let dy = 0; dy < 16; dy++) {
-          for (let dx = 0; dx < 7; dx++) {
-            const ppy = sy0 - 30 + dy + Math.floor(dx / 2);
-            const ppx = sx0 - 2 + dx;
-            const border = dy === 0 || dy === 15 || dx === 0 || dx === 6;
-            px(ppx, ppy, applyAmb(border ? [138, 122, 92] : [248, 244, 232], atmo));
-          }
-        }
-        // Ink Enso circle on scroll
-        px(sx0 + 1, sy0 - 23, [46, 50, 48]);
-        px(sx0 + 2, sy0 - 23, [46, 50, 48]);
-        px(sx0, sy0 - 22, [46, 50, 48]);
-        px(sx0 + 3, sy0 - 21, [46, 50, 48]);
-        px(sx0 + 1, sy0 - 20, [46, 50, 48]);
-        px(sx0 + 2, sy0 - 20, [46, 50, 48]);
-
-        // Right Back Wall (along gy = 0, gx = 0..17)
-        for (let gx = 0; gx < COLS; gx++) {
-          const [cx, cy] = isoScreen(gx, 0, 0);
-          const isPillar = (gx === 0 || gx === 6 || gx === 12 || gx === 17);
-          const isBoard = (gx === 8 || gx === 9);
-          for (let i = 0; i < 12; i++) {
-            const wx = cx + i;
-            const wy = cy - 6 + Math.floor(i / 2);
-            for (let h = 0; h < wallH; h++) {
-              const py = wy - h;
-              const isBase = h < 11;
-              const isTop = h >= wallH - 4;
-              const isLattice = (h === 24 || h === 34) || (i === 6 && h > 10);
-              if (isPillar || isBase || isTop) {
-                px(wx, py, (isTop || isPillar) ? shade(beamCol, 0.9) : rightWallCol);
-              } else if (isBoard && h >= 15 && h <= 31) {
-                const frame = h === 15 || h === 31 || (gx === 8 && i === 0) || (gx === 9 && i === 11);
-                px(wx, py, frame ? beamCol : [44, 58, 54]);
-                if (!frame && (h % 4 === 0) && (i % 3 === 1)) {
-                  px(wx, py, (gx === 8 ? [102, 234, 178] : [250, 198, 96]), 0.9);
-                }
-              } else if (isLattice) {
-                px(wx, py, shade(beamCol, 0.9), 0.85);
-              } else {
-                px(wx, py, glassCol, 0.20);
-                if (((wx - py) % 21 === 0) && h > 15) px(wx, py, [255, 255, 255], 0.14);
-              }
-            }
-          }
-        }
-
-        // Real-Time Wall Clock on pillar gx = 6, gy = 0
-        const [clkX, clkY] = isoScreen(6.2, 0.1, 0);
-        const cyClock = clkY - 26;
-        for (let dy = -3; dy <= 3; dy++) {
-          for (let dx = -3; dx <= 3; dx++) {
-            const d = Math.hypot(dx, dy);
-            if (d <= 3.5) px(clkX + dx, cyClock + dy, d > 2.6 ? beamCol : [252, 248, 236]);
-          }
-        }
-        const hAng = ((tInfo.hour % 12) + tInfo.minute / 60) * (Math.PI / 6) - Math.PI / 2;
-        const mAng = (tInfo.minute / 60) * Math.PI * 2 - Math.PI / 2;
-        px(clkX, cyClock, [32, 36, 38]);
-        px(clkX + Math.round(Math.cos(hAng) * 1.4), cyClock + Math.round(Math.sin(hAng) * 1.4), [32, 36, 38]);
-        px(clkX + Math.round(Math.cos(mAng) * 2.2), cyClock + Math.round(Math.sin(mAng) * 2.2), [200, 62, 62]);
-      }
-
-      // Draw crisp isometric 3D box at fractional tile coords (u, v, z) with size (du, dv) and height hPx
-      function drawIsoBox(u, v, z, du, dv, hPx, topCol, leftCol, rightCol, atmo) {
+      // Draw crisp isometric 3D box WITH 1px warm-brown pixel silhouette outlines
+      function drawOutlinedIsoBox(u, v, z, du, dv, hPx, topCol, leftCol, rightCol, atmo, outlineCol, skipTopOutline = false) {
         const pTop = isoScreen(u, v, z);
         const pLeft = isoScreen(u, v + dv, z);
         const pBot = isoScreen(u + du, v + dv, z);
         const pRight = isoScreen(u + du, v, z);
 
-        // Top vertex is (pTop[0], pTop[1] - 6)
         const tx = pTop[0], ty = pTop[1] - 6 - hPx;
         const lx = pLeft[0], ly = pLeft[1] - 6 - hPx;
         const bx = pBot[0], by = pBot[1] - 6 - hPx;
@@ -3575,23 +3340,29 @@ function doPost(e) {
         const cTop = applyAmb(topCol, atmo);
         const cLeft = applyAmb(leftCol, atmo);
         const cRight = applyAmb(rightCol, atmo);
+        const cLeftHi = shade(cLeft, 1.12);
+        const cRightHi = shade(cRight, 1.12);
+        const cOut = outlineCol ? applyAmb(outlineCol, atmo) : null;
 
-        // Top face (scanline convex quad)
+        // Top face
         const minY = Math.min(ty, ly, by, ry);
         const maxY = Math.max(ty, ly, by, ry);
         const verts = [[tx, ty], [rx, ry], [bx, by], [lx, ly]];
         for (let py = minY; py <= maxY; py++) {
-          const xs = [];
+          let xMin = 9999, xMax = -9999, count = 0;
           for (let i = 0; i < 4; i++) {
             const [x1, y1] = verts[i];
             const [x2, y2] = verts[(i + 1) % 4];
             if ((y1 <= py && y2 > py) || (y2 <= py && y1 > py)) {
-              xs.push(x1 + ((py - y1) * (x2 - x1)) / (y2 - y1));
+              const xInt = x1 + ((py - y1) * (x2 - x1)) / (y2 - y1);
+              if (xInt < xMin) xMin = xInt;
+              if (xInt > xMax) xMax = xInt;
+              count++;
             }
           }
-          if (xs.length >= 2) {
-            const xStart = Math.round(Math.min(...xs));
-            const xEnd = Math.round(Math.max(...xs));
+          if (count >= 2) {
+            const xStart = Math.round(xMin);
+            const xEnd = Math.round(xMax);
             for (let pxX = xStart; pxX <= xEnd; pxX++) {
               px(pxX, py, cTop);
             }
@@ -3604,7 +3375,10 @@ function doPost(e) {
             const t = (pxX - lx) / (bx - lx);
             const yTop = Math.round(ly + (by - ly) * t);
             for (let k = 0; k < hPx; k++) {
-              px(pxX, yTop + k, k === 0 ? shade(cLeft, 1.08) : cLeft);
+              let col = cLeft;
+              if (k === 0) col = cLeftHi;
+              if (cOut && k === hPx - 1) col = cOut;
+              px(pxX, yTop + k, col);
             }
           }
         }
@@ -3614,250 +3388,658 @@ function doPost(e) {
             const t = (pxX - bx) / (rx - bx);
             const yTop = Math.round(by + (ry - by) * t);
             for (let k = 0; k < hPx; k++) {
-              px(pxX, yTop + k, k === 0 ? shade(cRight, 1.08) : cRight);
+              let col = cRight;
+              if (k === 0) col = cRightHi;
+              if (cOut && k === hPx - 1) col = cOut;
+              px(pxX, yTop + k, col);
             }
           }
         }
+
+        if (cOut) {
+          if (!skipTopOutline) {
+            drawPixelLine(tx, ty, lx, ly, cOut, 0.92);
+            drawPixelLine(tx, ty, rx, ry, cOut, 0.92);
+          }
+          drawPixelLine(lx, ly, lx, ly + hPx - 1, cOut, 0.92);
+          drawPixelLine(rx, ry, rx, ry + hPx - 1, cOut, 0.92);
+          drawPixelLine(bx, by + 1, bx, by + hPx - 1, mixCol(cLeft, cOut, 0.5), 0.75);
+        }
       }
 
-      // Draw Desk with animated glowing screen (chart or code) & desk accessories
-      function drawDeskUnit(gx, gy, mode, pal, atmo, nowSec) {
-        const topWood = shade(pal.woodA, 1.06);
-        const leftWood = shade(pal.woodB, 0.92);
-        const rightWood = shade(pal.woodB, 0.78);
+      // Draw entire 19x11 warm wood planks, kitchenette tiles, carpets & slab border
+      function drawOfficeFloor(pal, atmo) {
+        const cOut = applyAmb(pal.outline, atmo);
+        const cWoodA = applyAmb(pal.woodA, atmo);
+        const cWoodB = applyAmb(pal.woodB, atmo);
+        const cWoodSeam = applyAmb(pal.woodSeam, atmo);
+        const cTileA = applyAmb(pal.tileA, atmo);
+        const cTileB = applyAmb(pal.tileB, atmo);
+        const cTileGrout = applyAmb(shade(pal.tileB, 0.9), atmo);
+        const cRun = applyAmb(pal.runnerRug, atmo);
+        const cRunDark = applyAmb(shade(pal.runnerRug, 0.94), atmo);
+        const cRunEdge = applyAmb(shade(pal.runnerRug, 1.12), atmo);
+        const cExec = applyAmb(pal.execRug, atmo);
+        const cExecDark = applyAmb(shade(pal.execRug, 0.93), atmo);
+        const cExecRim = applyAmb([216, 178, 108], atmo);
+        const cLng = applyAmb(pal.loungeRug, atmo);
+        const cLngDark = applyAmb(shade(pal.loungeRug, 0.95), atmo);
+        const cLngRim = applyAmb(shade(pal.loungeRug, 1.08), atmo);
+        const cPlinthL = applyAmb(shade(pal.plinth, 0.95), atmo);
+        const cPlinthR = applyAmb(shade(pal.plinth, 0.78), atmo);
+        const cLipL = applyAmb(shade(pal.woodA, 0.9), atmo);
+        const cLipR = applyAmb(shade(pal.woodB, 0.8), atmo);
 
-        // Legs
-        drawIsoBox(gx + 0.1, gy + 0.1, 0, 0.2, 0.2, 7, topWood, leftWood, rightWood, atmo);
-        drawIsoBox(gx + 1.5, gy + 0.1, 0, 0.2, 0.2, 7, topWood, leftWood, rightWood, atmo);
-        drawIsoBox(gx + 0.1, gy + 0.7, 0, 0.2, 0.2, 7, topWood, leftWood, rightWood, atmo);
-        drawIsoBox(gx + 1.5, gy + 0.7, 0, 0.2, 0.2, 7, topWood, leftWood, rightWood, atmo);
+        for (let gx = 0; gx < COLS; gx++) {
+          for (let gy = 0; gy < ROWS; gy++) {
+            const type = FLOOR_TYPE[gx][gy];
+            const [cx, cy] = isoScreen(gx, gy, 0);
 
-        // Tabletop
-        drawIsoBox(gx, gy + 0.05, 0.85, 1.85, 0.85, 3, topWood, leftWood, rightWood, atmo);
+            drawIsoTile(gx, gy, (sx, sy, dx, dy) => {
+              if (type === 'pantryTile') {
+                if (Math.abs(dy) >= 4 || Math.abs(dx) >= 10) return cTileGrout;
+                return ((gx + gy) & 1) ? cTileA : cTileB;
+              }
+              if (type === 'runner') {
+                const topIso = (dx - 2 * dy >= 8);
+                const botIso = (dx - 2 * dy <= -8);
+                const endLeft = (gx === 3 && dx + 2 * dy <= -7);
+                const endRight = (gx === 12 && dx + 2 * dy >= 7);
+                if (topIso || botIso || endLeft || endRight) return cRunEdge;
+                if ((dx - 2 * dy >= 5 && dx - 2 * dy < 8) || (dx - 2 * dy <= -5 && dx - 2 * dy > -8)) return cTileA;
+                return ((sx + sy) & 1) ? cRun : cRunDark;
+              }
+              if (type === 'execRug') {
+                const isRim = (gx === 14 && dx + 2 * dy <= -8) ||
+                              (gx === 17 && dx + 2 * dy >= 8) ||
+                              (gy === 2 && dx - 2 * dy >= 8) ||
+                              (gy === 6 && dx - 2 * dy <= -8);
+                if (isRim) return cExecRim;
+                return ((sx + sy) & 1) ? cExec : cExecDark;
+              }
+              if (type === 'loungeRug') {
+                const isRim = (gx === 10 && dx + 2 * dy <= -8) ||
+                              (gx === 14 && dx + 2 * dy >= 8) ||
+                              (gy === 8 && dx - 2 * dy >= 8) ||
+                              (gy === 9 && dx - 2 * dy <= -8);
+                if (isRim) return cLngRim;
+                return ((sx ^ sy) & 1) ? cLng : cLngDark;
+              }
+              const plankRow = Math.floor((sy + sx * 0.5) / 4);
+              const plankShift = ((gx * 3 + Math.floor((dy + 6) / 3)) & 1);
+              const woodSeam = ((sx - sy * 2) % 12 === 0) || (plankRow % 2 === 0 && ((sy + sx * 0.5) % 4 < 1));
+              return woodSeam ? cWoodSeam : (plankShift ? cWoodA : cWoodB);
+            });
 
-        // Monitor stand + Frame facing down-left (+gy)
-        const [mx, my] = isoScreen(gx + 0.75, gy + 0.42, 1.25);
-        rect(mx - 6, my - 12, 14, 10, applyAmb([44, 48, 56], atmo));
-        rect(mx - 1, my - 2, 3, 2, applyAmb([68, 72, 82], atmo));
-
-        // Screen content (always crisp, brightens at night!)
-        const screenBg = mode === 'chart' ? [14, 34, 42] : mode === 'brain' ? [28, 38, 34] : [18, 24, 36];
-        rect(mx - 5, my - 11, 12, 8, screenBg);
-
-        if (mode === 'chart') {
-          // Animated candlestick / portfolio curve
-          const phase = Math.floor(nowSec * 2);
-          for (let i = 0; i < 5; i++) {
-            const h = 2 + ((i * 3 + phase) % 5);
-            const barCol = ((i + phase) % 3 === 0) ? [244, 98, 122] : [48, 224, 168];
-            rect(mx - 4 + i * 2, my - 4 - h, 1, h, barCol);
-          }
-          // Mini asset ring dot
-          px(mx + 5, my - 9, [96, 188, 255]);
-        } else if (mode === 'code') {
-          // Animated scrolling code lines
-          const off = Math.floor(nowSec * 3.5);
-          for (let r = 0; r < 4; r++) {
-            const w = 4 + ((r * 3 + off) % 6);
-            const c = r % 2 === 0 ? [86, 226, 178] : [126, 198, 255];
-            rect(mx - 4, my - 10 + r * 2, w, 1, c);
-          }
-        } else {
-          // Second Brain PARA notes diagram
-          rect(mx - 4, my - 10, 4, 2, [244, 186, 86]);
-          rect(mx + 1, my - 10, 5, 2, [102, 214, 178]);
-          rect(mx - 4, my - 7, 9, 1, [224, 228, 232]);
-          rect(mx - 4, my - 5, 6, 1, [168, 198, 246]);
-        }
-
-        // Tiny second monitor for dream & maker
-        if (mode === 'chart' || mode === 'code') {
-          const [m2x, m2y] = isoScreen(gx + 1.4, gy + 0.35, 1.25);
-          rect(m2x - 4, m2y - 10, 9, 8, applyAmb([44, 48, 56], atmo));
-          rect(m2x - 3, m2y - 9, 7, 6, [18, 30, 38]);
-          rect(m2x - 2, m2y - 8, 5, 1, [246, 198, 86]);
-          rect(m2x - 2, m2y - 6, 4, 2, [56, 214, 162]);
-        }
-
-        // Desk lamp (glows warmly at dusk/night!)
-        const [lx, ly] = isoScreen(gx + 0.25, gy + 0.35, 1.25);
-        rect(lx, ly - 5, 1, 5, applyAmb([92, 86, 78], atmo));
-        rect(lx - 1, ly - 6, 3, 2, atmo.night > 0.25 ? [255, 224, 128] : applyAmb([224, 198, 146], atmo));
-        if (atmo.night > 0.2) {
-          for (let dy = -3; dy <= 5; dy++) {
-            for (let dx = -5; dx <= 5; dx++) {
-              const d = Math.hypot(dx, dy);
-              if (d < 5.5) px(lx + dx, ly - 3 + dy, [255, 206, 108], atmo.night * (1 - d / 5.5) * 0.28);
+            // Slab plinth thickness on front-bottom edges (gx === 18 or gy === 10)
+            if (gy === ROWS - 1) {
+              for (let i = 0; i < 12; i++) {
+                const ex = cx - 12 + i;
+                const ey = cy + Math.floor(i / 2);
+                px(ex, ey + 1, cLipL);
+                for (let h = 2; h <= 8; h++) {
+                  px(ex, ey + h, h === 8 ? cOut : cPlinthL);
+                }
+              }
             }
-          }
-        }
-      }
-
-      // Draw PARA 4-tier colorful Bookshelf
-      function drawBookshelf(gx, gy, pal, atmo) {
-        drawIsoBox(gx, gy, 0, 0.75, 1.6, 26, pal.woodA, pal.woodB, shade(pal.woodB, 0.8), atmo);
-        // Draw colorful PARA book spines on the right-facing front side
-        const [bx, by] = isoScreen(gx + 0.75, gy + 1.6, 0);
-        const tierCols = [
-          [232, 98, 114],  // 01 Projects coral
-          [42, 168, 124],  // 02 Areas emerald
-          [66, 148, 218],  // 03 Resources sky
-          [224, 162, 68]   // 04 Archive amber
-        ];
-        for (let tier = 0; tier < 4; tier++) {
-          const ty = by - 9 - tier * 5;
-          for (let i = 1; i < 15; i += 2) {
-            const xPos = bx + i;
-            const yPos = ty - Math.floor(i / 2);
-            const c = tierCols[(tier + (i > 7 ? 1 : 0)) % 4];
-            rect(xPos, yPos - 3, 1, 4, applyAmb(shade(c, 0.9 + (i % 3) * 0.08), atmo));
-          }
-        }
-      }
-
-      // Draw Idea Whiteboard with sticky notes
-      function drawWhiteboard(gx, gy, pal, atmo) {
-        drawIsoBox(gx, gy, 0, 0.3, 1.1, 22, pal.wallBeam, [238, 238, 232], [244, 244, 238], atmo);
-        const [wx, wy] = isoScreen(gx + 0.3, gy + 0.85, 1.1);
-        const sticky = [[250, 216, 102], [134, 228, 178], [246, 152, 168], [136, 198, 250]];
-        for (let i = 0; i < 4; i++) {
-          rect(wx + 2 + (i % 2) * 4, wy - 12 + Math.floor(i / 2) * 5, 3, 3, applyAmb(sticky[i], atmo));
-        }
-      }
-
-      // Draw Server Tower (Zone 2 Maker)
-      function drawServerRack(gx, gy, pal, atmo, nowSec) {
-        drawIsoBox(gx, gy, 0, 0.75, 0.75, 22, [68, 76, 86], [48, 54, 62], [38, 44, 52], atmo);
-        const [sx, sy] = isoScreen(gx + 0.35, gy + 0.75, 0);
-        for (let i = 0; i < 4; i++) {
-          const on = Math.sin(nowSec * 4 + i * 2.1) > 0;
-          px(sx + 1, sy - 9 - i * 4, on ? [72, 242, 184] : [32, 92, 74]);
-          px(sx + 3, sy - 9 - i * 4, on ? [96, 188, 255] : [34, 64, 96]);
-        }
-      }
-
-      // Draw Potted Indoor Plant
-      function drawPlant(gx, gy, pal, atmo) {
-        drawIsoBox(gx + 0.25, gy + 0.25, 0, 0.45, 0.45, 6, [154, 98, 66], [134, 82, 54], [112, 68, 44], atmo);
-        const [pxX, pxY] = isoScreen(gx + 0.48, gy + 0.48, 0.8);
-        const leaves = [[-3, -6], [0, -8], [3, -6], [-4, -3], [4, -3], [0, -4], [-2, -9], [2, -8]];
-        for (const [dx, dy] of leaves) {
-          rect(pxX + dx - 1, pxY + dy - 1, 3, 2, applyAmb(dy < -6 ? pal.bambooBright : pal.bamboo, atmo));
-        }
-      }
-
-      // Draw Bamboo Clump (animated gentle breeze!)
-      function drawBamboo(gx, gy, pal, atmo, nowSec) {
-        const [bx, by] = isoScreen(gx + 0.5, gy + 0.5, 0);
-        const stalks = [[-4, -2, 26], [0, 0, 32], [4, -1, 24], [-1, 2, 22]];
-        for (let s = 0; s < stalks.length; s++) {
-          const [ox, oy, h] = stalks[s];
-          const sway = Math.round(Math.sin(nowSec * 1.6 + gx + s) * 1.2);
-          for (let i = 0; i < h; i++) {
-            const x = bx + ox + Math.round((i / h) * sway);
-            const y = by + oy - i;
-            const node = i % 6 === 0;
-            px(x, y, applyAmb(node ? pal.bambooBright : pal.bamboo, atmo));
-            px(x + 1, y, applyAmb(shade(pal.bamboo, 0.84), atmo));
-            if (i > 12 && i % 5 === 0) {
-              const dir = (i + s) % 2 === 0 ? 1 : -1;
-              px(x + dir * 2, y - 1, applyAmb(pal.bambooBright, atmo));
-              px(x + dir * 3, y - 1, applyAmb(pal.bambooBright, atmo));
-              px(x + dir * 4, y, applyAmb(pal.bamboo, atmo));
-            }
-          }
-        }
-      }
-
-      // Draw Stone Lantern (Ishidoro) with warm night glow
-      function drawLantern(gx, gy, atmo) {
-        drawIsoBox(gx + 0.25, gy + 0.25, 0, 0.45, 0.45, 4, [156, 158, 152], [132, 134, 128], [114, 116, 112], atmo);
-        drawIsoBox(gx + 0.35, gy + 0.35, 0.5, 0.25, 0.25, 7, [156, 158, 152], [128, 130, 124], [110, 112, 108], atmo);
-        drawIsoBox(gx + 0.28, gy + 0.28, 1.35, 0.38, 0.38, 5, [164, 166, 160], [136, 138, 132], [116, 118, 112], atmo);
-        drawIsoBox(gx + 0.18, gy + 0.18, 2.0, 0.58, 0.58, 3, [172, 174, 168], [142, 144, 138], [122, 124, 118], atmo);
-        const [lx, ly] = isoScreen(gx + 0.46, gy + 0.46, 1.55);
-        const lit = atmo.night > 0.25;
-        rect(lx - 1, ly - 3, 3, 3, lit ? [255, 224, 124] : [86, 88, 84]);
-        if (lit) {
-          for (let dy = -12; dy <= 12; dy++) {
-            for (let dx = -16; dx <= 16; dx++) {
-              const d = Math.hypot(dx * 0.75, dy);
-              if (d < 12) {
-                px(lx + dx, ly + dy, [255, 198, 92], atmo.night * (1 - d / 12) * 0.35);
+            if (gx === COLS - 1) {
+              for (let i = 0; i < 12; i++) {
+                const ex = cx + i;
+                const ey = cy + 5 - Math.floor(i / 2);
+                px(ex, ey + 1, cLipR);
+                for (let h = 2; h <= 8; h++) {
+                  px(ex, ey + h, h === 8 ? cOut : cPlinthR);
+                }
               }
             }
           }
         }
       }
 
-      // Draw Tea Table + Teapot + Steam + Lunch Bento
-      function drawTeaPavilion(gx, gy, pal, atmo, nowSec, tInfo) {
-        // Two cushions
-        drawIsoBox(8.85, 7.95, 0, 0.65, 0.65, 2, [196, 114, 92], [164, 88, 68], [142, 74, 58], atmo);
-        drawIsoBox(10.85, 8.95, 0, 0.65, 0.65, 2, [74, 134, 108], [58, 108, 86], [48, 92, 72], atmo);
-        // Low tea table
-        drawIsoBox(gx, gy, 0, 0.9, 0.9, 5, shade(pal.woodA, 1.08), pal.woodB, shade(pal.woodB, 0.82), atmo);
-        const [tx, ty] = isoScreen(gx + 0.45, gy + 0.45, 0.7);
-        // Clay teapot + cups
-        rect(tx - 2, ty - 4, 4, 3, applyAmb([142, 74, 52], atmo));
-        px(tx, ty - 5, applyAmb([112, 54, 38], atmo));
-        px(tx - 5, ty - 2, applyAmb([242, 238, 226], atmo));
-        px(tx + 4, ty - 1, applyAmb([242, 238, 226], atmo));
+      // Draw Cozy Back Walls: Striped Wallpaper + Wood Wainscoting + Curtained City Windows + Fairy Lights
+      function drawCozyBackWalls(pal, atmo, weather, tInfo, nowSec) {
+        const wallH = 44;
+        const beamCol = applyAmb(pal.wallBeam, atmo);
+        const beamHi = shade(beamCol, 1.12);
+        const beamDark = shade(beamCol, 0.88);
+        const beamMid = shade(beamCol, 1.02);
+        const beamSill = shade(beamCol, 1.06);
+        const beamLeftSill = shade(beamCol, 1.15);
+        const outlineCol = applyAmb(pal.outline, atmo);
+        const wallTopL1 = shade(applyAmb(pal.wallTop, atmo), 0.96);
+        const wallTopL2 = shade(applyAmb(pal.wallStripe, atmo), 0.96);
+        const wallTopR1 = shade(applyAmb(pal.wallTop, atmo), 0.92);
+        const wallTopR2 = shade(applyAmb(pal.wallStripe, atmo), 0.92);
+        const wainL1 = shade(applyAmb(pal.wainscotA, atmo), 0.96);
+        const wainL2 = shade(applyAmb(pal.wainscotB, atmo), 0.92);
+        const wainR1 = shade(applyAmb(pal.wainscotA, atmo), 0.90);
+        const wainR2 = shade(applyAmb(pal.wainscotB, atmo), 0.86);
+        const curtainA = applyAmb([248, 240, 224], atmo);
+        const curtainB = applyAmb([226, 212, 188], atmo);
+        const curtainAR = shade(curtainA, 0.95);
+        const curtainBR = shade(curtainB, 0.95);
+        const glassWash = atmo.night > 0.35 ? [96, 118, 168] : [196, 232, 248];
 
-        // Lunch bento box during 12:00-13:30
-        if (tInfo.hourFloat >= 12.0 && tInfo.hourFloat < 13.5) {
-          rect(tx + 1, ty - 3, 4, 2, applyAmb([52, 42, 38], atmo));
-          px(tx + 2, ty - 3, applyAmb([246, 242, 230], atmo));
-          px(tx + 3, ty - 3, applyAmb([224, 92, 78], atmo));
+        // 1. Left Back Wall (gx = 0, gy = 0..10)
+        for (let gy = 0; gy < ROWS; gy++) {
+          const [cx, cy] = isoScreen(0, gy, 0);
+          for (let i = 0; i < 12; i++) {
+            const wx = cx - i;
+            const wy = cy - 6 + Math.floor(i / 2);
+            const gFrac = gy + i / 12;
+            const inLeftWin = gFrac >= 1.18 && gFrac <= 2.75;
+            const isWinCurtainL = gFrac >= 1.18 && gFrac <= 1.45;
+            const isWinCurtainR = gFrac >= 2.48 && gFrac <= 2.75;
+            const isCorner = (gy === ROWS - 1 && i === 11);
+
+            for (let h = 0; h < wallH; h++) {
+              const py = wy - h;
+              const isOutlineTop = h === wallH - 1;
+              const isCrown = h >= wallH - 4 && h < wallH - 1;
+              const isRail = h === 14 || h === 15;
+              const isBaseboard = h <= 1;
+              const isWainscot = h > 1 && h < 14;
+
+              if (isCorner || isOutlineTop) {
+                px(wx, py, outlineCol);
+              } else if (isCrown || isBaseboard || isRail) {
+                px(wx, py, isRail ? beamHi : beamCol);
+              } else if (isWainscot) {
+                px(wx, py, (wx % 4 === 0) ? wainL2 : wainL1);
+              } else if (inLeftWin && h >= 17 && h <= 36) {
+                const isFrame = h === 17 || h === 36 || gFrac < 1.27 || gFrac > 2.66;
+                const isMullion = h === 26 || Math.abs(gFrac - 1.96) < 0.08;
+                if (isFrame || isMullion) {
+                  px(wx, py, h === 17 ? beamLeftSill : beamCol);
+                } else if (isWinCurtainL || isWinCurtainR) {
+                  px(wx, py, ((wx & 1) ? curtainA : curtainB));
+                } else {
+                  const skyCol = getWindowSkyCol(wx, h, 0, atmo, weather, nowSec);
+                  px(wx, py, mixCol(skyCol, glassWash, 0.14));
+                }
+              } else {
+                px(wx, py, ((wx % 4 < 2) ? wallTopL1 : wallTopL2));
+              }
+            }
+          }
         }
 
-        // Rising steam pixels
-        for (let s = 0; s < 3; s++) {
-          const st = (nowSec * 1.4 + s * 0.9) % 2.5;
-          const sy = ty - 6 - st * 4;
-          const sx = tx + Math.round(Math.sin(nowSec * 2.5 + s) * 1.5);
-          px(sx, sy, [248, 250, 252], Math.max(0, 0.72 - st * 0.28));
+        // Framed Picture & Pinboard on Left Back Wall (around gy = 5.4 and gy = 8.0)
+        const [artX, artY] = isoScreen(0, 5.8, 0);
+        for (let dy = 0; dy < 11; dy++) {
+          for (let dx = 0; dx < 8; dx++) {
+            const ppx = artX - 4 + dx;
+            const ppy = artY - 31 + dy - Math.floor(dx / 2);
+            const isFrame = dy === 0 || dy === 10 || dx === 0 || dx === 7;
+            if (isFrame) px(ppx, ppy, beamCol);
+            else px(ppx, ppy, applyAmb(dy < 6 ? [184, 218, 226] : [132, 178, 128], atmo));
+          }
+        }
+        const [pinX, pinY] = isoScreen(0, 8.2, 0);
+        for (let dy = 0; dy < 12; dy++) {
+          for (let dx = 0; dx < 10; dx++) {
+            const ppx = pinX - 5 + dx;
+            const ppy = pinY - 32 + dy - Math.floor(dx / 2);
+            const isFrame = dy === 0 || dy === 11 || dx === 0 || dx === 9;
+            px(ppx, ppy, isFrame ? beamCol : applyAmb([212, 166, 114], atmo));
+          }
+        }
+        rect(pinX - 2, pinY - 29, 2, 3, [252, 224, 116]);
+        rect(pinX + 1, pinY - 26, 2, 2, [142, 224, 184]);
+        rect(pinX - 1, pinY - 24, 2, 2, [248, 162, 174]);
+
+        // Left Pantry Upper Sage Cabinets cleanly centered ONLY above tea/espresso counter (gy = 3.1..4.9)
+        drawOutlinedIsoBox(0.08, 3.1, 2.85, 0.52, 1.75, 10, [148, 178, 154], [128, 160, 134], [108, 140, 114], atmo, pal.outline);
+
+        // 2. Right Back Wall (gy = 0, gx = 0..18)
+        for (let gx = 0; gx < COLS; gx++) {
+          const [cx, cy] = isoScreen(gx, 0, 0);
+          for (let i = 0; i < 12; i++) {
+            const wx = cx + i;
+            const wy = cy - 6 + Math.floor(i / 2);
+            const gFrac = gx + i / 12;
+            const winId = (gFrac >= 3.15 && gFrac <= 5.65) ? 1
+              : (gFrac >= 7.15 && gFrac <= 9.65) ? 2
+                : (gFrac >= 14.15 && gFrac <= 16.85) ? 3 : 0;
+            const isPartitionJoin = Math.abs(gFrac - 13.15) < 0.2;
+            const isCornerR = (gx === COLS - 1 && i === 11);
+
+            let isCurtain = false;
+            if (winId === 1) isCurtain = gFrac < 3.45 || gFrac > 5.35;
+            if (winId === 2) isCurtain = gFrac < 7.45 || gFrac > 9.35;
+            if (winId === 3) isCurtain = gFrac < 14.45 || gFrac > 16.55;
+
+            for (let h = 0; h < wallH; h++) {
+              const py = wy - h;
+              const isOutlineTop = h === wallH - 1;
+              const isCrown = h >= wallH - 4 && h < wallH - 1;
+              const isRail = h === 14 || h === 15;
+              const isBaseboard = h <= 1;
+              const isWainscot = h > 1 && h < 14;
+
+              if (isCornerR || isOutlineTop) {
+                px(wx, py, outlineCol);
+              } else if (isCrown || isBaseboard || isRail || isPartitionJoin) {
+                px(wx, py, isRail ? beamMid : beamDark);
+              } else if (isWainscot) {
+                px(wx, py, (wx % 4 === 0) ? wainR2 : wainR1);
+              } else if (winId > 0 && h >= 16 && h <= 37) {
+                const leftLim = winId === 1 ? 3.25 : winId === 2 ? 7.25 : 14.25;
+                const rightLim = winId === 1 ? 5.55 : winId === 2 ? 9.55 : 16.75;
+                const midX = winId === 1 ? 4.4 : winId === 2 ? 8.4 : 15.5;
+                const isFrame = h === 16 || h === 37 || gFrac < leftLim || gFrac > rightLim;
+                const isMullion = h === 26 || Math.abs(gFrac - midX) < 0.08;
+                if (isFrame || isMullion) {
+                  px(wx, py, h === 16 ? beamSill : beamDark);
+                } else if (isCurtain) {
+                  px(wx, py, ((wx & 1) ? curtainAR : curtainBR));
+                } else {
+                  const skyCol = getWindowSkyCol(wx, h, winId, atmo, weather, nowSec);
+                  px(wx, py, mixCol(skyCol, glassWash, 0.14));
+                }
+              } else {
+                px(wx, py, ((wx % 4 < 2) ? wallTopR1 : wallTopR2));
+              }
+            }
+          }
+        }
+
+        // Wall Round Clock centered cleanly above low plant at gx = 1.25
+        const [clkX, clkY] = isoScreen(1.25, 0.05, 0);
+        const cyClock = clkY - 31;
+        for (let dy = -3; dy <= 3; dy++) {
+          for (let dx = -3; dx <= 3; dx++) {
+            const d = Math.hypot(dx, dy);
+            if (d <= 3.6) px(clkX + dx, cyClock + dy, d > 2.6 ? outlineCol : [252, 248, 236]);
+          }
+        }
+        const hAng = ((tInfo.hour % 12) + tInfo.minute / 60) * (Math.PI / 6) - Math.PI / 2;
+        const mAng = (tInfo.minute / 60) * Math.PI * 2 - Math.PI / 2;
+        px(clkX, cyClock, [36, 36, 38]);
+        px(clkX + Math.round(Math.cos(hAng) * 1.4), cyClock + Math.round(Math.sin(hAng) * 1.4), [36, 36, 38]);
+        px(clkX + Math.round(Math.cos(mAng) * 2.2), cyClock + Math.round(Math.sin(mAng) * 2.2), [212, 64, 68]);
+
+        // Calendar cleanly above shorter Bookshelf #2 (gx = 6.35)
+        const [calX, calY] = isoScreen(6.35, 0.05, 0);
+        rect(calX - 2, calY - 34, 6, 7, outlineCol);
+        rect(calX - 1, calY - 33, 4, 2, [216, 78, 86]);
+        rect(calX - 1, calY - 31, 4, 3, [252, 248, 240]);
+
+        // Wall Kanban / Chart Board clear to right of Bookshelf #3 (gx = 11.2..12.1)
+        const [brdX, brdY] = isoScreen(11.15, 0.05, 0);
+        for (let dy = 0; dy < 12; dy++) {
+          for (let dx = 0; dx < 11; dx++) {
+            const ppx = brdX + dx;
+            const ppy = brdY - 35 + dy + Math.floor(dx / 2);
+            const edge = dy === 0 || dy === 11 || dx === 0 || dx === 10;
+            px(ppx, ppy, edge ? beamCol : applyAmb([248, 246, 238], atmo));
+            if (!edge && dy === 3 && dx > 2 && dx < 8) px(ppx, ppy, [46, 168, 128]);
+            if (!edge && dy === 6 && dx > 1 && dx < 7) px(ppx, ppy, [240, 148, 56]);
+            if (!edge && dy === 8 && dx > 3 && dx < 9) px(ppx, ppy, [64, 146, 218]);
+          }
+        }
+
+        // Fairy String Lights draped softly along upper back walls!
+        const bulbPalette = [
+          [255, 138, 162], [255, 220, 112], [116, 232, 198], [136, 204, 255], [255, 178, 138]
+        ];
+        const glowBoost = 0.45 + 0.55 * atmo.night + app.bambooShift * 0.01;
+        for (let step = 0; step <= 26; step++) {
+          const gy = 0.4 + (step / 26) * 9.0;
+          const sag = Math.abs(Math.sin(gy * 1.15)) * 4;
+          const [fx, fy] = isoScreen(0, gy, 0);
+          const py = fy - 40 + sag;
+          px(fx, py, outlineCol, 0.55);
+          if (step % 2 === 1) {
+            const col = bulbPalette[step % bulbPalette.length];
+            const tw = 0.72 + 0.28 * Math.sin(nowSec * 3.4 + step * 1.3);
+            drawRadialGlow(fx, py + 1, 2.5, col, clamp(0.28 * glowBoost * tw * 100, 5, 65) / 100);
+            px(fx, py + 1, col, 0.96);
+          }
+        }
+        for (let step = 0; step <= 44; step++) {
+          const gx = 0.4 + (step / 44) * 17.2;
+          const sag = Math.abs(Math.sin(gx * 1.05)) * 4;
+          const [fx, fy] = isoScreen(gx, 0, 0);
+          const py = fy - 40 + sag;
+          px(fx, py, outlineCol, 0.55);
+          if (step % 2 === 1) {
+            const col = bulbPalette[(step + 2) % bulbPalette.length];
+            const tw = 0.72 + 0.28 * Math.sin(nowSec * 3.1 + step * 1.1);
+            drawRadialGlow(fx, py + 1, 2.5, col, clamp(0.28 * glowBoost * tw * 100, 5, 65) / 100);
+            px(fx, py + 1, col, 0.96);
+          }
         }
       }
 
-      // Draw Cute Pixel AI Employee Sprite
-      function drawEmployeeSprite(agent, actor, atmo, nowSec, isSelected) {
-        const [sx, sy] = isoScreen(actor.gx + 0.45, actor.gy + 0.45, 0);
+      // Draw Pantry Fridge, Water Cooler, Counter & Teapot Steam
+      function drawRetroFridge(gx, gy, pal, atmo) {
+        drawOutlinedIsoBox(gx, gy, 0, 0.82, 0.85, 22, [248, 240, 224], [234, 222, 200], [212, 198, 174], atmo, pal.outline);
+        const [fx, fy] = isoScreen(gx + 0.82, gy + 0.85, 0);
+        // Door horizontal divider & vertical chrome handles on front-right face
+        for (let i = 1; i < 9; i++) {
+          px(fx + i, fy - 12 - Math.floor(i / 2), pal.outline, 0.7);
+        }
+        rect(fx + 2, fy - 18, 1, 4, [158, 168, 178]);
+        rect(fx + 2, fy - 10, 1, 4, [158, 168, 178]);
+        px(fx + 5, fy - 19, [238, 102, 114]);
+        px(fx + 7, fy - 17, [82, 188, 146]);
+      }
+
+      function drawWaterCooler(gx, gy, pal, atmo) {
+        drawOutlinedIsoBox(gx, gy, 0, 0.65, 0.68, 14, [242, 246, 248], [226, 232, 238], [202, 212, 220], atmo, pal.outline);
+        drawOutlinedIsoBox(gx + 0.14, gy + 0.14, 1.75, 0.36, 0.36, 6, [152, 214, 244], [118, 192, 232], [96, 172, 214], atmo, pal.outline);
+        const [wx, wy] = isoScreen(gx + 0.65, gy + 0.5, 0);
+        px(wx + 1, wy - 10, [218, 72, 78]);
+        px(wx + 3, wy - 10, [68, 152, 228]);
+      }
+
+      function drawPantryCounter(gx, gy, pal, atmo, nowSec) {
+        drawOutlinedIsoBox(gx, gy, 0, 0.82, 1.85, 10, shade(pal.woodA, 1.06), pal.woodB, shade(pal.woodB, 0.82), atmo, pal.outline);
+        // Espresso machine on upper half (gy)
+        drawOutlinedIsoBox(gx + 0.15, gy + 0.25, 1.25, 0.45, 0.48, 6, [72, 78, 88], [52, 58, 68], [42, 46, 54], atmo, pal.outline);
+        const [ex, ey] = isoScreen(gx + 0.55, gy + 0.45, 1.45);
+        px(ex + 1, ey - 3, [64, 234, 168]);
+
+        // Zen Clay Teapot + White Teacups + Rising Steam!
+        const [tx, ty] = isoScreen(gx + 0.45, gy + 1.35, 1.28);
+        rect(tx - 2, ty - 4, 4, 3, applyAmb([152, 78, 54], atmo));
+        px(tx, ty - 5, applyAmb([120, 56, 40], atmo));
+        px(tx - 4, ty - 2, applyAmb([246, 244, 234], atmo));
+        px(tx + 4, ty - 2, applyAmb([246, 244, 234], atmo));
+        for (let s = 0; s < 3; s++) {
+          const st = (nowSec * 1.3 + s * 0.9) % 2.5;
+          const sy = ty - 6 - st * 4;
+          const sx = tx + Math.round(Math.sin(nowSec * 2.4 + s) * 1.3);
+          px(sx, sy, [252, 250, 246], Math.max(0, 0.72 - st * 0.28));
+        }
+      }
+
+      // Draw PARA 4-tier colorful Bookshelf facing down-left (+gy) along back wall
+      function drawBookshelf(gx, gy, pal, atmo) {
+        drawOutlinedIsoBox(gx, gy, 0, 0.95, 0.65, 20, pal.woodA, pal.woodB, shade(pal.woodB, 0.82), atmo, pal.outline);
+        const [bx, by] = isoScreen(gx, gy + 0.65, 0);
+        const tierCols = [
+          [232, 98, 114],
+          [42, 168, 124],
+          [66, 148, 218],
+          [224, 162, 68]
+        ];
+        for (let tier = 0; tier < 3; tier++) {
+          const ty = by - 8 - tier * 5;
+          for (let i = 1; i < 10; i += 2) {
+            const xPos = bx + i;
+            const yPos = ty + Math.floor(i / 2);
+            const c = tierCols[(tier + (i > 5 ? 1 : 0)) % 4];
+            rect(xPos, yPos - 3, 1, 4, applyAmb(shade(c, 0.92 + (i % 3) * 0.08), atmo));
+          }
+        }
+      }
+
+      // Draw Low Credenza Cabinet under back windows
+      function drawLowCredenza(gx, gy, pal, atmo) {
+        drawOutlinedIsoBox(gx, gy, 0, 0.95, 0.55, 10, [242, 234, 218], [226, 214, 194], [202, 190, 168], atmo, pal.outline);
+        drawOutlinedIsoBox(gx + 0.2, gy + 0.1, 1.25, 0.45, 0.35, 3, [212, 216, 222], [178, 184, 192], [156, 162, 170], atmo, pal.outline);
+      }
+
+      // Draw Server Tower
+      function drawServerRack(gx, gy, pal, atmo, nowSec) {
+        drawOutlinedIsoBox(gx, gy, 0, 0.72, 0.72, 20, [74, 82, 92], [54, 60, 68], [44, 48, 56], atmo, pal.outline);
+        const [sx, sy] = isoScreen(gx + 0.35, gy + 0.72, 0);
+        for (let i = 0; i < 4; i++) {
+          const on = Math.sin(nowSec * 4 + i * 2.1) > 0;
+          px(sx + 1, sy - 8 - i * 4, on ? [72, 242, 184] : [32, 92, 74]);
+          px(sx + 3, sy - 8 - i * 4, on ? [96, 188, 255] : [34, 64, 96]);
+        }
+      }
+
+      // Draw Tall Leafy Indoor Plant / Bamboo Pot (with outline!)
+      function drawPlant(gx, gy, pal, atmo, tall = false) {
+        drawOutlinedIsoBox(gx + 0.24, gy + 0.24, 0, 0.46, 0.46, tall ? 8 : 6, [184, 118, 78], [158, 96, 62], [134, 78, 50], atmo, pal.outline);
+        const [pxX, pxY] = isoScreen(gx + 0.46, gy + 0.46, tall ? 1.0 : 0.78);
+        const cOut = applyAmb(pal.outline, atmo);
+        const leaves = tall
+          ? [[-3, -7], [0, -10], [3, -7], [-4, -4], [4, -4], [0, -6], [-2, -12], [2, -11], [0, -14]]
+          : [[-3, -5], [0, -7], [3, -5], [-4, -2], [4, -2], [0, -3], [-2, -8], [2, -7]];
+        for (const [dx, dy] of leaves) {
+          rect(pxX + dx - 2, pxY + dy - 1, 5, 3, cOut, 0.7);
+        }
+        for (const [dx, dy] of leaves) {
+          rect(pxX + dx - 1, pxY + dy, 3, 2, applyAmb(dy < -6 ? pal.bambooBright : pal.bamboo, atmo));
+        }
+      }
+
+      // Draw Rolling Swivel Office Chair on seat tile (gx, gy)
+      function drawRollingChair(gx, gy, seatCol, pal, atmo) {
+        const [cx, cy] = isoScreen(gx + 0.46, gy + 0.46, 0);
+        rect(cx - 3, cy - 1, 7, 1, [68, 72, 80]);
+        rect(cx, cy - 3, 1, 3, [96, 102, 112]);
+        drawOutlinedIsoBox(gx + 0.22, gy + 0.22, 0.35, 0.52, 0.52, 2, seatCol, shade(seatCol, 0.88), shade(seatCol, 0.78), atmo, pal.outline);
+        drawOutlinedIsoBox(gx + 0.24, gy + 0.16, 0.55, 0.48, 0.16, 7, seatCol, shade(seatCol, 0.9), shade(seatCol, 0.8), atmo, pal.outline);
+      }
+
+      // Draw Workstation Desk Unit (sleek offset dual screens so faces remain clearly visible!)
+      function drawDeskUnit(gx, gy, mode, pal, atmo, nowSec) {
+        const topWood = shade(pal.woodA, 1.07);
+        const leftWood = shade(pal.woodB, 0.94);
+        const rightWood = shade(pal.woodB, 0.80);
+
+        drawIsoBox(gx + 0.12, gy + 0.12, 0, 0.16, 0.16, 6, topWood, leftWood, rightWood, atmo);
+        drawIsoBox(gx + 1.55, gy + 0.12, 0, 0.16, 0.16, 6, topWood, leftWood, rightWood, atmo);
+        drawIsoBox(gx + 0.12, gy + 0.68, 0, 0.16, 0.16, 6, topWood, leftWood, rightWood, atmo);
+        drawIsoBox(gx + 1.55, gy + 0.68, 0, 0.16, 0.16, 6, topWood, leftWood, rightWood, atmo);
+
+        // Outlined tabletop slightly lower (z=0.72) so monitor silhouettes stay cleanly below seated eyes!
+        drawOutlinedIsoBox(gx + 0.04, gy + 0.05, 0.72, 1.82, 0.82, 3, topWood, leftWood, rightWood, atmo, pal.outline);
+
+        const cOut = applyAmb(pal.outline, atmo);
+        // Primary slim monitor positioned on left side of desk (gx + 0.46)
+        const [mx, my] = isoScreen(gx + 0.46, gy + 0.52, 0.95);
+        rect(mx - 5, my - 9, 12, 9, cOut);
+        rect(mx - 4, my - 8, 10, 7, applyAmb([48, 54, 64], atmo));
+        rect(mx, my - 1, 2, 2, applyAmb([76, 82, 92], atmo));
+
+        const screenBg = mode === 'chart' ? [16, 36, 46] : mode === 'brain' ? [28, 42, 36] : [20, 28, 42];
+        rect(mx - 3, my - 7, 8, 5, screenBg);
+
+        if (mode === 'chart') {
+          const phase = Math.floor(nowSec * 2);
+          for (let i = 0; i < 4; i++) {
+            const h = 1 + ((i * 2 + phase) % 4);
+            const barCol = ((i + phase) % 2 === 0) ? [244, 98, 122] : [48, 224, 168];
+            rect(mx - 2 + i * 2, my - 3 - h, 1, h, barCol);
+          }
+        } else if (mode === 'code') {
+          const off = Math.floor(nowSec * 3.5);
+          for (let r = 0; r < 3; r++) {
+            const w = 3 + ((r * 2 + off) % 5);
+            const c = r % 2 === 0 ? [86, 226, 178] : [126, 198, 255];
+            rect(mx - 2, my - 6 + r * 2, w, 1, c);
+          }
+        } else {
+          rect(mx - 2, my - 6, 3, 2, [244, 186, 86]);
+          rect(mx + 2, my - 6, 3, 2, [102, 214, 178]);
+          rect(mx - 2, my - 3, 6, 1, [224, 228, 232]);
+        }
+
+        // Secondary monitor on right end of desk (gx + 1.38)
+        if (mode === 'chart' || mode === 'code') {
+          const [m2x, m2y] = isoScreen(gx + 1.38, gy + 0.42, 0.95);
+          rect(m2x - 4, m2y - 8, 9, 8, cOut);
+          rect(m2x - 3, m2y - 7, 7, 6, applyAmb([48, 54, 64], atmo));
+          rect(m2x - 2, m2y - 6, 5, 4, [18, 32, 40]);
+          rect(m2x - 1, m2y - 5, 3, 1, [246, 198, 86]);
+          rect(m2x - 1, m2y - 3, 3, 1, [56, 214, 162]);
+        } else {
+          const [bx, by] = isoScreen(gx + 1.46, gy + 0.44, 1.08);
+          rect(bx - 2, by - 3, 4, 3, applyAmb([238, 232, 220], atmo));
+          rect(bx - 1, by - 7, 1, 4, applyAmb(pal.bambooBright, atmo));
+          rect(bx + 1, by - 6, 1, 3, applyAmb(pal.bamboo, atmo));
+        }
+
+        // Warm Desk Lamp
+        const [lx, ly] = isoScreen(gx + 0.22, gy + 0.35, 1.08);
+        rect(lx, ly - 5, 1, 5, applyAmb([92, 86, 78], atmo));
+        rect(lx - 1, ly - 6, 3, 2, atmo.night > 0.2 ? [255, 228, 134] : applyAmb([236, 206, 148], atmo));
+        if (atmo.night > 0.15) {
+          drawRadialGlow(lx, ly - 3, 6.5, [255, 210, 116], (0.22 + atmo.night * 0.24));
+        }
+      }
+
+      // Draw crisp helper without outline (used only for desk legs)
+      function drawIsoBox(u, v, z, du, dv, hPx, topCol, leftCol, rightCol, atmo) {
+        drawOutlinedIsoBox(u, v, z, du, dv, hPx, topCol, leftCol, rightCol, atmo, null);
+      }
+
+      // Draw Entry Filing Cabinet & Vinyl Console + Table Lamp (gx = 0, gy = 8..9)
+      function drawLeftConsoleArea(pal, atmo) {
+        drawOutlinedIsoBox(0.08, 8.05, 0, 0.72, 0.85, 13, [242, 238, 228], [224, 218, 206], [202, 196, 184], atmo, pal.outline);
+        // 2 Crisp Drawer Slits + Chrome Handles on Filing Cabinet
+        const [fx, fy] = isoScreen(0.8, 8.9, 0);
+        for (let i = 1; i < 8; i++) {
+          px(fx + i, fy - 7 - Math.floor(i / 2), pal.outline, 0.72);
+        }
+        rect(fx + 3, fy - 11, 2, 1, [142, 150, 162]);
+        rect(fx + 3, fy - 5, 2, 1, [142, 150, 162]);
+
+        drawOutlinedIsoBox(0.08, 9.05, 0, 0.75, 0.9, 10, shade(pal.woodA, 1.04), pal.woodB, shade(pal.woodB, 0.8), atmo, pal.outline);
+        // Colorful Vinyl / Book Spines tucked into console front + Table Lamp
+        const [vx, vy] = isoScreen(0.83, 9.95, 0);
+        px(vx + 2, vy - 5, [232, 98, 114]);
+        px(vx + 3, vy - 6, [66, 148, 218]);
+        px(vx + 4, vy - 5, [244, 186, 86]);
+        px(vx + 6, vy - 6, [52, 168, 124]);
+
+        const [lx, ly] = isoScreen(0.45, 9.45, 1.25);
+        rect(lx, ly - 5, 1, 5, applyAmb([112, 82, 56], atmo));
+        rect(lx - 2, ly - 8, 5, 3, [255, 228, 146]);
+        drawRadialGlow(lx, ly - 6, 8, [255, 206, 108], 0.24 + atmo.night * 0.22);
+      }
+
+      // Draw Translucent Blue-Tinted Aluminum-Framed Glass Partition Wall for Executive Suite!
+      function drawGlassPanel(gx, gy, dir, isDoorTop, pal, atmo) {
+        const frameCol = applyAmb([136, 152, 168], atmo);
+        const outlineCol = applyAmb(pal.outline, atmo);
+        const glassCol = applyAmb(pal.glassTint, atmo);
+        const panelH = 30;
+
+        const [cx, cy] = isoScreen(gx, gy, 0);
+        if (dir === 'y') {
+          const drawEdgePost0 = (gy % 2 === 0 && !isDoorTop);
+          const drawDoorLeftPost = (gy === 5);
+          for (let i = 0; i < 12; i++) {
+            const pxX = cx - i;
+            const pyBot = cy - 6 + Math.floor(i / 2);
+            const isPost = (drawEdgePost0 && i === 0) || (drawDoorLeftPost && i === 0) || (gy === 6 && i === 11) || (gy === 4 && i === 11);
+            for (let h = 0; h < panelH; h++) {
+              const py = pyBot - h;
+              if (isDoorTop && h < 23 && !isPost) continue;
+              if (h === panelH - 1 || (isDoorTop && h === 23 && !isPost)) {
+                px(pxX, py, outlineCol, 0.82);
+              } else if (h >= panelH - 2 || (!isDoorTop && h <= 1) || isPost) {
+                px(pxX, py, isPost ? outlineCol : frameCol, 0.88);
+              } else if (h === 15) {
+                px(pxX, py, frameCol, 0.60);
+              } else {
+                px(pxX, py, glassCol, 0.22);
+                if ((i + h) % 14 === 0 && h > 5) px(pxX, py, [255, 255, 255], 0.30);
+              }
+            }
+          }
+        } else {
+          const drawPost0 = (gx === 13 || gx === 15 || gx === 17);
+          const drawPostEnd = (gx === 17);
+          for (let i = 0; i < 12; i++) {
+            const pxX = cx + i;
+            const pyBot = cy - 6 + Math.floor(i / 2);
+            const isPost = (drawPost0 && i === 0) || (drawPostEnd && i === 11);
+            for (let h = 0; h < panelH; h++) {
+              const py = pyBot - h;
+              if (h === panelH - 1) {
+                px(pxX, py, outlineCol, 0.82);
+              } else if (h >= panelH - 2 || h <= 1 || isPost) {
+                px(pxX, py, isPost ? outlineCol : frameCol, 0.88);
+              } else if (h === 15) {
+                px(pxX, py, frameCol, 0.60);
+              } else {
+                px(pxX, py, glassCol, 0.24);
+                if (((i - h + 40) % 13 === 0) && h > 5) px(pxX, py, [255, 255, 255], 0.30);
+              }
+            }
+          }
+        }
+      }
+
+      // Draw Cozy Blue Sofa + Throw Pillows + Floor Lamp + Coffee Table
+      function drawSofa(gx, gy, pal, atmo) {
+        const sTop = pal.sofaA;
+        const sLeft = pal.sofaB;
+        const sRight = shade(pal.sofaB, 0.84);
+        drawOutlinedIsoBox(gx + 0.05, gy + 0.05, 0, 1.85, 0.75, 6, sTop, sLeft, sRight, atmo, pal.outline);
+        drawOutlinedIsoBox(gx + 0.05, gy + 0.04, 0.75, 1.85, 0.24, 6, shade(sTop, 1.06), sLeft, sRight, atmo, pal.outline);
+        drawOutlinedIsoBox(gx + 0.02, gy + 0.06, 0.45, 0.22, 0.72, 4, shade(sTop, 1.05), sLeft, sRight, atmo, pal.outline);
+        drawOutlinedIsoBox(gx + 1.68, gy + 0.06, 0.45, 0.22, 0.72, 4, shade(sTop, 1.05), sLeft, sRight, atmo, pal.outline);
+        drawOutlinedIsoBox(gx + 0.28, gy + 0.28, 0.75, 0.32, 0.28, 3, [250, 214, 96], [232, 188, 68], [208, 164, 52], atmo, pal.outline);
+        drawOutlinedIsoBox(gx + 1.32, gy + 0.28, 0.75, 0.32, 0.28, 3, [246, 134, 146], [224, 104, 118], [198, 86, 98], atmo, pal.outline);
+      }
+
+      function drawFloorLamp(gx, gy, pal, atmo) {
+        const [lx, ly] = isoScreen(gx + 0.45, gy + 0.45, 0);
+        const cOut = applyAmb(pal.outline, atmo);
+        rect(lx - 2, ly - 1, 5, 2, cOut);
+        rect(lx, ly - 20, 1, 19, applyAmb([148, 112, 72], atmo));
+        rect(lx - 4, ly - 25, 9, 5, cOut);
+        rect(lx - 3, ly - 24, 7, 3, [255, 236, 168]);
+        drawRadialGlow(lx, ly - 15, 26, [255, 214, 128], 0.22 + atmo.night * 0.24);
+      }
+
+      function drawCoffeeTable(gx, gy, pal, atmo) {
+        drawOutlinedIsoBox(gx, gy, 0, 1.25, 0.65, 5, shade(pal.woodA, 1.08), pal.woodB, shade(pal.woodB, 0.82), atmo, pal.outline);
+        const [tx, ty] = isoScreen(gx + 0.45, gy + 0.35, 0.72);
+        rect(tx - 1, ty - 2, 3, 2, [250, 246, 238]);
+        const [pxX, pxY] = isoScreen(gx + 0.92, gy + 0.35, 0.72);
+        rect(pxX - 1, pxY - 2, 3, 2, [212, 146, 108]);
+        px(pxX, pxY - 3, applyAmb(pal.bambooBright, atmo));
+      }
+
+      // Draw Cute Outlined Chibi Pixel AI Employee Sprite
+      function drawEmployeeSprite(agent, actor, pal, atmo, nowSec, isSelected) {
+        const [sx, sy] = isoScreen(actor.gx + 0.46, actor.gy + 0.46, 0);
         const palette = TOOL_COLORS[agent.tool] || TOOL_COLORS.custom;
         const shirt = applyAmb(palette.shirt, atmo);
         const hair = applyAmb(palette.hair, atmo);
         const skin = applyAmb(palette.skin, atmo);
-        const pants = applyAmb([54, 62, 74], atmo);
+        const pants = applyAmb([54, 62, 76], atmo);
+        const cOut = applyAmb(pal.outline, atmo);
         const act = actor.activity;
         const moving = actor.path.length > 0;
 
-        // Selection ring on floor
         if (isSelected) {
           for (let a = 0; a < 16; a++) {
             const ang = (a / 16) * Math.PI * 2;
             px(sx + Math.cos(ang) * 7, sy + Math.sin(ang) * 3.5, [255, 228, 92], 0.95);
           }
         } else {
-          // Soft shadow
-          for (let dx = -3; dx <= 3; dx++) px(sx + dx, sy, [20, 26, 24], 0.35);
+          for (let dx = -3; dx <= 3; dx++) px(sx + dx, sy, cOut, 0.32);
         }
 
         const walkBob = moving ? Math.abs(Math.round(Math.sin(nowSec * 10 + actor.bobPhase))) : 0;
-        const baseY = sy - walkBob;
+        const seatLift = (!moving && act !== 'tea' && act !== 'taichi') ? 3 : 0;
+        const baseY = sy - walkBob - seatLift;
 
         // Legs
         const legSwing = moving ? Math.round(Math.sin(nowSec * 10 + actor.bobPhase)) : 0;
         rect(sx - 2, baseY - 4 + (legSwing > 0 ? -1 : 0), 2, 4, pants);
         rect(sx + 1, baseY - 4 + (legSwing < 0 ? -1 : 0), 2, 4, pants);
 
-        // Torso
+        // Torso with crisp dark brown outline frame
+        rect(sx - 4, baseY - 11, 9, 7, cOut);
         rect(sx - 3, baseY - 10, 7, 6, shirt);
         rect(sx - 2, baseY - 9, 5, 1, shade(shirt, 1.15));
 
-        // Arms animated by state!
+        // Arms animated by state
         if (act === 'taichi') {
-          // Slow 4-frame Taichi push hands
-          const tf = Math.floor(nowSec * 1.2 + actor.bobPhase) % 4;
+          const tf = Math.floor(nowSec * 1.4 + actor.bobPhase) % 4;
           const armShifts = [[-4, -9, 3, -9], [-5, -10, 4, -8], [-3, -11, 5, -9], [-4, -8, 3, -10]];
           const [lx, ly, rx, ry] = armShifts[tf];
           rect(sx + lx, baseY + ly, 2, 2, skin);
@@ -3867,7 +4049,6 @@ function doPost(e) {
           rect(sx - 4, baseY - 8 - tap, 2, 2, skin);
           rect(sx + 3, baseY - 9 + tap, 2, 2, skin);
         } else if (act === 'waiting') {
-          // Raised waving hand!
           const wave = Math.sin(nowSec * 6 + actor.bobPhase) > 0 ? 1 : 0;
           rect(sx - 4, baseY - 8, 2, 2, skin);
           rect(sx + 3, baseY - 13 - wave, 2, 4, skin);
@@ -3879,99 +4060,118 @@ function doPost(e) {
           rect(sx + 4, baseY - 8, 1, 3, shirt);
         }
 
-        // Head & Hair
+        // Chibi Head + Outline + Hair Variety
+        rect(sx - 4, baseY - 18, 9, 8, cOut);
         rect(sx - 3, baseY - 16, 7, 6, skin);
         rect(sx - 3, baseY - 17, 7, 3, hair);
         if ((agent.avatarVar || 0) % 2 === 0) {
           rect(sx - 4, baseY - 16, 1, 4, hair);
           rect(sx + 4, baseY - 16, 1, 4, hair);
         }
-        // Eyes
-        px(sx - 1, baseY - 13, [26, 28, 34]);
-        px(sx + 2, baseY - 13, [26, 28, 34]);
+        px(sx - 1, baseY - 13, [32, 28, 34]);
+        px(sx + 2, baseY - 13, [32, 28, 34]);
 
-        // Pixel State Indicator Bubble right above head
+        // Signature Boss Golden Crown for Dream Strategist / Executive zone!
+        let crownOffset = 0;
+        if (agent.id === 'res-dream' || agent.zone === 'dream') {
+          crownOffset = 3;
+          rect(sx - 2, baseY - 20, 5, 2, [252, 198, 48]);
+          px(sx - 2, baseY - 21, [255, 224, 88]);
+          px(sx, baseY - 21, [255, 224, 88]);
+          px(sx + 2, baseY - 21, [255, 224, 88]);
+        } else if (agent.tool === 'codex' && act === 'coding') {
+          px(sx - 4, baseY - 15, [64, 152, 228]);
+          px(sx + 4, baseY - 15, [64, 152, 228]);
+        }
+
+        // Crisp Outlined Floating Status Orb / Indicator
+        const indY = baseY - crownOffset;
         if (act === 'waiting') {
           const bounce = Math.round(Math.sin(nowSec * 5) * 1.5);
-          const by = baseY - 26 + bounce;
+          const by = indY - 26 + bounce;
           rect(sx - 3, by, 7, 6, [226, 48, 88]);
           rect(sx - 2, by + 1, 5, 4, [255, 244, 246]);
           px(sx, by + 1, [206, 24, 62]);
           px(sx, by + 2, [206, 24, 62]);
           px(sx, by + 4, [206, 24, 62]);
         } else if (act === 'thinking') {
-          const by = baseY - 24;
-          rect(sx - 4, by, 9, 5, [252, 248, 232]);
+          const by = indY - 24;
+          rect(sx - 4, by, 9, 5, cOut);
+          rect(sx - 3, by + 1, 7, 3, [252, 248, 232]);
           const dot = Math.floor(nowSec * 3) % 3;
           for (let d = 0; d < 3; d++) {
             px(sx - 2 + d * 2, by + 2, d === dot ? [217, 119, 6] : [156, 163, 175]);
           }
         } else if (act === 'coding') {
           const pulse = Math.sin(nowSec * 6 + actor.bobPhase) > 0;
-          px(sx, baseY - 20, pulse ? [52, 232, 168] : [34, 197, 94]);
+          px(sx, indY - 20, pulse ? [52, 232, 168] : [34, 197, 94]);
         }
 
-        return [sx, baseY - 18];
+        return [sx, indY - 19];
       }
 
-      // Draw Cute Pixel Pets (Shiba Inu, Orange Cat, Capybara with Yuzu!)
-      function drawPetSprite(pet, atmo, nowSec) {
+      // Draw Outlined Cute Pixel Pets (Shiba, Curled Sleeping / Walking Orange Cat, Capybara)
+      function drawPetSprite(pet, pal, atmo, nowSec) {
         const [sx, sy] = isoScreen(pet.gx + 0.45, pet.gy + 0.45, 0);
         const hop = pet.path.length > 0 ? Math.abs(Math.round(Math.sin(nowSec * 11))) : 0;
         const y = sy - hop;
+        const cOut = applyAmb(pal.outline, atmo);
 
-        for (let dx = -3; dx <= 3; dx++) px(sx + dx, sy + 1, [20, 26, 22], 0.3);
+        for (let dx = -3; dx <= 3; dx++) px(sx + dx, sy + 1, cOut, 0.28);
 
         if (pet.kind === 'shiba') {
-          const fur = applyAmb([224, 152, 68], atmo);
-          const cream = applyAmb([250, 238, 212], atmo);
+          const fur = applyAmb([228, 156, 72], atmo);
+          const cream = applyAmb([250, 240, 216], atmo);
+          rect(sx - 5, y - 5, 10, 6, cOut);
           rect(sx - 4, y - 4, 8, 4, fur);
           rect(sx - 3, y - 2, 6, 2, cream);
-          rect(sx - 3, y - 8, 5, 4, fur); // head
+          rect(sx - 4, y - 9, 7, 6, cOut);
+          rect(sx - 3, y - 8, 5, 4, fur);
           rect(sx - 2, y - 6, 3, 2, cream);
-          px(sx - 3, y - 9, fur); px(sx + 1, y - 9, fur); // pointy ears
+          px(sx - 3, y - 9, fur); px(sx + 1, y - 9, fur);
           px(sx - 1, y - 7, [24, 24, 28]); px(sx + 1, y - 7, [24, 24, 28]);
-          // Wagging curly tail
           const wag = Math.sin(nowSec * 9) > 0 ? -1 : 0;
           px(sx + 4, y - 5 + wag, fur);
           px(sx + 5, y - 6 + wag, cream);
         } else if (pet.kind === 'cat') {
-          const orange = applyAmb([238, 146, 56], atmo);
+          const orange = applyAmb([240, 148, 60], atmo);
           const stripe = applyAmb([194, 96, 32], atmo);
-          rect(sx - 3, y - 4, 6, 4, orange);
-          px(sx - 1, y - 4, stripe); px(sx + 1, y - 4, stripe);
-          rect(sx - 3, y - 7, 5, 3, orange);
-          px(sx - 3, y - 8, orange); px(sx + 1, y - 8, orange);
-          px(sx - 2, y - 6, [30, 32, 30]); px(sx, y - 6, [30, 32, 30]);
-          const swish = Math.round(Math.sin(nowSec * 3.5));
-          rect(sx + 3, y - 4 + swish, 2, 1, stripe);
+          if (pet.path.length === 0) {
+            rect(sx - 4, y - 5, 9, 6, cOut);
+            rect(sx - 3, y - 4, 7, 4, orange);
+            px(sx - 1, y - 4, stripe); px(sx + 1, y - 4, stripe);
+            px(sx - 3, y - 5, orange); px(sx - 1, y - 5, orange);
+            px(sx - 2, y - 3, cOut);
+            const tail = Math.sin(nowSec * 2.2) > 0 ? 1 : 0;
+            rect(sx + 3, y - 2 + tail, 2, 1, stripe);
+          } else {
+            rect(sx - 4, y - 5, 8, 6, cOut);
+            rect(sx - 3, y - 4, 6, 4, orange);
+            px(sx - 1, y - 4, stripe); px(sx + 1, y - 4, stripe);
+            rect(sx - 4, y - 8, 7, 4, cOut);
+            rect(sx - 3, y - 7, 5, 3, orange);
+            px(sx - 3, y - 8, orange); px(sx + 1, y - 8, orange);
+            px(sx - 2, y - 6, [30, 32, 30]); px(sx, y - 6, [30, 32, 30]);
+            const swish = Math.round(Math.sin(nowSec * 3.5));
+            rect(sx + 3, y - 4 + swish, 2, 1, stripe);
+          }
         } else if (pet.kind === 'capybara') {
-          const coat = applyAmb([158, 114, 78], atmo);
-          const snout = applyAmb([112, 78, 54], atmo);
+          const coat = applyAmb([164, 118, 82], atmo);
+          const snout = applyAmb([116, 82, 56], atmo);
+          rect(sx - 6, y - 7, 12, 8, cOut);
           rect(sx - 5, y - 6, 10, 6, coat);
+          rect(sx - 7, y - 9, 6, 5, cOut);
           rect(sx - 6, y - 8, 5, 4, coat);
           rect(sx - 6, y - 6, 2, 2, snout);
           px(sx - 4, y - 7, [24, 22, 22]);
-          // Signature tiny orange Yuzu on head!
           rect(sx - 4, y - 10, 2, 2, applyAmb([248, 168, 38], atmo));
           px(sx - 4, y - 11, applyAmb([68, 154, 76], atmo));
         }
         return [sx, y - 10];
       }
 
-      // Draw Outdoor Rain & Floating Hearts/Sparkles
+      // Floating Heart & Sparkle Particles (indoors)
       function drawParticlesAndWeatherFx(weather, nowSec) {
-        if (weather.condition === 'rain' || weather.condition === 'storm') {
-          const count = weather.condition === 'storm' ? 95 : 55;
-          for (let i = 0; i < count; i++) {
-            const rx = ((hash2(i, 5) * VW + nowSec * 90) % VW) | 0;
-            const ry = ((hash2(i, 19) * VH + nowSec * 240) % VH) | 0;
-            px(rx, ry, [198, 228, 248], 0.55);
-            px(rx - 1, ry + 2, [198, 228, 248], 0.45);
-            px(rx - 2, ry + 4, [198, 228, 248], 0.30);
-          }
-        }
-
         for (const p of app.particles) {
           const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
           if (p.kind === 'heart') {
@@ -3988,7 +4188,7 @@ function doPost(e) {
       // =========================================================
       // 7. MASTER RENDER LOOP + HIT-TESTING
       // =========================================================
-      let screenTargets = []; // hit boxes for agents and pets
+      let screenTargets = [];
       const agentHudContainer = document.getElementById('agentHudContainer');
       const hudNodes = new Map();
 
@@ -4018,16 +4218,16 @@ function doPost(e) {
           const actor = runtimeActors.get(ag.id);
           const act = actor ? actor.activity : ag.state;
           const badge = act === 'taichi'
-            ? { icon: '☯️', text: '打太極' }
+            ? { icon: '🛋️', text: '小憩' }
             : act === 'tea'
-              ? { icon: '🍵', text: '品茶' }
+              ? { icon: '🍵', text: '午茶' }
               : (STATE_LABELS[ag.state] || STATE_LABELS.coding);
           const shortName = ag.name.split('・')[0];
           const label = `${badge.icon} ${shortName}`;
           if (node.textContent !== label) node.textContent = label;
           node.dataset.state = ag.state;
           node.style.left = `${(pos[0] / VW) * 100}%`;
-          node.style.top = `${Math.max(7, (pos[1] / VH) * 100)}%`;
+          node.style.top = `${Math.max(6, (pos[1] / VH) * 100)}%`;
         }
       }
 
@@ -4046,9 +4246,9 @@ function doPost(e) {
         const weather = getEffectiveWeather();
         const atmo = getAtmosphere(tInfo.hourFloat, weather.condition);
 
-        drawSkyBackdrop(atmo, weather, nowSec);
-        drawFloorsAndPond(pal, atmo, nowSec);
-        drawBackWalls(pal, atmo, tInfo);
+        drawWarmStageFrame(pal);
+        drawOfficeFloor(pal, atmo);
+        drawCozyBackWalls(pal, atmo, weather, tInfo, nowSec);
 
         // Gather all depth-sorted 3D items
         const drawables = [];
@@ -4056,33 +4256,63 @@ function doPost(e) {
           drawables.push({ depth: (gx + gy) * 100 + layer, fn });
         };
 
-        // Zone 1: 築夢資產分析區
-        addItem(2.5, 2.2, 20, () => drawDeskUnit(2, 2, 'chart', pal, atmo, nowSec));
-        addItem(5.5, 2.2, 20, () => drawDeskUnit(5, 2, 'chart', pal, atmo, nowSec));
-        addItem(1, 5, 15, () => drawPlant(1, 5, pal, atmo));
+        // Pantry Bar (left wall gx=0, gy=1..5)
+        addItem(0.4, 1.4, 20, () => drawRetroFridge(0.08, 1.08, pal, atmo));
+        addItem(0.4, 2.4, 20, () => drawWaterCooler(0.12, 2.08, pal, atmo));
+        addItem(0.4, 3.8, 20, () => drawPantryCounter(0.08, 3.05, pal, atmo, nowSec));
+        addItem(0.4, 5.2, 20, () => drawPlant(0.1, 5.05, pal, atmo, true));
 
-        // Zone 2: AI 創客工坊
-        addItem(9.5, 2.2, 20, () => drawDeskUnit(9, 2, 'code', pal, atmo, nowSec));
-        addItem(13.5, 2.2, 20, () => drawDeskUnit(13, 2, 'code', pal, atmo, nowSec));
-        addItem(14.5, 4.2, 20, () => drawDeskUnit(14, 4, 'code', pal, atmo, nowSec));
-        addItem(16, 1, 18, () => drawServerRack(16, 1, pal, atmo, nowSec));
+        // Back wall bookshelves, credenzas, plants & server rack (gy=0)
+        addItem(1.4, 0.4, 20, () => drawPlant(1.05, 0.08, pal, atmo, false));
+        addItem(2.4, 0.4, 20, () => drawBookshelf(2.05, 0.08, pal, atmo));
+        addItem(3.5, 0.3, 18, () => drawLowCredenza(3.15, 0.1, pal, atmo));
+        addItem(5.4, 0.4, 20, () => drawPlant(5.05, 0.08, pal, atmo, false));
+        addItem(6.4, 0.4, 20, () => drawBookshelf(6.05, 0.08, pal, atmo));
+        addItem(9.4, 0.4, 20, () => drawPlant(9.05, 0.08, pal, atmo, false));
+        addItem(10.4, 0.4, 20, () => drawBookshelf(10.0, 0.08, pal, atmo));
+        addItem(12.5, 0.4, 20, () => drawServerRack(12.2, 0.1, pal, atmo, nowSec));
 
-        // Zone 3: 第二大腦智庫
-        addItem(1, 8.5, 20, () => drawBookshelf(1, 8, pal, atmo));
-        addItem(1, 10.5, 20, () => drawBookshelf(1, 10, pal, atmo));
-        addItem(1, 13, 18, () => drawWhiteboard(1, 13, pal, atmo));
-        addItem(3.5, 9.2, 20, () => drawDeskUnit(3, 9, 'brain', pal, atmo, nowSec));
-        addItem(3.5, 12.2, 20, () => drawDeskUnit(3, 12, 'brain', pal, atmo, nowSec));
+        // Row 1 Desks & Swivel Chairs (Brain + Maker)
+        addItem(4, 2, 16, () => drawRollingChair(4, 2, [212, 146, 86], pal, atmo));
+        addItem(7, 2, 16, () => drawRollingChair(7, 2, [82, 148, 126], pal, atmo));
+        addItem(10, 2, 16, () => drawRollingChair(10, 2, [74, 134, 186], pal, atmo));
+        addItem(4.4, 3.2, 22, () => drawDeskUnit(3.95, 3.0, 'brain', pal, atmo, nowSec));
+        addItem(7.4, 3.2, 22, () => drawDeskUnit(6.95, 3.0, 'brain', pal, atmo, nowSec));
+        addItem(10.4, 3.2, 22, () => drawDeskUnit(9.95, 3.0, 'code', pal, atmo, nowSec));
 
-        // Zone 4: 太極茶席與錦鯉中庭
-        addItem(10, 8, 20, () => drawTeaPavilion(10, 8, pal, atmo, nowSec, tInfo));
-        addItem(9, 9, 25, () => drawLantern(9, 9, atmo));
-        addItem(15, 8, 25, () => drawLantern(15, 8, atmo));
-        addItem(16, 7, 25, () => drawBamboo(16, 7, pal, atmo, nowSec));
-        addItem(16, 10, 25, () => drawBamboo(16, 10, pal, atmo, nowSec));
-        addItem(16, 13, 25, () => drawBamboo(16, 13, pal, atmo, nowSec));
-        addItem(15, 14, 25, () => drawBamboo(15, 14, pal, atmo, nowSec));
-        addItem(9, 14, 25, () => drawBamboo(9, 14, pal, atmo, nowSec));
+        // Row 2 Desks & Swivel Chairs (Maker)
+        addItem(2, 6, 16, () => drawRollingChair(2, 6, [74, 134, 186], pal, atmo));
+        addItem(5, 6, 16, () => drawRollingChair(5, 6, [82, 148, 126], pal, atmo));
+        addItem(8, 6, 16, () => drawRollingChair(8, 6, [186, 114, 78], pal, atmo));
+        addItem(2.4, 7.2, 22, () => drawDeskUnit(1.95, 7.0, 'code', pal, atmo, nowSec));
+        addItem(5.4, 7.2, 22, () => drawDeskUnit(4.95, 7.0, 'code', pal, atmo, nowSec));
+        addItem(8.4, 7.2, 22, () => drawDeskUnit(7.95, 7.0, 'chart', pal, atmo, nowSec));
+
+        // Left entry filing cabinet, console lamp & corner plant
+        addItem(0.4, 8.8, 20, () => drawLeftConsoleArea(pal, atmo));
+        addItem(0.4, 10.2, 20, () => drawPlant(0.08, 10.05, pal, atmo, true));
+
+        // Glass Partition Walls enclosing Executive Suite (築夢決策室)
+        for (let gy = 0; gy <= 6; gy++) {
+          const isDoor = (gy === 5 || gy === 6);
+          addItem(13.0, gy + 0.5, 28, () => drawGlassPanel(13.0, gy, 'y', isDoor, pal, atmo));
+        }
+        for (let gx = 13; gx <= 17; gx++) {
+          addItem(gx + 0.5, 7.0, 28, () => drawGlassPanel(gx, 7.0, 'x', false, pal, atmo));
+        }
+
+        // Executive Suite Interior (flush rear shelf/plant + executive desk & chairs)
+        addItem(17.4, 0.4, 20, () => drawBookshelf(17.05, 0.08, pal, atmo));
+        addItem(18.4, 0.4, 20, () => drawPlant(18.05, 0.08, pal, atmo, true));
+        addItem(15, 3, 16, () => drawRollingChair(15, 3, [154, 72, 72], pal, atmo));
+        addItem(16, 5, 16, () => drawRollingChair(16, 5, [196, 134, 82], pal, atmo));
+        addItem(15.4, 4.2, 22, () => drawDeskUnit(14.95, 4.0, 'chart', pal, atmo, nowSec));
+
+        // Front Sofa Lounge (Sofa + Right-side Glowing Floor Lamp + Coffee Table + Right Plant)
+        addItem(11.1, 8.0, 12, () => drawSofa(11.1, 8.05, pal, atmo));
+        addItem(14.2, 8.2, 18, () => drawFloorLamp(13.9, 8.15, pal, atmo));
+        addItem(11.6, 9.2, 22, () => drawCoffeeTable(11.4, 9.15, pal, atmo));
+        addItem(16.4, 9.2, 20, () => drawPlant(16.05, 9.05, pal, atmo, true));
 
         const agents = getCombinedAgents();
         const nextHitTargets = [];
@@ -4092,7 +4322,7 @@ function doPost(e) {
           const actor = runtimeActors.get(ag.id);
           if (!actor) return;
           addItem(actor.gx, actor.gy, 35, () => {
-            const topPos = drawEmployeeSprite(ag, actor, atmo, nowSec, app.selectedAgentId === ag.id);
+            const topPos = drawEmployeeSprite(ag, actor, pal, atmo, nowSec, app.selectedAgentId === ag.id);
             pillPositions.set(ag.id, topPos);
             nextHitTargets.push({ kind: 'agent', id: ag.id, x: topPos[0], y: topPos[1] + 9, r: 12 });
           });
@@ -4101,7 +4331,7 @@ function doPost(e) {
         for (const [k, pet] of Object.entries(petsState)) {
           if (app.petMode !== 'all' && app.petMode !== k) continue;
           addItem(pet.gx, pet.gy, 34, () => {
-            const topPos = drawPetSprite(pet, atmo, nowSec);
+            const topPos = drawPetSprite(pet, pal, atmo, nowSec);
             nextHitTargets.push({ kind: 'pet', id: k, x: topPos[0], y: topPos[1] + 5, r: 11 });
           });
         }
@@ -4764,7 +4994,7 @@ function doPost(e) {
       });
 
       document.getElementById('resetThemeBtn').addEventListener('click', () => {
-        app.preset = 'hinoki';
+        app.preset = 'cream';
         app.woodShift = 0;
         app.bambooShift = 0;
         app.waterShift = 0;
