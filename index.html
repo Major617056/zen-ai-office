@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="metaThemeColor" content="#15110F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="築夢禪居" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.open-meteo.com https://script.google.com https://script.googleusercontent.com http://127.0.0.1:* http://localhost:*; img-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <title>築夢禪居 — 台灣禪風 2.5D 像素 AI 辦公室</title>
   <style>
@@ -207,6 +212,10 @@
     button, input, select {
       font: inherit;
       color: inherit;
+    }
+
+    button, .preset-btn, .state-chip, .theme-opt, .gemini-check-btn, .mob-tab {
+      touch-action: manipulation;
     }
 
     select, option {
@@ -1060,44 +1069,394 @@
 
     .muted { color: var(--ink-muted); font-size: 12px; }
 
+    .stage-pan-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage-mobile-bar,
+    .mobile-agent-strip,
+    .mobile-tab-bar,
+    .inspector-backdrop {
+      display: none;
+    }
+
+    .mob-tool-btn.active {
+      background: var(--seg-active-bg);
+      color: var(--seg-active-ink);
+      border-color: var(--border-strong);
+    }
+
+    .mob-ag-card {
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-height: 56px;
+      min-width: 0;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .mob-ag-card:active { transform: scale(0.985); }
+
+    .mob-ag-card[data-state="waiting"] {
+      border-color: var(--alert-border);
+      background: var(--alert-bg);
+    }
+
+    .mob-ag-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .mob-ag-namewrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mob-ag-name {
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink-primary);
+    }
+
+    .mob-ag-state {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mob-ag-task {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+
     @media (max-width: 1120px) {
       body[data-ui-theme="lantern"] .topbar { border-radius: 14px; }
       body[data-ui-theme="editorial"] .bottom-bar { border-radius: 16px; }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
       .app-shell,
       body[data-ui-theme="editorial"] .app-shell {
-        padding: 6px 6px 12px;
-        min-height: auto;
+        padding: 0 0 calc(72px + env(safe-area-inset-bottom));
+        min-height: 100dvh;
+        gap: 6px;
       }
+
       .topbar,
       body[data-ui-theme="editorial"] .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 25;
         margin: 0;
-        padding: 8px 10px;
-        border-radius: 12px;
+        padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+        border-radius: 0;
+        border-top: 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-hairline);
+        gap: 5px 8px;
+        box-shadow: none;
+      }
+
+      .brand-sub,
+      .zero-img-badge,
+      #toggleHudBtn,
+      #toggleCinemaBtn,
+      #openDrawerBtn,
+      #weatherBadgeBtn {
+        display: none;
+      }
+
+      .brand-group { order: 1; gap: 6px; }
+      .brand-mark { width: 24px; height: 24px; font-size: 12px; }
+      .brand-title { font-size: 14px; }
+      .top-actions { order: 2; gap: 4px; flex-wrap: nowrap; margin-left: auto; }
+      #connBadgeBtn { padding: 3px 8px; font-size: 11.5px; }
+      .theme-opt { padding: 3px 7px; font-size: 11px; }
+
+      .status-strip,
+      body[data-ui-theme="editorial"] .status-strip {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        padding: 3px 8px;
+        gap: 2px;
+        border-radius: 999px;
+        background: var(--seg-bg);
         border: 1px solid var(--border-hairline);
       }
-      .bottom-bar,
-      body[data-ui-theme="editorial"] .bottom-bar {
-        border-radius: 14px;
-        padding: 8px 10px;
+
+      .stat-pill { font-size: 11.5px; padding: 1px 4px; }
+
+      .stage-card {
+        flex: 0 0 auto;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        box-shadow: none;
       }
-      .dock-actions {
+
+      .stage-pan-wrap {
         width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        display: flex;
+        justify-content: center;
+      }
+
+      .stage-viewport {
+        width: 100%;
+        max-height: none;
+        flex-shrink: 0;
+      }
+
+      body.mobile-zoomed .stage-pan-wrap {
         justify-content: flex-start;
       }
-      .stage-card { flex: 0 0 auto; }
-      .stage-viewport { width: 100%; max-height: none; }
-      .zone-tag { font-size: 12px; padding: 1px 7px; }
-      .agent-pill { font-size: 12px; padding: 1px 6px; }
+
+      body.mobile-zoomed .stage-viewport {
+        width: 620px;
+        min-width: 620px;
+        max-width: none;
+      }
+
+      .zone-tag { font-size: 11px; padding: 1px 6px; }
+      .agent-pill { font-size: 11px; padding: 1px 6px; }
       .stage-caption { display: none; }
-      .inspector-card {
-        position: static;
+
+      .stage-mobile-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        padding: 0 8px;
+      }
+
+      .mob-tool-btn {
+        min-height: 36px;
+        padding: 4px;
+        font-size: 11.5px;
+        border-radius: 10px;
+      }
+
+      .mobile-agent-strip {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 0 8px;
+      }
+
+      .bottom-bar,
+      body[data-ui-theme="editorial"] .bottom-bar {
+        margin: 0 8px;
+        border-radius: 14px;
+        padding: 10px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .dock-actions {
+        order: -1;
         width: 100%;
-        border-radius: 0 0 14px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .gemini-seg {
+        order: -1;
+        width: 100%;
+        display: grid;
+        grid-template-columns: auto repeat(3, minmax(0, 1fr));
+        padding: 3px;
+        border-radius: 12px;
+        gap: 3px;
+      }
+
+      .gemini-check-btn {
+        min-height: 38px;
+        font-size: 12.5px;
+        border-radius: 9px;
+        text-align: center;
+      }
+
+      .quick-controls {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .quick-controls .btn {
+        min-height: 38px;
+        border-radius: 10px;
+        font-size: 12px;
+      }
+
+      #quickTimeCycleBtn { display: none; }
+      #quickAddAgentBtn { grid-column: 1 / -1; }
+
+      .quota-block {
+        flex: none;
+        max-width: none;
+        width: 100%;
+      }
+
+      .inspector-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 8, 7, 0.50);
+        z-index: 44;
+      }
+
+      .inspector-card {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        max-height: 82dvh;
+        overflow-y: auto;
+        border-radius: 20px 20px 0 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+        padding: 12px 16px calc(18px + env(safe-area-inset-bottom));
+        box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.45);
+        z-index: 45;
+      }
+
+      .inspector-card::before {
+        content: "";
+        display: block;
+        width: 38px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--border-strong);
+        margin: 0 auto 10px;
+      }
+
+      .state-chip {
+        min-height: 38px;
+        padding: 6px 10px;
+        font-size: 12.5px;
+      }
+
+      .drawer-backdrop {
+        bottom: calc(56px + env(safe-area-inset-bottom));
+        z-index: 34;
+        align-items: flex-end;
+        justify-content: center;
+      }
+
+      .drawer-panel {
+        width: 100%;
+        height: auto;
+        max-height: calc(100dvh - 110px);
+        border-left: 0;
         border-top: 1px solid var(--border-hairline);
-        box-shadow: none;
+        border-radius: 20px 20px 0 0;
+        padding-bottom: 10px;
+        box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.45);
+      }
+
+      .drawer-tab {
+        min-height: 40px;
+        flex: 1;
+        text-align: center;
+      }
+
+      .input-ctrl, .select-ctrl {
+        font-size: 16px;
+        min-height: 42px;
+      }
+
+      .preset-btn { min-height: 42px; }
+
+      .mobile-tab-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 38;
+        background: var(--surface-glass);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border-hairline);
+        padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.16);
+      }
+
+      .mob-tab {
+        border: none;
+        background: transparent;
+        color: var(--ink-muted);
+        min-height: 48px;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .mob-tab-ico {
+        font-size: 17px;
+        line-height: 1.1;
+      }
+
+      .mob-tab.active {
+        color: var(--ink-primary);
+        background: var(--seg-bg);
+      }
+
+      body.cinema-mode .mobile-tab-bar,
+      body.cinema-mode .stage-mobile-bar,
+      body.cinema-mode .mobile-agent-strip {
+        display: none;
+      }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) and (max-width: 920px) {
+      .stage-viewport {
+        width: min(100%, calc((100dvh - 80px) * 368 / 242));
+        max-height: calc(100dvh - 80px);
       }
     }
   </style>
@@ -1108,7 +1467,7 @@
     <header class="topbar">
       <div class="brand-group">
         <div class="brand-mark" aria-hidden="true">禪</div>
-        <h1 class="brand-title">築夢禪居・AI 虛擬辦公室</h1>
+        <h1 class="brand-title">築夢禪居<span class="brand-sub">・AI 虛擬辦公室</span></h1>
         <span class="zero-img-badge">0 張外部圖</span>
       </div>
 
@@ -1144,22 +1503,25 @@
     <!-- Main 2.5D Procedural Pixel Office Stage -->
     <main class="stage-card">
       <button type="button" class="btn btn-sm" id="exitCinemaBtn" aria-label="退出全螢幕滿版模式">✕ 退出滿版 (ESC)</button>
-      <div class="stage-viewport" id="stageViewport">
-        <canvas id="officeCanvas" width="368" height="242" aria-label="台灣禪風 2.5D 暖木像素 AI 辦公室畫布"></canvas>
+      <div class="stage-pan-wrap" id="stagePanWrap">
+        <div class="stage-viewport" id="stageViewport">
+          <canvas id="officeCanvas" width="368" height="242" aria-label="台灣禪風 2.5D 暖木像素 AI 辦公室畫布"></canvas>
 
-        <div class="hud-layer" id="hudLayer">
-          <button type="button" class="zone-tag" style="left: 8px; top: 6px;" data-zone="brain">📚 第二大腦書牆</button>
-          <button type="button" class="zone-tag" style="right: 8px; top: 6px;" data-zone="dream">💎 築夢決策室</button>
-          <button type="button" class="zone-tag" style="left: 8px; bottom: 8px;" data-zone="maker">⚡ AI 創客工坊</button>
-          <button type="button" class="zone-tag" style="right: 8px; bottom: 8px;" data-zone="garden">🍵 茶水吧・沙發區</button>
-          <div id="agentHudContainer"></div>
-        </div>
+          <div class="hud-layer" id="hudLayer">
+            <button type="button" class="zone-tag" style="left: 8px; top: 6px;" data-zone="brain">📚 第二大腦書牆</button>
+            <button type="button" class="zone-tag" style="right: 8px; top: 6px;" data-zone="dream">💎 築夢決策室</button>
+            <button type="button" class="zone-tag" style="left: 8px; bottom: 8px;" data-zone="maker">⚡ AI 創客工坊</button>
+            <button type="button" class="zone-tag" style="right: 8px; bottom: 8px;" data-zone="garden">🍵 茶水吧・沙發區</button>
+            <div id="agentHudContainer"></div>
+          </div>
 
-        <div class="stage-caption" id="stageCaption">
-          點擊畫布上任一 AI 員工可即時指揮狀態，點擊暖木辦公室裡的小動物可互動
+          <div class="stage-caption" id="stageCaption">
+            點擊畫布上任一 AI 員工可即時指揮狀態，點擊暖木辦公室裡的小動物可互動
+          </div>
         </div>
       </div>
 
+      <div class="inspector-backdrop" id="inspectorBackdrop" aria-hidden="true"></div>
       <!-- Employee / Pet / Zone Quick Inspector -->
       <section class="inspector-card" id="inspectorCard" aria-live="polite">
         <div class="inspector-head">
@@ -1192,6 +1554,17 @@
         </div>
       </section>
     </main>
+
+    <!-- Mobile-Only Stage Quick Ribbon -->
+    <div class="stage-mobile-bar" id="stageMobileBar" aria-label="手機畫布快捷工具">
+      <button type="button" class="btn btn-sm mob-tool-btn" id="mobileZoomBtn" aria-pressed="false">🔍 放大細節</button>
+      <button type="button" class="btn btn-sm mob-tool-btn" id="mobileToggleHudBtn">🏷️ 標籤</button>
+      <button type="button" class="btn btn-sm mob-tool-btn" id="mobileTimeBtn"><span id="mobileWeatherIcon">⛅</span> <span id="mobileTimeText">實時</span></button>
+      <button type="button" class="btn btn-sm mob-tool-btn" id="mobileCinemaBtn">⛶ 滿版</button>
+    </div>
+
+    <!-- Mobile-Only Live AI Agent Tap Cards -->
+    <section class="mobile-agent-strip" id="mobileAgentStrip" aria-label="即時 AI 員工狀態卡片"></section>
 
     <!-- Bottom Quota Bar & Quick Controls -->
     <footer class="bottom-bar">
@@ -1230,6 +1603,26 @@
       </div>
     </footer>
   </div>
+
+  <!-- Mobile-Only Native App Fixed Bottom Navigation -->
+  <nav class="mobile-tab-bar" id="mobileTabBar" aria-label="手機底部主導覽">
+    <button type="button" class="mob-tab active" data-mob-nav="home" aria-pressed="true">
+      <span class="mob-tab-ico" aria-hidden="true">🏢</span>
+      <span>辦公室</span>
+    </button>
+    <button type="button" class="mob-tab" data-mob-nav="dispatch" aria-pressed="false">
+      <span class="mob-tab-ico" aria-hidden="true">🤖</span>
+      <span>派工</span>
+    </button>
+    <button type="button" class="mob-tab" data-mob-nav="scene" aria-pressed="false">
+      <span class="mob-tab-ico" aria-hidden="true">🎨</span>
+      <span>外觀</span>
+    </button>
+    <button type="button" class="mob-tab" data-mob-nav="local" aria-pressed="false">
+      <span class="mob-tab-ico" aria-hidden="true">☁️</span>
+      <span>連線</span>
+    </button>
+  </nav>
 
   <!-- Slide-Over Customization & Dispatch Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
@@ -1378,6 +1771,7 @@
                   <option value="taoyuan">桃園市</option>
                   <option value="hsinchu">新竹市</option>
                   <option value="taichung">台中市</option>
+                  <option value="chiayi">嘉義縣</option>
                   <option value="tainan">台南市</option>
                   <option value="kaohsiung">高雄市</option>
                   <option value="yilan">宜蘭縣</option>
@@ -1414,9 +1808,9 @@
         <!-- TAB 3: Cloud GAS Sync & Local Watcher -->
         <div class="tab-pane" id="pane-local">
           <div class="panel-box">
-            <h3>☁️ 雲端即時同步（雲端 Antigravity ＋ 手機 Gemini 推薦）</h3>
+            <h3>☁️ 雲端即時同步（手機／雲端 Antigravity ＋ Gemini 推薦）</h3>
             <p class="muted" style="margin:0;">
-              串接您私人的 Google 試算表與 Apps Script，在手機與電腦公開網頁都能即時看見雲端 Antigravity 與手機 Gemini 狀態（網址與金鑰僅存本機瀏覽器，絕不上傳公開程式碼）。
+              串接您私人的 Google 試算表與 Apps Script，在手機與電腦網頁都能即時看見 Antigravity 與 Gemini App 狀態（網址與金鑰僅存本機瀏覽器，絕不上傳公開程式碼）。
             </p>
             <div class="field-row">
               <label for="cloudUrlInput">GAS 網頁應用程式網址</label>
@@ -1434,8 +1828,11 @@
               <button type="button" class="btn" id="disconnectCloudBtn">切回單機</button>
               <button type="button" class="btn" id="clearCloudBtn" title="清除瀏覽器保存的金鑰">🗑️ 清除金鑰</button>
             </div>
-            <div class="muted" id="cloudStatusText">尚未設定雲端 GAS（可先下載下方 <code>gas-sync.gs</code> 部署）。</div>
-            <button type="button" class="btn btn-sm" id="downloadGasBtn">⬇️ 下載 gas-sync.gs (Google Apps Script 後端)</button>
+            <div class="muted" id="cloudStatusText">尚未設定雲端 GAS（可先複製或下載下方 <code>gas-sync.gs</code> 部署）。</div>
+            <div class="grid-2">
+              <button type="button" class="btn btn-sm" id="copyGasCodeBtn">📋 複製 gas-sync.gs</button>
+              <button type="button" class="btn btn-sm" id="downloadGasBtn">⬇️ 下載 gas-sync.gs</button>
+            </div>
           </div>
 
           <div class="panel-box">
@@ -1447,6 +1844,7 @@
               <button type="button" class="btn btn-sm" id="copyPingOpenBtn" disabled>📋 開啟 App → 思考中</button>
               <button type="button" class="btn btn-sm" id="copyPingCloseBtn" disabled>📋 離開 App → 等回覆</button>
             </div>
+            <button type="button" class="btn btn-sm" id="copyPingRestBtn" disabled>📋 離開 App → 休憩（切回茶水吧待命）</button>
           </div>
 
           <div class="panel-box">
@@ -2882,6 +3280,7 @@ function doPost(e) {
         taoyuan:   { name: '桃園市', lat: 24.993, lon: 121.301 },
         hsinchu:   { name: '新竹市', lat: 24.813, lon: 120.967 },
         taichung:  { name: '台中市', lat: 24.147, lon: 120.673 },
+        chiayi:    { name: '嘉義縣', lat: 23.452, lon: 120.255 },
         tainan:    { name: '台南市', lat: 22.999, lon: 120.227 },
         kaohsiung: { name: '高雄市', lat: 22.627, lon: 120.301 },
         yilan:     { name: '宜蘭縣', lat: 24.757, lon: 121.753 },
@@ -3124,6 +3523,8 @@ function doPost(e) {
       function applyUiTheme(mode, shouldSave = false) {
         app.uiTheme = (mode === 'editorial') ? 'editorial' : 'lantern';
         document.body.dataset.uiTheme = app.uiTheme;
+        const metaTheme = document.getElementById('metaThemeColor');
+        if (metaTheme) metaTheme.setAttribute('content', app.uiTheme === 'editorial' ? '#FBF8F3' : '#15110F');
         document.querySelectorAll('#uiThemeSwitch .theme-opt, #uiThemeGrid .preset-btn').forEach((btn) => {
           const active = btn.dataset.uiTheme === app.uiTheme;
           btn.classList.toggle('active', active);
@@ -4954,6 +5355,7 @@ function doPost(e) {
       });
 
       const inspectorCard = document.getElementById('inspectorCard');
+      const inspectorBackdrop = document.getElementById('inspectorBackdrop');
       function selectInspectorAgent(id) {
         const ag = getCombinedAgents().find((a) => a.id === id);
         if (!ag) return;
@@ -4970,16 +5372,19 @@ function doPost(e) {
           btn.classList.toggle('active', btn.dataset.state === ag.state);
         });
         inspectorCard.classList.add('open');
+        if (inspectorBackdrop) inspectorBackdrop.classList.add('open');
         document.getElementById('hudLayer').classList.add('inspector-open');
       }
 
       function closeInspector() {
         app.selectedAgentId = null;
         inspectorCard.classList.remove('open');
+        if (inspectorBackdrop) inspectorBackdrop.classList.remove('open');
         document.getElementById('hudLayer').classList.remove('inspector-open');
       }
 
       document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
+      if (inspectorBackdrop) inspectorBackdrop.addEventListener('click', closeInspector);
 
       async function mutateAgent(id, patch) {
         const localDemo = app.demoAgents.find((a) => a.id === id);
@@ -5052,6 +5457,44 @@ function doPost(e) {
       // =========================================================
       // 9. UI SYNC, ROSTER, DRAWER, CLOUD GAS & LOCAL WATCHER
       // =========================================================
+      function renderMobileAgentStrip(agents) {
+        const strip = document.getElementById('mobileAgentStrip');
+        if (!strip) return;
+        const nodes = agents.map((ag) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mob-ag-card';
+          btn.dataset.state = ag.state;
+          btn.dataset.agentId = ag.id;
+
+          const top = document.createElement('div');
+          top.className = 'mob-ag-top';
+          const nameWrap = document.createElement('span');
+          nameWrap.className = 'mob-ag-namewrap';
+          const dot = document.createElement('span');
+          dot.className = `st-dot dot-${ag.state === 'done' ? 'coding' : ag.state}`;
+          const nm = document.createElement('span');
+          nm.className = 'mob-ag-name';
+          nm.textContent = ag.name;
+          nameWrap.append(dot, nm);
+
+          const stLbl = document.createElement('span');
+          stLbl.className = 'mob-ag-state';
+          const stInfo = STATE_LABELS[ag.state] || STATE_LABELS.coding;
+          stLbl.textContent = `${stInfo.icon} ${stInfo.text}`;
+          top.append(nameWrap, stLbl);
+
+          const taskEl = document.createElement('div');
+          taskEl.className = 'mob-ag-task';
+          taskEl.textContent = ag.task || '專注處理任務中';
+
+          btn.append(top, taskEl);
+          btn.addEventListener('click', () => selectInspectorAgent(ag.id));
+          return btn;
+        });
+        strip.replaceChildren(...nodes);
+      }
+
       function updateHeaderAndStatusUI() {
         const agents = getCombinedAgents();
         const counts = { coding: 0, thinking: 0, waiting: 0, resting: 0 };
@@ -5075,6 +5518,11 @@ function doPost(e) {
         document.getElementById('weatherIcon').textContent = weather.icon;
         document.getElementById('weatherLabel').textContent = `${cityLabel} ${tInfo.str}・${weather.temp}°C`;
         document.getElementById('weatherDetailText').textContent = `氣象狀態：${weather.label} (${weather.temp}°C) ・ 來源：${weather.source}`;
+
+        const mobWIcon = document.getElementById('mobileWeatherIcon');
+        const mobTimeTxt = document.getElementById('mobileTimeText');
+        if (mobWIcon) mobWIcon.textContent = weather.icon;
+        if (mobTimeTxt) mobTimeTxt.textContent = tInfo.isPreview ? `${cityLabel} ${tInfo.str}` : `${cityLabel} ${weather.temp}°C`;
 
         const dot = document.getElementById('connDot');
         const cLabel = document.getElementById('connLabel');
@@ -5147,7 +5595,10 @@ function doPost(e) {
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
 
+        renderMobileAgentStrip(agents);
         document.getElementById('hudLayer').classList.toggle('hidden-labels', !app.showHud);
+        const mobHudBtn = document.getElementById('mobileToggleHudBtn');
+        if (mobHudBtn) mobHudBtn.classList.toggle('active', app.showHud);
       }
 
       function renderRosterList() {
@@ -5363,16 +5814,27 @@ function doPost(e) {
         btn.addEventListener('click', () => triggerMobileGeminiQuick(btn.dataset.gstate));
       });
 
-      // Drawer Controls
+      // Drawer Controls & Mobile Bottom Tab Bar
       const drawerBackdrop = document.getElementById('drawerBackdrop');
+      function syncMobileTabBar() {
+        const isOpen = drawerBackdrop.classList.contains('open');
+        const targetNav = isOpen ? app.activeTab : 'home';
+        document.querySelectorAll('#mobileTabBar .mob-tab').forEach((btn) => {
+          const act = btn.dataset.mobNav === targetNav;
+          btn.classList.toggle('active', act);
+          btn.setAttribute('aria-pressed', act ? 'true' : 'false');
+        });
+      }
       function openDrawer(tab = 'dispatch') {
         drawerBackdrop.classList.add('open');
         drawerBackdrop.setAttribute('aria-hidden', 'false');
         switchDrawerTab(tab);
+        syncMobileTabBar();
       }
       function closeDrawer() {
         drawerBackdrop.classList.remove('open');
         drawerBackdrop.setAttribute('aria-hidden', 'true');
+        syncMobileTabBar();
       }
       function switchDrawerTab(tab) {
         app.activeTab = tab;
@@ -5382,6 +5844,7 @@ function doPost(e) {
         document.querySelectorAll('.tab-pane').forEach((p) => {
           p.classList.toggle('active', p.id === `pane-${tab}`);
         });
+        syncMobileTabBar();
       }
 
       document.getElementById('openDrawerBtn').addEventListener('click', () => openDrawer(app.activeTab));
@@ -5392,24 +5855,71 @@ function doPost(e) {
       document.querySelectorAll('.drawer-tab').forEach((t) => {
         t.addEventListener('click', () => switchDrawerTab(t.dataset.tab));
       });
+      document.querySelectorAll('#mobileTabBar .mob-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nav = btn.dataset.mobNav;
+          if (nav === 'home') {
+            closeDrawer();
+            closeInspector();
+            if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          if (drawerBackdrop.classList.contains('open') && app.activeTab === nav) {
+            closeDrawer();
+          } else {
+            closeInspector();
+            openDrawer(nav);
+          }
+        });
+      });
+
       document.getElementById('weatherBadgeBtn').addEventListener('click', () => openDrawer('scene'));
       document.getElementById('connBadgeBtn').addEventListener('click', () => openDrawer('local'));
-      document.getElementById('toggleHudBtn').addEventListener('click', () => {
+      function toggleHudLabels() {
         app.showHud = !app.showHud;
         savePrefs();
         updateHeaderAndStatusUI();
-      });
+      }
+      document.getElementById('toggleHudBtn').addEventListener('click', toggleHudLabels);
+      const mobileToggleHudBtn = document.getElementById('mobileToggleHudBtn');
+      if (mobileToggleHudBtn) mobileToggleHudBtn.addEventListener('click', toggleHudLabels);
+
+      const mobileZoomBtn = document.getElementById('mobileZoomBtn');
+      const stagePanWrap = document.getElementById('stagePanWrap');
+      if (mobileZoomBtn) {
+        mobileZoomBtn.addEventListener('click', () => {
+          const zoomed = document.body.classList.toggle('mobile-zoomed');
+          mobileZoomBtn.classList.toggle('active', zoomed);
+          mobileZoomBtn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+          mobileZoomBtn.textContent = zoomed ? '🔍 縮小全景' : '🔍 放大細節';
+          if (stagePanWrap) {
+            requestAnimationFrame(() => {
+              stagePanWrap.scrollLeft = zoomed ? Math.max(0, (stagePanWrap.scrollWidth - stagePanWrap.clientWidth) / 2) : 0;
+            });
+          }
+        });
+      }
 
       const toggleCinemaBtn = document.getElementById('toggleCinemaBtn');
       const exitCinemaBtn = document.getElementById('exitCinemaBtn');
+      const mobileCinemaBtn = document.getElementById('mobileCinemaBtn');
       function setCinemaMode(enabled) {
         document.body.classList.toggle('cinema-mode', enabled);
         if (toggleCinemaBtn) {
           toggleCinemaBtn.textContent = enabled ? '退出滿版' : '全螢幕';
         }
+        if (mobileCinemaBtn) {
+          mobileCinemaBtn.classList.toggle('active', enabled);
+          mobileCinemaBtn.textContent = enabled ? '✕ 退出' : '⛶ 滿版';
+        }
       }
       if (toggleCinemaBtn) {
         toggleCinemaBtn.addEventListener('click', () => {
+          setCinemaMode(!document.body.classList.contains('cinema-mode'));
+        });
+      }
+      if (mobileCinemaBtn) {
+        mobileCinemaBtn.addEventListener('click', () => {
           setCinemaMode(!document.body.classList.contains('cinema-mode'));
         });
       }
@@ -5465,7 +5975,7 @@ function doPost(e) {
         { label: '夜燈 21:30', min: 1290 }
       ];
       let timeCycleIdx = 0;
-      document.getElementById('quickTimeCycleBtn').addEventListener('click', () => {
+      function cycleQuickTime() {
         timeCycleIdx = (timeCycleIdx + 1) % TIME_QUICK_STOPS.length;
         const stop = TIME_QUICK_STOPS[timeCycleIdx];
         app.timePreviewMinutes = stop.min;
@@ -5473,7 +5983,10 @@ function doPost(e) {
         document.getElementById('timeSlider').value = stop.min;
         updateTimeSliderReadout();
         updateHeaderAndStatusUI();
-      });
+      }
+      document.getElementById('quickTimeCycleBtn').addEventListener('click', cycleQuickTime);
+      const mobileTimeBtn = document.getElementById('mobileTimeBtn');
+      if (mobileTimeBtn) mobileTimeBtn.addEventListener('click', cycleQuickTime);
 
       // Tab 1 controls
       document.getElementById('scheduleToggle').checked = app.scheduleEnabled;
@@ -5653,24 +6166,42 @@ function doPost(e) {
         const hintEl = document.getElementById('mobileShortcutHint');
         const openBtn = document.getElementById('copyPingOpenBtn');
         const closeBtn = document.getElementById('copyPingCloseBtn');
+        const restBtn = document.getElementById('copyPingRestBtn');
         const ready = check.ok && rawTok.length >= 12;
         openBtn.disabled = !ready;
         closeBtn.disabled = !ready;
+        if (restBtn) restBtn.disabled = !ready;
         hintEl.textContent = ready
           ? '已準備好專屬手機捷徑打卡網址，點擊下方按鈕即可複製至 iPhone 捷徑或 Android MacroDroid。'
           : '先填入上方 GAS 網址與金鑰後，即可在此複製「開啟 / 離開 Gemini App」自動化打卡網址。';
       }
 
-      async function copyTextSafe(txt, msg) {
+      async function copyTextSafe(txt, msg, statusElId = 'mobileShortcutHint') {
+        const outEl = document.getElementById(statusElId);
+        let ok = false;
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(txt);
-          } else {
-            throw new Error('no clipboard');
+            ok = true;
           }
-          document.getElementById('mobileShortcutHint').textContent = msg;
-        } catch {
-          document.getElementById('mobileShortcutHint').textContent = '無法自動存取剪貼簿，請確認瀏覽器權限或手動組合網址。';
+        } catch {}
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, txt.length);
+            ok = Boolean(document.execCommand && document.execCommand('copy'));
+            ta.remove();
+          } catch {}
+        }
+        if (outEl) {
+          outEl.textContent = ok
+            ? msg
+            : '無法自動存取剪貼簿，請確認瀏覽器權限或使用旁邊的「下載」按鈕。';
         }
       }
 
@@ -5911,6 +6442,19 @@ function doPost(e) {
         if (!u.ok || tok.length < 12) return;
         const pingUrl = `${u.url}?token=${encodeURIComponent(tok)}&action=ping&state=waiting`;
         copyTextSafe(pingUrl, '已複製「離開 Gemini App → 等回覆」打卡網址！');
+      });
+
+      document.getElementById('copyPingRestBtn').addEventListener('click', () => {
+        const u = validateCloudGasUrl(document.getElementById('cloudUrlInput').value.trim());
+        const tok = document.getElementById('cloudTokenInput').value.trim();
+        if (!u.ok || tok.length < 12) return;
+        const pingUrl = `${u.url}?token=${encodeURIComponent(tok)}&action=ping&state=resting`;
+        copyTextSafe(pingUrl, '已複製「離開 Gemini App → 休憩」打卡網址！');
+      });
+
+      document.getElementById('copyGasCodeBtn').addEventListener('click', () => {
+        const src = document.getElementById('gas-source').textContent.trim() + '\n';
+        copyTextSafe(src, '已複製完整 gas-sync.gs 程式碼，請貼至試算表 Apps Script 編輯器！', 'cloudStatusText');
       });
 
       document.getElementById('downloadGasBtn').addEventListener('click', () => {
