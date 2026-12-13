@@ -278,18 +278,25 @@
     }
 
     .brand-mark {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       display: grid;
       place-items: center;
       background: var(--accent-primary);
       color: var(--accent-primary-ink);
-      font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
       font-weight: 800;
       font-size: 13px;
       flex-shrink: 0;
       border: 1px solid var(--accent-primary-border);
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .brand-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     .brand-title {
@@ -646,7 +653,7 @@
       transform: translate(-50%, -100%);
       font-size: 12px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 7px 2px 3px;
       border-radius: 999px;
       background: var(--agent-pill-bg);
       color: var(--agent-pill-ink);
@@ -659,6 +666,68 @@
       align-items: center;
       gap: 4px;
       transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .pill-robot-ico {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(16, 22, 28, 0.72);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    body[data-ui-theme="editorial"] .pill-robot-ico {
+      background: rgba(44, 36, 30, 0.08);
+    }
+
+    .pill-robot-ico svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .pill-state-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .robot-avatar-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      border-radius: 50%;
+      background: var(--surface-sub);
+      border: 1.5px solid var(--border-hairline);
+      padding: 2px;
+    }
+
+    .robot-avatar-badge svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .robot-av-xs { width: 18px; height: 18px; padding: 0; }
+    .robot-av-sm { width: 32px; height: 32px; padding: 2px; }
+    .robot-av-md { width: 38px; height: 38px; padding: 2px; }
+    .robot-av-lg { width: 46px; height: 46px; padding: 2px; }
+
+    .robot-av-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--surface-solid);
     }
 
     .agent-pill:hover { transform: translate(-50%, -106%) scale(1.05); z-index: 5; }
@@ -695,7 +764,9 @@
       position: absolute;
       right: 12px;
       top: 12px;
-      width: min(310px, calc(100% - 24px));
+      width: min(318px, calc(100% - 24px));
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
       padding: 12px;
       border-radius: 14px;
       background: var(--surface-solid);
@@ -710,16 +781,72 @@
 
     .inspector-head {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
+    }
+
+    .inspector-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .inspector-meta {
       font-size: 12px;
       color: var(--ink-muted);
       margin-bottom: 8px;
+    }
+
+    .skin-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .skin-opt-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-sub);
+      color: var(--ink-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+    }
+
+    .skin-opt-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      color: var(--ink-primary);
+    }
+
+    .skin-opt-btn.active {
+      border-color: var(--accent-warm);
+      background: var(--conn-live-bg);
+      color: var(--ink-primary);
+    }
+
+    .skin-opt-btn svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    .new-skin-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .state-btn-grid {
@@ -1054,6 +1181,33 @@
       font-size: 12px;
     }
 
+    .roster-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .roster-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .roster-title-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .roster-title-col strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .code-snippet {
       margin: 0;
       padding: 9px 10px;
@@ -1068,6 +1222,530 @@
     }
 
     .muted { color: var(--ink-muted); font-size: 12px; }
+
+    /* View Mode Switching (2D Flat vs 2.5D Isometric) */
+    body[data-view-mode="2d"] #stagePanWrap,
+    body[data-view-mode="2d"] #toggleHudBtn {
+      display: none;
+    }
+
+    body[data-view-mode="25d"] #flatStageWrap {
+      display: none;
+    }
+
+    /* 2D Flat AI Office Board (Reference Screenshot Style) */
+    .flat-stage-wrap {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 18px 16px 24px;
+      background-color: #0E2732;
+      background-image:
+        linear-gradient(rgba(108, 206, 218, 0.085) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108, 206, 218, 0.085) 1px, transparent 1px);
+      background-size: 36px 36px;
+      transition: background-color 0.22s ease;
+    }
+
+    body[data-ui-theme="editorial"] .flat-stage-wrap {
+      background-color: #F4EFE6;
+      background-image:
+        linear-gradient(rgba(74, 107, 83, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74, 107, 83, 0.09) 1px, transparent 1px);
+    }
+
+    .flat-board {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .flat-manager-row {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+
+    .flat-desk-card {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.14s ease;
+    }
+
+    .flat-desk-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .flat-desk-card.is-manager {
+      width: min(336px, 86%);
+    }
+
+    .flat-desk-stage {
+      position: relative;
+      height: 102px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+    }
+
+    .flat-ambient-bubble {
+      position: absolute;
+      right: 12px;
+      top: 6px;
+      width: 24px;
+      height: 16px;
+      border-radius: 5px;
+      background: rgba(110, 200, 220, 0.13);
+      border: 1px solid rgba(110, 200, 220, 0.22);
+      pointer-events: none;
+    }
+
+    .flat-ambient-bubble::before,
+    .flat-ambient-bubble::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      height: 2px;
+      border-radius: 1px;
+      background: rgba(124, 236, 226, 0.35);
+    }
+
+    .flat-ambient-bubble::before { top: 4px; width: 14px; }
+    .flat-ambient-bubble::after { top: 9px; width: 9px; }
+
+    body[data-ui-theme="editorial"] .flat-ambient-bubble {
+      background: rgba(74, 107, 83, 0.08);
+      border-color: rgba(74, 107, 83, 0.16);
+    }
+
+    body[data-ui-theme="editorial"] .flat-ambient-bubble::before,
+    body[data-ui-theme="editorial"] .flat-ambient-bubble::after {
+      background: rgba(74, 107, 83, 0.32);
+    }
+
+    .flat-monitor-wrap {
+      width: 68px;
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .flat-monitor-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .flat-robot-seat {
+      position: relative;
+      width: 86px;
+      height: 92px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .flat-chair-back {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 50px;
+      border-radius: 15px 15px 6px 6px;
+      background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%);
+      border: 2px solid #18222B;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      z-index: 0;
+    }
+
+    .flat-robot-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .flat-robot-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .flat-desk-card[data-state="coding"] .flat-robot-wrap {
+      animation: flatBotType 0.9s ease-in-out infinite;
+    }
+
+    .flat-desk-card[data-state="thinking"] .flat-robot-wrap {
+      animation: flatBotThink 2.4s ease-in-out infinite;
+    }
+
+    .flat-desk-card[data-state="waiting"] .flat-robot-wrap {
+      animation: flatBotWait 1.5s ease-in-out infinite;
+    }
+
+    .flat-desk-card[data-skin="antigravity"][data-state="resting"] .flat-robot-wrap {
+      animation: flatBotFloat 2.6s ease-in-out infinite;
+    }
+
+    @keyframes flatBotType {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    @keyframes flatBotThink {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-1.5px) rotate(-1.2deg); }
+    }
+
+    @keyframes flatBotWait {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-3px); }
+    }
+
+    @keyframes flatBotFloat {
+      0%, 100% { transform: translateY(-2px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .flat-keyboard {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 4px;
+      border-radius: 2px 2px 0 0;
+      background: #1C262E;
+      border-top: 1px dashed rgba(124, 236, 226, 0.72);
+      z-index: 3;
+    }
+
+    .flat-book-stack {
+      width: 28px;
+      height: 30px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      z-index: 2;
+    }
+
+    .flat-book-stack svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .flat-music-notes {
+      position: absolute;
+      left: 10px;
+      top: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: rgba(148, 210, 224, 0.55);
+      letter-spacing: 5px;
+      pointer-events: none;
+    }
+
+    .flat-wait-badge {
+      position: absolute;
+      top: 4px;
+      right: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #F43F5E;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      border: 1.5px solid #18222B;
+      box-shadow: 0 2px 6px rgba(244, 63, 94, 0.45);
+      animation: flatBotWait 1.2s ease-in-out infinite;
+      z-index: 4;
+    }
+
+    .flat-desk-slab {
+      height: 10px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #DCE7EE 68%, #9EB5C4 100%);
+      border: 1.5px solid #18222B;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      position: relative;
+      z-index: 2;
+    }
+
+    body[data-ui-theme="editorial"] .flat-desk-slab {
+      background: linear-gradient(180deg, #FFFFFF 0%, #EFE6D8 72%, #D4C3AE 100%);
+      border-color: rgba(59, 42, 30, 0.35);
+      box-shadow: 0 2px 6px rgba(44, 36, 30, 0.12);
+    }
+
+    .flat-desk-plate {
+      margin: -2px 5px 0;
+      padding: 9px 11px 10px;
+      border-radius: 0 0 12px 12px;
+      background: rgba(13, 28, 36, 0.94);
+      border: 1.5px solid rgba(116, 200, 214, 0.28);
+      border-top: 0;
+      color: #F1F5F9;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .flat-desk-card:hover .flat-desk-plate {
+      border-color: rgba(124, 236, 226, 0.56);
+    }
+
+    .flat-desk-card.is-selected .flat-desk-plate {
+      border-color: #F7C948;
+      box-shadow: 0 0 0 2px rgba(247, 201, 72, 0.35), 0 8px 18px rgba(0, 0, 0, 0.34);
+    }
+
+    .flat-desk-card[data-state="waiting"] .flat-desk-plate {
+      border-color: rgba(251, 113, 133, 0.52);
+    }
+
+    body[data-ui-theme="editorial"] .flat-desk-plate {
+      background: rgba(255, 253, 249, 0.96);
+      border-color: rgba(59, 42, 30, 0.16);
+      color: #2C241E;
+      box-shadow: 0 4px 14px rgba(44, 36, 30, 0.08);
+    }
+
+    body[data-ui-theme="editorial"] .flat-desk-card.is-selected .flat-desk-plate {
+      border-color: #C68B53;
+      box-shadow: 0 0 0 2px rgba(198, 139, 83, 0.30), 0 6px 16px rgba(44, 36, 30, 0.12);
+    }
+
+    .flat-plate-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .flat-plate-name {
+      font-size: 13px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .flat-status-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: #475569;
+      color: #E2E8F0;
+    }
+
+    .flat-status-pill[data-state="coding"] {
+      background: #67E8F9;
+      color: #083344;
+    }
+
+    .flat-status-pill[data-state="thinking"] {
+      background: #FDE68A;
+      color: #451A03;
+    }
+
+    .flat-status-pill[data-state="waiting"] {
+      background: #FDA4AF;
+      color: #4C0519;
+    }
+
+    .flat-status-pill[data-state="resting"] {
+      background: #475569;
+      color: #E2E8F0;
+    }
+
+    .flat-status-pill[data-state="done"] {
+      background: #6EE7B7;
+      color: #064E3B;
+    }
+
+    .flat-plate-sub {
+      font-size: 11.5px;
+      color: #94A3B8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    body[data-ui-theme="editorial"] .flat-plate-sub {
+      color: rgba(44, 36, 30, 0.64);
+    }
+
+    /* Central Dispatch Trunk & Branch Bus */
+    .flat-trunk-stem {
+      height: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .flat-stem-line {
+      width: 2px;
+      border-left: 2px dashed rgba(100, 148, 162, 0.38);
+    }
+
+    .flat-stem-line.is-active {
+      border-left-color: #5EEAD4;
+      filter: drop-shadow(0 0 4px rgba(94, 234, 212, 0.45));
+    }
+
+    .flat-worker-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .flat-bus-lane {
+      position: relative;
+      width: 100%;
+      min-height: 156px;
+      overflow: visible;
+    }
+
+    .flat-bus-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .flat-bus-path {
+      fill: none;
+      stroke: rgba(100, 148, 162, 0.36);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+      stroke-linecap: round;
+    }
+
+    .flat-bus-path.is-active {
+      stroke: #5EEAD4;
+      animation: flatBusFlow 1.2s linear infinite;
+      filter: drop-shadow(0 0 3px rgba(94, 234, 212, 0.48));
+    }
+
+    body[data-ui-theme="editorial"] .flat-bus-path {
+      stroke: rgba(74, 107, 83, 0.25);
+    }
+
+    body[data-ui-theme="editorial"] .flat-bus-path.is-active {
+      stroke: #4A6B53;
+      filter: none;
+    }
+
+    @keyframes flatBusFlow {
+      to { stroke-dashoffset: -18; }
+    }
+
+    .flat-packet {
+      position: absolute;
+      top: 4%;
+      left: 50%;
+      width: 14px;
+      height: 10px;
+      margin-left: -7px;
+      margin-top: -5px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .flat-packet.is-left {
+      animation: flatPacketLeft 2.8s linear infinite;
+    }
+
+    .flat-packet.is-right {
+      animation: flatPacketRight 2.8s linear infinite;
+      animation-delay: -1.4s;
+    }
+
+    @keyframes flatPacketLeft {
+      0%   { top: 4%; left: 35%; opacity: 0; }
+      14%  { top: 15%; left: 35%; opacity: 1; }
+      68%  { top: 71%; left: 35%; opacity: 1; }
+      90%  { top: 71%; left: 2%; opacity: 1; }
+      100% { top: 71%; left: -8%; opacity: 0; }
+    }
+
+    @keyframes flatPacketRight {
+      0%   { top: 4%; left: 65%; opacity: 0; }
+      14%  { top: 15%; left: 65%; opacity: 1; }
+      68%  { top: 71%; left: 65%; opacity: 1; }
+      90%  { top: 71%; left: 98%; opacity: 1; }
+      100% { top: 71%; left: 108%; opacity: 0; }
+    }
+
+    .flat-desk-empty {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      min-height: 132px;
+      margin-top: 22px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(116, 200, 214, 0.28);
+      background: rgba(13, 30, 38, 0.36);
+      color: rgba(148, 210, 224, 0.78);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .flat-desk-empty:hover {
+      border-color: rgba(124, 236, 226, 0.65);
+      background: rgba(13, 30, 38, 0.65);
+      color: #67E8F9;
+    }
+
+    body[data-ui-theme="editorial"] .flat-desk-empty {
+      border-color: rgba(74, 107, 83, 0.28);
+      background: rgba(255, 255, 255, 0.55);
+      color: rgba(44, 36, 30, 0.66);
+    }
 
     .stage-pan-wrap {
       width: 100%;
@@ -1093,15 +1771,16 @@
 
     .mob-ag-card {
       text-align: left;
-      padding: 8px 9px;
+      padding: 7px 8px;
       border-radius: 12px;
       background: var(--surface-glass);
       border: 1px solid var(--border-hairline);
       color: var(--ink-primary);
       display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-height: 56px;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      min-height: 58px;
       min-width: 0;
       cursor: pointer;
       transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
@@ -1114,11 +1793,19 @@
       background: var(--alert-bg);
     }
 
+    .mob-ag-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
     .mob-ag-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       width: 100%;
       min-width: 0;
     }
@@ -1126,7 +1813,7 @@
     .mob-ag-namewrap {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
       flex: 1;
     }
@@ -1141,11 +1828,39 @@
     }
 
     .mob-ag-state {
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-sub);
       color: var(--ink-muted);
+      border: 1px solid var(--border-hairline);
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .mob-ag-card[data-state="coding"] .mob-ag-state {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--dot-coding);
+      border-color: rgba(16, 185, 129, 0.34);
+    }
+
+    .mob-ag-card[data-state="thinking"] .mob-ag-state {
+      background: rgba(212, 165, 116, 0.18);
+      color: var(--dot-thinking);
+      border-color: rgba(212, 165, 116, 0.36);
+    }
+
+    .mob-ag-card[data-state="waiting"] .mob-ag-state {
+      background: rgba(244, 63, 94, 0.18);
+      color: var(--alert-ink);
+      border-color: var(--alert-border);
+    }
+
+    .mob-ag-card[data-state="done"] .mob-ag-state {
+      background: rgba(14, 165, 233, 0.16);
+      color: var(--conn-cloud-ink);
+      border-color: var(--conn-cloud-border);
     }
 
     .mob-ag-task {
@@ -1188,6 +1903,7 @@
 
       .brand-sub,
       .zero-img-badge,
+      #viewModeSwitch,
       #toggleHudBtn,
       #toggleCinemaBtn,
       #openDrawerBtn,
@@ -1196,7 +1912,7 @@
       }
 
       .brand-group { order: 1; gap: 6px; }
-      .brand-mark { width: 24px; height: 24px; font-size: 12px; }
+      .brand-mark { width: 26px; height: 26px; font-size: 12px; }
       .brand-title { font-size: 14px; }
       .top-actions { order: 2; gap: 4px; flex-wrap: nowrap; margin-left: auto; }
       #connBadgeBtn { padding: 3px 8px; font-size: 11.5px; }
@@ -1224,6 +1940,37 @@
         box-shadow: none;
       }
 
+      .flat-stage-wrap {
+        height: auto;
+        overflow: visible;
+        padding: 12px 8px 16px;
+        background-size: 28px 28px;
+      }
+
+      body.cinema-mode .flat-stage-wrap {
+        height: 100%;
+        overflow-y: auto;
+      }
+
+      .flat-desk-card.is-manager { width: min(272px, 86%); }
+      .flat-desk-stage { height: 80px; gap: 2px; padding: 0 4px; }
+      .flat-ambient-bubble { right: 6px; top: 4px; width: 18px; height: 12px; }
+      .flat-monitor-wrap { width: 46px; height: 38px; }
+      .flat-robot-seat { width: 66px; height: 72px; }
+      .flat-chair-back { width: 46px; height: 40px; border-radius: 12px 12px 5px 5px; }
+      .flat-robot-wrap { width: 64px; height: 64px; }
+      .flat-keyboard { width: 26px; height: 3.5px; }
+      .flat-book-stack { width: 20px; height: 22px; }
+      .flat-wait-badge { right: 6px; font-size: 10px; padding: 1px 5px; }
+      .flat-desk-slab { height: 8px; }
+      .flat-desk-plate { margin: -2px 2px 0; padding: 7px 8px 8px; border-radius: 0 0 10px 10px; }
+      .flat-plate-name { font-size: 12px; }
+      .flat-status-pill { font-size: 9.5px; padding: 1.5px 6px; }
+      .flat-plate-sub { font-size: 10.5px; }
+      .flat-worker-row { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); }
+      .flat-bus-lane { min-height: 132px; }
+      .flat-desk-empty { min-height: 112px; margin-top: 16px; font-size: 11px; }
+
       .stage-pan-wrap {
         width: 100%;
         overflow-x: auto;
@@ -1250,7 +1997,8 @@
       }
 
       .zone-tag { font-size: 11px; padding: 1px 6px; }
-      .agent-pill { font-size: 11px; padding: 1px 6px; }
+      .agent-pill { font-size: 11px; padding: 1px 6px 1px 2px; }
+      .pill-robot-ico, .pill-robot-ico svg { width: 15px; height: 15px; }
       .stage-caption { display: none; }
 
       .stage-mobile-bar {
@@ -1258,6 +2006,17 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 6px;
         padding: 0 8px;
+      }
+
+      body[data-view-mode="2d"] .stage-mobile-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      body[data-view-mode="2d"] #mobileAgentStrip,
+      body[data-view-mode="2d"] #mobileZoomBtn,
+      body[data-view-mode="2d"] #mobileToggleHudBtn,
+      body[data-view-mode="25d"] #mobileTimeBtn {
+        display: none;
       }
 
       .mob-tool-btn {
@@ -1373,6 +2132,11 @@
         font-size: 12.5px;
       }
 
+      .skin-opt-btn {
+        min-height: 50px;
+        padding: 5px 2px;
+      }
+
       .drawer-backdrop {
         bottom: calc(56px + env(safe-area-inset-bottom));
         z-index: 34;
@@ -1461,12 +2225,32 @@
     }
   </style>
 </head>
-<body data-ui-theme="lantern">
+<body data-ui-theme="lantern" data-view-mode="2d">
   <div class="app-shell">
     <!-- Top Compact Status Bar -->
     <header class="topbar">
       <div class="brand-group">
-        <div class="brand-mark" aria-hidden="true">禪</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="24" height="24" fill="none" aria-hidden="true">
+            <line x1="32" y1="16" x2="32" y2="9" stroke="#F6D162" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="32" cy="7.5" r="4.2" fill="#F7C948" stroke="#18222B" stroke-width="1.6" />
+            <rect x="11" y="16" width="42" height="33" rx="16" fill="#488E78" stroke="#18222B" stroke-width="2.4" />
+            <path d="M18 22 C24 19 40 19 46 22" stroke="#68B29A" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+            <rect x="16" y="22" width="32" height="21" rx="10" fill="#1C262E" />
+            <ellipse cx="25.5" cy="31.5" rx="3.4" ry="4" fill="#7CECE2" />
+            <ellipse cx="38.5" cy="31.5" rx="3.4" ry="4" fill="#7CECE2" />
+            <circle cx="25.5" cy="31.8" r="1.4" fill="#1C262E" />
+            <circle cx="38.5" cy="31.8" r="1.4" fill="#1C262E" />
+            <circle cx="24.2" cy="29.8" r="1.1" fill="#FFFFFF" />
+            <circle cx="37.2" cy="29.8" r="1.1" fill="#FFFFFF" />
+            <ellipse cx="20.2" cy="36.2" rx="2.6" ry="1.5" fill="#F58AA6" opacity="0.88" />
+            <ellipse cx="43.8" cy="36.2" rx="2.6" ry="1.5" fill="#F58AA6" opacity="0.88" />
+            <path d="M29 36.2 Q32 39 35 36.2" stroke="#7CECE2" stroke-width="1.8" stroke-linecap="round" />
+            <rect x="18" y="47" width="28" height="12" rx="6" fill="#DC6B41" stroke="#18222B" stroke-width="2.2" />
+            <path d="M29 47 L35 47 L32 51 Z" fill="#F5EDE2" />
+            <rect x="30.8" y="50" width="2.4" height="7" rx="1" fill="#18222B" />
+          </svg>
+        </div>
         <h1 class="brand-title">築夢禪居<span class="brand-sub">・AI 虛擬辦公室</span></h1>
         <span class="zero-img-badge">0 張外部圖</span>
       </div>
@@ -1490,6 +2274,10 @@
           <span class="conn-dot" id="connDot"></span>
           <span id="connLabel">單機互動</span>
         </button>
+        <div class="theme-switch" id="viewModeSwitch" role="group" aria-label="切換 2D 平面或 2.5D 辦公室視圖">
+          <button type="button" class="theme-opt active" data-view-mode="2d" aria-pressed="true" title="附圖風格 2D 平面 AI 辦公室">🤖 2D 平面</button>
+          <button type="button" class="theme-opt" data-view-mode="25d" aria-pressed="false" title="台灣禪風 2.5D 暖木像素辦公室">🏢 2.5D 暖木</button>
+        </div>
         <div class="theme-switch" id="uiThemeSwitch" role="group" aria-label="切換介面外殼風格">
           <button type="button" class="theme-opt active" data-ui-theme="lantern" aria-pressed="true" title="暮色暖燈暗色質感">🏮 暖燈</button>
           <button type="button" class="theme-opt" data-ui-theme="editorial" aria-pressed="false" title="日式雜誌極簡留白">🍵 極簡</button>
@@ -1500,9 +2288,10 @@
       </div>
     </header>
 
-    <!-- Main 2.5D Procedural Pixel Office Stage -->
+    <!-- Main 2D Flat / 2.5D Pixel Office Stage -->
     <main class="stage-card">
       <button type="button" class="btn btn-sm" id="exitCinemaBtn" aria-label="退出全螢幕滿版模式">✕ 退出滿版 (ESC)</button>
+      <div class="flat-stage-wrap" id="flatStageWrap" aria-label="2D 平面 AI 機器人辦公室看板"></div>
       <div class="stage-pan-wrap" id="stagePanWrap">
         <div class="stage-viewport" id="stageViewport">
           <canvas id="officeCanvas" width="368" height="242" aria-label="台灣禪風 2.5D 暖木像素 AI 辦公室畫布"></canvas>
@@ -1525,9 +2314,12 @@
       <!-- Employee / Pet / Zone Quick Inspector -->
       <section class="inspector-card" id="inspectorCard" aria-live="polite">
         <div class="inspector-head">
-          <div>
-            <strong id="inspName" style="font-size:14px;">員工名稱</strong>
-            <div class="muted" id="inspSub">工具 / 分區</div>
+          <div class="inspector-id-wrap">
+            <div class="robot-avatar-badge robot-av-lg" id="inspAvatar" aria-hidden="true"></div>
+            <div style="min-width:0;">
+              <strong id="inspName" style="font-size:14px;">員工名稱</strong>
+              <div class="muted" id="inspSub">工具 / 分區</div>
+            </div>
           </div>
           <button type="button" class="btn btn-sm" id="closeInspectorBtn" aria-label="關閉檢視卡">✕</button>
         </div>
@@ -1543,6 +2335,10 @@
           <label for="inspTaskInput">當前任務備註</label>
           <input type="text" id="inspTaskInput" class="input-ctrl" maxlength="40" placeholder="輸入任務重點..." />
         </div>
+        <div class="field-row" style="margin-bottom:8px;">
+          <label>機器人外觀換裝 <span class="muted" id="inspSkinLabel">自動</span></label>
+          <div class="skin-picker-grid" id="inspSkinGrid" role="group" aria-label="選擇機器人外觀"></div>
+        </div>
         <div style="display:flex; gap:6px; justify-content:space-between; align-items:center;">
           <select id="inspZoneSelect" class="select-ctrl" aria-label="調整所屬分區" style="flex:1;">
             <option value="dream">💎 築夢決策室</option>
@@ -1557,6 +2353,7 @@
 
     <!-- Mobile-Only Stage Quick Ribbon -->
     <div class="stage-mobile-bar" id="stageMobileBar" aria-label="手機畫布快捷工具">
+      <button type="button" class="btn btn-sm mob-tool-btn" id="mobileViewModeBtn">🏢 切 2.5D</button>
       <button type="button" class="btn btn-sm mob-tool-btn" id="mobileZoomBtn" aria-pressed="false">🔍 放大細節</button>
       <button type="button" class="btn btn-sm mob-tool-btn" id="mobileToggleHudBtn">🏷️ 標籤</button>
       <button type="button" class="btn btn-sm mob-tool-btn" id="mobileTimeBtn"><span id="mobileWeatherIcon">⛅</span> <span id="mobileTimeText">實時</span></button>
@@ -1690,6 +2487,22 @@
               </div>
             </div>
             <div class="field-row">
+              <label for="newAgentSkin">機器人外觀</label>
+              <div class="new-skin-row">
+                <div class="robot-avatar-badge robot-av-sm" id="newAgentSkinPreview" aria-hidden="true"></div>
+                <select id="newAgentSkin" class="select-ctrl" style="flex:1;">
+                  <option value="auto">✨ 依角色／分區自動配對</option>
+                  <option value="manager">橘色領帶經理（天線＋領帶）</option>
+                  <option value="coder">青綠創客（側耳機）</option>
+                  <option value="gemini">藍紫雙天線（V 形雙天線）</option>
+                  <option value="scholar">粉紅學士（學士帽＋眼鏡＋書）</option>
+                  <option value="canva">紫紅畫家（紅貝雷帽）</option>
+                  <option value="suno">金黃樂手（大紅耳罩耳機）</option>
+                  <option value="antigravity">銀白太空（太空頭罩＋腰燈）</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
               <label for="newAgentTask">指派任務說明</label>
               <input type="text" id="newAgentTask" class="input-ctrl" placeholder="例如：整理雙週核心配置筆記" maxlength="36" />
             </div>
@@ -1707,6 +2520,18 @@
 
         <!-- TAB 2: Scene & Parameters -->
         <div class="tab-pane" id="pane-scene">
+          <div class="panel-box">
+            <h3>辦公室視圖模式（2D 平面 ⇄ 2.5D 暖木）</h3>
+            <div class="grid-2" id="viewModeGrid">
+              <button type="button" class="preset-btn active" data-view-mode="2d">
+                <span class="swatch" style="background:linear-gradient(135deg,#0E2732,#5EEAD4);"></span>🤖 2D 平面看板
+              </button>
+              <button type="button" class="preset-btn" data-view-mode="25d">
+                <span class="swatch" style="background:linear-gradient(135deg,#E8BA86,#2E6F5E);"></span>🏢 2.5D 暖木空間
+              </button>
+            </div>
+          </div>
+
           <div class="panel-box">
             <h3>介面外殼風格（Google Stitch 雙模式）</h3>
             <div class="grid-2" id="uiThemeGrid">
@@ -3375,6 +4200,45 @@ function doPost(e) {
         custom: { shirt: [134, 102, 178], hair: [76, 56, 46], skin: [244, 208, 178], label: '自訂' }
       };
 
+      const ROBOT_SKIN_ORDER = ['manager', 'coder', 'gemini', 'scholar', 'canva', 'suno', 'antigravity'];
+      const ROBOT_SKINS = {
+        manager: {
+          label: '橘色經理', short: '經理',
+          shell: [220, 107, 65], light: [240, 138, 96], dark: [176, 76, 41],
+          hex: '#DC6B41', hexLight: '#F08A60', hexDark: '#B04C29'
+        },
+        coder: {
+          label: '青綠創客', short: '創客',
+          shell: [72, 142, 120], light: [104, 178, 154], dark: [50, 107, 89],
+          hex: '#488E78', hexLight: '#68B29A', hexDark: '#326B59'
+        },
+        gemini: {
+          label: '藍紫雙天線', short: '雙天線',
+          shell: [107, 127, 189], light: [141, 162, 222], dark: [78, 96, 153],
+          hex: '#6B7FBD', hexLight: '#8DA2DE', hexDark: '#4E6099'
+        },
+        scholar: {
+          label: '粉紅學士', short: '學士',
+          shell: [234, 120, 154], light: [247, 155, 182], dark: [194, 85, 120],
+          hex: '#EA789A', hexLight: '#F79BB6', hexDark: '#C25578'
+        },
+        canva: {
+          label: '紫紅畫家', short: '畫家',
+          shell: [125, 101, 184], light: [158, 136, 214], dark: [91, 70, 145],
+          hex: '#7D65B8', hexLight: '#9E88D6', hexDark: '#5B4691'
+        },
+        suno: {
+          label: '金黃樂手', short: '樂手',
+          shell: [234, 179, 56], light: [247, 206, 104], dark: [194, 140, 30],
+          hex: '#EAB338', hexLight: '#F7CE68', hexDark: '#C28C1E'
+        },
+        antigravity: {
+          label: '銀白太空', short: '太空',
+          shell: [181, 192, 203], light: [216, 224, 232], dark: [136, 150, 164],
+          hex: '#B5C0CB', hexLight: '#D8E0E8', hexDark: '#8896A4'
+        }
+      };
+
       const DEFAULT_RESIDENTS = [
         {
           id: 'res-dream', name: '阿策・資產分析', tool: 'claude', model: 'Claude 4',
@@ -3421,6 +4285,7 @@ function doPost(e) {
       const app = {
         preset: 'cream',
         uiTheme: 'lantern',
+        viewMode: '2d',
         v2Defaulted: true,
         woodShift: 0,
         bambooShift: 0,
@@ -3446,12 +4311,213 @@ function doPost(e) {
         localQuota: null,
         localAgents: [],
         demoAgents: structuredClone(DEFAULT_RESIDENTS),
+        agentSkins: {},
         selectedAgentId: null,
         activeTab: 'dispatch',
         lastWatcherMsg: '',
         particles: [],
         ripples: []
       };
+
+      function resolveAutoAgentSkin(agent) {
+        if (!agent) return 'coder';
+        const id = String(agent.id || '');
+        const hay = `${id} ${agent.name || ''} ${agent.model || ''}`.toLowerCase();
+        if (id === 'cloud-antigravity' || /antigravity|重力/.test(hay)) return 'antigravity';
+        if (id === 'mobile-gemini') return 'gemini';
+        if (id === 'res-dream' || agent.zone === 'dream' || /經理|總監|阿策|manager/.test(hay)) return 'manager';
+        if (id === 'res-brain' || /notebook|研究|知識|秘書|小智|書/.test(hay)) return 'scholar';
+        if (id === 'res-maker1') return 'coder';
+        if (id === 'res-maker2') return 'antigravity';
+        if (/suno|音樂|音訊|melody|午茶/.test(hay) || agent.zone === 'garden') return 'suno';
+        if (/canva|設計|視覺|美編|design/.test(hay)) return 'canva';
+        if (agent.tool === 'gemini') return 'gemini';
+        if (agent.tool === 'codex') return 'coder';
+        if (agent.tool === 'custom') return 'canva';
+        if (agent.zone === 'brain') return 'scholar';
+        const fallback = ['coder', 'antigravity', 'canva', 'suno'];
+        return fallback[Math.abs(Number(agent.avatarVar) || 0) % fallback.length];
+      }
+
+      function resolveAgentSkin(agent) {
+        if (!agent) return 'coder';
+        const override = app.agentSkins[agent.id];
+        if (override && ROBOT_SKINS[override]) return override;
+        if (agent.skin && ROBOT_SKINS[agent.skin]) return agent.skin;
+        return resolveAutoAgentSkin(agent);
+      }
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function svgEl(tag, attrs = {}, children = []) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v !== undefined && v !== null) el.setAttribute(k, String(v));
+        }
+        for (const child of children) {
+          if (child) el.appendChild(child);
+        }
+        return el;
+      }
+
+      function createRobotSvg(skinId, state = 'coding', size = 32) {
+        const key = ROBOT_SKINS[skinId] ? skinId : 'coder';
+        const sk = ROBOT_SKINS[key];
+        const outline = '#18222B';
+        const nodes = [];
+
+        // Back-layer headwear (antennas, headphone arch, earpieces)
+        if (key === 'manager') {
+          nodes.push(
+            svgEl('line', { x1: 32, y1: 18, x2: 32, y2: 9, stroke: outline, 'stroke-width': 4.4, 'stroke-linecap': 'round' }),
+            svgEl('line', { x1: 32, y1: 18, x2: 32, y2: 9, stroke: sk.hexLight, 'stroke-width': 2.4, 'stroke-linecap': 'round' }),
+            svgEl('circle', { cx: 32, cy: 7.5, r: 4.1, fill: '#F7C948', stroke: outline, 'stroke-width': 1.8 })
+          );
+        } else if (key === 'gemini') {
+          nodes.push(
+            svgEl('line', { x1: 23, y1: 19, x2: 17.5, y2: 8.5, stroke: outline, 'stroke-width': 4.2, 'stroke-linecap': 'round' }),
+            svgEl('line', { x1: 41, y1: 19, x2: 46.5, y2: 8.5, stroke: outline, 'stroke-width': 4.2, 'stroke-linecap': 'round' }),
+            svgEl('line', { x1: 23, y1: 19, x2: 17.5, y2: 8.5, stroke: sk.hexLight, 'stroke-width': 2.3, 'stroke-linecap': 'round' }),
+            svgEl('line', { x1: 41, y1: 19, x2: 46.5, y2: 8.5, stroke: sk.hexLight, 'stroke-width': 2.3, 'stroke-linecap': 'round' }),
+            svgEl('circle', { cx: 17, cy: 7.5, r: 3.5, fill: sk.hexLight, stroke: outline, 'stroke-width': 1.7 }),
+            svgEl('circle', { cx: 47, cy: 7.5, r: 3.5, fill: sk.hexLight, stroke: outline, 'stroke-width': 1.7 })
+          );
+        } else if (key === 'suno') {
+          nodes.push(
+            svgEl('path', { d: 'M12 31 C12 9 52 9 52 31', stroke: outline, 'stroke-width': 6.6, 'stroke-linecap': 'round', fill: 'none' }),
+            svgEl('path', { d: 'M12 31 C12 9 52 9 52 31', stroke: '#F8FAFC', 'stroke-width': 4.0, 'stroke-linecap': 'round', fill: 'none' })
+          );
+        } else if (key === 'antigravity') {
+          nodes.push(
+            svgEl('rect', { x: 24, y: 10, width: 16, height: 10, rx: 5, fill: sk.hex, stroke: outline, 'stroke-width': 2 }),
+            svgEl('circle', { cx: 32, cy: 8.5, r: 3.4, fill: sk.hexLight, stroke: outline, 'stroke-width': 1.8 })
+          );
+        }
+
+        // Side earpieces (before head or wrapping sides)
+        if (key === 'coder') {
+          nodes.push(
+            svgEl('rect', { x: 7.5, y: 25, width: 7, height: 14, rx: 3.5, fill: sk.hexDark, stroke: outline, 'stroke-width': 1.8 }),
+            svgEl('rect', { x: 49.5, y: 25, width: 7, height: 14, rx: 3.5, fill: sk.hexDark, stroke: outline, 'stroke-width': 1.8 }),
+            svgEl('rect', { x: 9.2, y: 28, width: 2.5, height: 8, rx: 1.2, fill: sk.hexLight }),
+            svgEl('rect', { x: 52.3, y: 28, width: 2.5, height: 8, rx: 1.2, fill: sk.hexLight })
+          );
+        } else if (key === 'antigravity') {
+          nodes.push(
+            svgEl('rect', { x: 7.5, y: 26, width: 7, height: 13, rx: 3.2, fill: '#93A2B2', stroke: outline, 'stroke-width': 1.8 }),
+            svgEl('rect', { x: 49.5, y: 26, width: 7, height: 13, rx: 3.2, fill: '#93A2B2', stroke: outline, 'stroke-width': 1.8 })
+          );
+        }
+
+        // Arms & Chubby Torso
+        nodes.push(
+          svgEl('circle', { cx: 14.5, cy: 52, r: 4.2, fill: sk.hexDark, stroke: outline, 'stroke-width': 1.8 }),
+          svgEl('circle', { cx: 49.5, cy: 52, r: 4.2, fill: sk.hexDark, stroke: outline, 'stroke-width': 1.8 }),
+          svgEl('rect', { x: 17.5, y: 44, width: 29, height: 16.5, rx: 8, fill: sk.hex, stroke: outline, 'stroke-width': 2.2 })
+        );
+
+        // Torso accessories
+        if (key === 'manager') {
+          nodes.push(
+            svgEl('path', { d: 'M26 44.8 L38 44.8 L32 50.5 Z', fill: '#F8FAFC' }),
+            svgEl('path', { d: 'M30.5 48.5 L33.5 48.5 L34.2 55.5 L32 58.2 L29.8 55.5 Z', fill: outline })
+          );
+        } else if (key === 'antigravity') {
+          nodes.push(
+            svgEl('circle', { cx: 32, cy: 53.5, r: 2.6, fill: '#E05252', stroke: outline, 'stroke-width': 1 }),
+            svgEl('circle', { cx: 24.5, cy: 53.5, r: 1.7, fill: '#7CECE2' })
+          );
+        } else if (key === 'scholar') {
+          nodes.push(
+            svgEl('rect', { x: 20.5, y: 49.5, width: 23, height: 10.5, rx: 2, fill: '#D94B78', stroke: outline, 'stroke-width': 1.5 }),
+            svgEl('rect', { x: 22.5, y: 51, width: 8.5, height: 7.5, rx: 1, fill: '#FFF5F7' }),
+            svgEl('rect', { x: 33, y: 51, width: 8.5, height: 7.5, rx: 1, fill: '#FFF5F7' })
+          );
+        } else {
+          nodes.push(
+            svgEl('circle', { cx: 32, cy: 53.5, r: 2.2, fill: '#FFFFFF', opacity: 0.72 })
+          );
+        }
+
+        // Main Capsule Head + Top Sheen + Dark Screen Face
+        nodes.push(
+          svgEl('rect', { x: 12.5, y: 17.5, width: 39, height: 29, rx: 13.5, fill: sk.hex, stroke: outline, 'stroke-width': 2.3 }),
+          svgEl('path', { d: 'M21 21.5 C26 19.2 38 19.2 43 21.5', stroke: sk.hexLight, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.85 }),
+          svgEl('rect', { x: 17, y: 22.5, width: 30, height: 20, rx: 9.5, fill: '#1C262E' }),
+          svgEl('ellipse', { cx: 21.6, cy: 36.6, rx: 2.6, ry: 1.5, fill: '#F58AA6', opacity: 0.9 }),
+          svgEl('ellipse', { cx: 42.4, cy: 36.6, rx: 2.6, ry: 1.5, fill: '#F58AA6', opacity: 0.9 })
+        );
+
+        // Eyes & Mouth Expression by State
+        if (state === 'resting' || state === 'taichi' || state === 'tea') {
+          nodes.push(
+            svgEl('path', { d: 'M22.2 31.6 Q25.4 35 28.6 31.6', stroke: '#7CECE2', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' }),
+            svgEl('path', { d: 'M35.4 31.6 Q38.6 35 41.8 31.6', stroke: '#7CECE2', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' }),
+            svgEl('path', { d: 'M29.4 36.6 Q32 39.2 34.6 36.6', stroke: '#7CECE2', 'stroke-width': 1.9, 'stroke-linecap': 'round', fill: 'none' })
+          );
+        } else if (state === 'done') {
+          nodes.push(
+            svgEl('path', { d: 'M22.2 32.6 Q25.4 28.8 28.6 32.6', stroke: '#7CECE2', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' }),
+            svgEl('path', { d: 'M35.4 32.6 Q38.6 28.8 41.8 32.6', stroke: '#7CECE2', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' }),
+            svgEl('path', { d: 'M29 36.4 Q32 39.6 35 36.4', stroke: '#F7C948', 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' })
+          );
+        } else if (state === 'thinking') {
+          nodes.push(
+            svgEl('ellipse', { cx: 25.4, cy: 31.4, rx: 3.3, ry: 3.9, fill: '#7CECE2' }),
+            svgEl('ellipse', { cx: 38.6, cy: 31.4, rx: 3.3, ry: 3.9, fill: '#7CECE2' }),
+            svgEl('circle', { cx: 26.2, cy: 30.3, r: 1.3, fill: '#1C262E' }),
+            svgEl('circle', { cx: 39.4, cy: 30.3, r: 1.3, fill: '#1C262E' }),
+            svgEl('circle', { cx: 24.4, cy: 29.2, r: 1.0, fill: '#FFFFFF' }),
+            svgEl('circle', { cx: 37.6, cy: 29.2, r: 1.0, fill: '#FFFFFF' }),
+            svgEl('circle', { cx: 32, cy: 37, r: 1.6, fill: '#7CECE2' })
+          );
+        } else {
+          const smileCol = state === 'waiting' ? '#F7C948' : '#7CECE2';
+          nodes.push(
+            svgEl('ellipse', { cx: 25.4, cy: 31.6, rx: 3.3, ry: 4.0, fill: '#7CECE2' }),
+            svgEl('ellipse', { cx: 38.6, cy: 31.6, rx: 3.3, ry: 4.0, fill: '#7CECE2' }),
+            svgEl('circle', { cx: 25.4, cy: 31.9, r: 1.35, fill: '#1C262E' }),
+            svgEl('circle', { cx: 38.6, cy: 31.9, r: 1.35, fill: '#1C262E' }),
+            svgEl('circle', { cx: 24.1, cy: 29.8, r: 1.05, fill: '#FFFFFF' }),
+            svgEl('circle', { cx: 37.3, cy: 29.8, r: 1.05, fill: '#FFFFFF' }),
+            svgEl('path', { d: 'M29.2 36.4 Q32 39.2 34.8 36.4', stroke: smileCol, 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' })
+          );
+        }
+
+        // Foreground Headwear & Glasses
+        if (key === 'scholar') {
+          nodes.push(
+            svgEl('circle', { cx: 25.4, cy: 31.6, r: 5.0, stroke: '#F7C948', 'stroke-width': 2.0, fill: 'none' }),
+            svgEl('circle', { cx: 38.6, cy: 31.6, r: 5.0, stroke: '#F7C948', 'stroke-width': 2.0, fill: 'none' }),
+            svgEl('line', { x1: 30.4, y1: 31.6, x2: 33.6, y2: 31.6, stroke: '#F7C948', 'stroke-width': 2.0 }),
+            svgEl('rect', { x: 20, y: 14, width: 24, height: 5.5, rx: 2, fill: '#4E5B9E', stroke: outline, 'stroke-width': 1.6 }),
+            svgEl('path', { d: 'M12 12.5 L32 5.5 L52 12.5 L32 18.2 Z', fill: '#6474C4', stroke: outline, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }),
+            svgEl('line', { x1: 48.5, y1: 13.5, x2: 50.5, y2: 22.5, stroke: '#F7C948', 'stroke-width': 2.1, 'stroke-linecap': 'round' }),
+            svgEl('circle', { cx: 50.5, cy: 23.2, r: 2.1, fill: '#F7C948', stroke: outline, 'stroke-width': 1 })
+          );
+        } else if (key === 'canva') {
+          nodes.push(
+            svgEl('line', { x1: 32, y1: 6, x2: 32, y2: 9, stroke: outline, 'stroke-width': 2.6, 'stroke-linecap': 'round' }),
+            svgEl('ellipse', { cx: 32, cy: 13.5, rx: 17.5, ry: 6.8, fill: '#DF4A43', stroke: outline, 'stroke-width': 2.0 }),
+            svgEl('path', { d: 'M21 11.5 C26 9.5 38 9.5 43 11.5', stroke: '#F87171', 'stroke-width': 1.8, 'stroke-linecap': 'round', opacity: 0.8 }),
+            svgEl('rect', { x: 17.5, y: 17, width: 29, height: 3, rx: 1.5, fill: '#9F2B26', stroke: outline, 'stroke-width': 1.3 })
+          );
+        } else if (key === 'suno') {
+          nodes.push(
+            svgEl('rect', { x: 6, y: 24.5, width: 8.5, height: 16, rx: 4.2, fill: '#E0463E', stroke: outline, 'stroke-width': 1.9 }),
+            svgEl('rect', { x: 49.5, y: 24.5, width: 8.5, height: 16, rx: 4.2, fill: '#E0463E', stroke: outline, 'stroke-width': 1.9 }),
+            svgEl('rect', { x: 8.5, y: 27.5, width: 2.5, height: 10, rx: 1.2, fill: '#F87171' }),
+            svgEl('rect', { x: 53, y: 27.5, width: 2.5, height: 10, rx: 1.2, fill: '#F87171' })
+          );
+        }
+
+        return svgEl('svg', {
+          viewBox: '0 0 64 64',
+          width: size,
+          height: size,
+          fill: 'none',
+          'aria-hidden': 'true'
+        }, nodes);
+      }
 
       function resetStandaloneQuotaIfNewDay(shouldSave = false) {
         const today = getTaipeiDateKey();
@@ -3474,6 +4540,7 @@ function doPost(e) {
           const p = JSON.parse(raw);
           if (p.v2Defaulted && p.preset && PRESETS[p.preset]) app.preset = p.preset;
           if (p.uiTheme === 'lantern' || p.uiTheme === 'editorial') app.uiTheme = p.uiTheme;
+          if (p.viewMode === '2d' || p.viewMode === '25d') app.viewMode = p.viewMode;
           if (typeof p.woodShift === 'number') app.woodShift = p.woodShift;
           if (typeof p.bambooShift === 'number') app.bambooShift = p.bambooShift;
           if (typeof p.waterShift === 'number') app.waterShift = p.waterShift;
@@ -3487,6 +4554,11 @@ function doPost(e) {
           if (p.standaloneTokensByTool) app.standaloneTokensByTool = p.standaloneTokensByTool;
           if (typeof p.standaloneTurns === 'number') app.standaloneTurns = p.standaloneTurns;
           if (Array.isArray(p.demoAgents) && p.demoAgents.length > 0) app.demoAgents = p.demoAgents;
+          if (p.agentSkins && typeof p.agentSkins === 'object') {
+            for (const [k, v] of Object.entries(p.agentSkins)) {
+              if (ROBOT_SKINS[v]) app.agentSkins[k] = v;
+            }
+          }
           if (typeof p.cloudGasUrl === 'string') app.cloudGasUrl = p.cloudGasUrl;
           if (typeof p.cloudGasToken === 'string') app.cloudGasToken = p.cloudGasToken;
           if (typeof p.cloudSyncEnabled === 'boolean') app.cloudSyncEnabled = p.cloudSyncEnabled;
@@ -3499,6 +4571,7 @@ function doPost(e) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             preset: app.preset,
             uiTheme: app.uiTheme,
+            viewMode: app.viewMode,
             v2Defaulted: true,
             woodShift: app.woodShift,
             bambooShift: app.bambooShift,
@@ -3513,6 +4586,7 @@ function doPost(e) {
             standaloneTokensByTool: app.standaloneTokensByTool,
             standaloneTurns: app.standaloneTurns,
             demoAgents: app.demoAgents,
+            agentSkins: app.agentSkins,
             cloudGasUrl: app.cloudGasUrl,
             cloudGasToken: app.cloudGasToken,
             cloudSyncEnabled: app.cloudSyncEnabled
@@ -3535,6 +4609,32 @@ function doPost(e) {
         document.documentElement.style.setProperty('--stage-edge', `rgb(${themeCfg.bgBot.join(',')})`);
         cachedBgKey = '';
         lastStageCss = '';
+        if (shouldSave) savePrefs();
+      }
+
+      function applyViewMode(mode, shouldSave = false) {
+        app.viewMode = (mode === '25d') ? '25d' : '2d';
+        document.body.dataset.viewMode = app.viewMode;
+        document.querySelectorAll('#viewModeSwitch .theme-opt, #viewModeGrid .preset-btn').forEach((btn) => {
+          const active = btn.dataset.viewMode === app.viewMode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        const mobViewBtn = document.getElementById('mobileViewModeBtn');
+        if (mobViewBtn) {
+          mobViewBtn.textContent = app.viewMode === '2d' ? '🏢 切 2.5D' : '🤖 切 2D';
+          mobViewBtn.title = app.viewMode === '2d' ? '切換為 2.5D 暖木像素空間' : '切換為 2D 平面機器人看板';
+        }
+        if (app.viewMode === '2d') {
+          document.body.classList.remove('mobile-zoomed');
+          const mobZoomBtn = document.getElementById('mobileZoomBtn');
+          if (mobZoomBtn) {
+            mobZoomBtn.classList.remove('active');
+            mobZoomBtn.setAttribute('aria-pressed', 'false');
+            mobZoomBtn.textContent = '🔍 放大細節';
+          }
+          if (typeof renderFlat2DBoard === 'function') renderFlat2DBoard();
+        }
         if (shouldSave) savePrefs();
       }
 
@@ -4964,112 +6064,245 @@ function doPost(e) {
         px(pxX, pxY - 3, applyAmb(pal.bambooBright, atmo));
       }
 
-      // Draw Cute Outlined Chibi Pixel AI Employee Sprite
+      function roundRectPx(x, y, w, h, col, a = 1) {
+        if (w < 4 || h < 4) {
+          rect(x, y, w, h, col, a);
+          return;
+        }
+        rect(x + 1, y, w - 2, 1, col, a);
+        rect(x, y + 1, w, h - 2, col, a);
+        rect(x + 1, y + h - 1, w - 2, 1, col, a);
+      }
+
+      // Draw Cute Outlined Q-Version Pixel AI Robot Sprite (7 Skins + Expressions)
       function drawEmployeeSprite(agent, actor, pal, atmo, nowSec, isSelected) {
         const [sx, sy] = isoScreen(actor.gx + 0.46, actor.gy + 0.46, 0);
-        const palette = TOOL_COLORS[agent.tool] || TOOL_COLORS.custom;
-        const shirt = applyAmb(palette.shirt, atmo);
-        const hair = applyAmb(palette.hair, atmo);
-        const skin = applyAmb(palette.skin, atmo);
-        const pants = applyAmb([54, 62, 76], atmo);
-        const cOut = applyAmb(pal.outline, atmo);
+        const skinId = resolveAgentSkin(agent);
+        const sk = ROBOT_SKINS[skinId] || ROBOT_SKINS.coder;
+        const shell = applyAmb(sk.shell, atmo);
+        const light = applyAmb(sk.light, atmo);
+        const dark = applyAmb(sk.dark, atmo);
+        const cOut = applyAmb([24, 34, 43], atmo);
+        const screenBg = mixCol([26, 36, 44], applyAmb([26, 36, 44], atmo), 0.35);
+        const eyeCyan = [124, 236, 226];
+        const eyeGlint = [238, 255, 255];
+        const blushCol = [245, 138, 166];
+        const goldCol = [247, 201, 72];
         const act = actor.activity;
         const moving = actor.path.length > 0;
 
         if (isSelected) {
-          for (let a = 0; a < 16; a++) {
-            const ang = (a / 16) * Math.PI * 2;
-            px(sx + Math.cos(ang) * 7, sy + Math.sin(ang) * 3.5, [255, 228, 92], 0.95);
+          for (let a = 0; a < 18; a++) {
+            const ang = (a / 18) * Math.PI * 2;
+            px(sx + Math.cos(ang) * 8.5, sy + Math.sin(ang) * 4.0, [255, 228, 92], 0.95);
           }
         } else {
-          for (let dx = -3; dx <= 3; dx++) px(sx + dx, sy, cOut, 0.32);
+          for (let dx = -4; dx <= 4; dx++) px(sx + dx, sy, cOut, 0.30);
         }
 
         const walkBob = moving ? Math.abs(Math.round(Math.sin(nowSec * 10 + actor.bobPhase))) : 0;
         const seatLift = (!moving && act !== 'tea' && act !== 'taichi') ? 3 : 0;
-        const baseY = sy - walkBob - seatLift;
+        const floatBob = (skinId === 'antigravity' && (act === 'resting' || act === 'taichi' || act === 'tea'))
+          ? Math.round(Math.sin(nowSec * 3 + actor.bobPhase))
+          : 0;
+        const baseY = sy - walkBob - seatLift - floatBob;
 
-        // Legs
+        // Tiny robot feet
         const legSwing = moving ? Math.round(Math.sin(nowSec * 10 + actor.bobPhase)) : 0;
-        rect(sx - 2, baseY - 4 + (legSwing > 0 ? -1 : 0), 2, 4, pants);
-        rect(sx + 1, baseY - 4 + (legSwing < 0 ? -1 : 0), 2, 4, pants);
+        rect(sx - 3, baseY - 3 + (legSwing > 0 ? -1 : 0), 2, 3, cOut);
+        rect(sx + 2, baseY - 3 + (legSwing < 0 ? -1 : 0), 2, 3, cOut);
+        px(sx - 3, baseY - 2 + (legSwing > 0 ? -1 : 0), dark);
+        px(sx + 2, baseY - 2 + (legSwing < 0 ? -1 : 0), dark);
 
-        // Torso with crisp dark brown outline frame
-        rect(sx - 4, baseY - 11, 9, 7, cOut);
-        rect(sx - 3, baseY - 10, 7, 6, shirt);
-        rect(sx - 2, baseY - 9, 5, 1, shade(shirt, 1.15));
+        // Chubby robot torso (11x7 rounded capsule)
+        roundRectPx(sx - 5, baseY - 10, 11, 7, cOut);
+        roundRectPx(sx - 4, baseY - 9, 9, 5, shell);
+        rect(sx - 3, baseY - 9, 7, 1, light);
+        rect(sx - 3, baseY - 5, 7, 1, dark);
 
-        // Arms animated by state
+        // Torso accessories
+        if (skinId === 'manager') {
+          px(sx - 1, baseY - 9, [248, 250, 252]);
+          px(sx + 1, baseY - 9, [248, 250, 252]);
+          rect(sx, baseY - 8, 1, 3, cOut);
+        } else if (skinId === 'antigravity') {
+          rect(sx - 1, baseY - 6, 3, 2, [224, 82, 82]);
+          px(sx - 3, baseY - 6, eyeCyan);
+        } else if (skinId === 'scholar') {
+          rect(sx - 4, baseY - 7, 9, 4, [217, 75, 120]);
+          rect(sx - 3, baseY - 6, 3, 2, [255, 245, 247]);
+          rect(sx + 1, baseY - 6, 3, 2, [255, 245, 247]);
+        } else {
+          px(sx, baseY - 7, [246, 250, 255], 0.78);
+        }
+
+        // Animated robot mitten arms
         if (act === 'taichi') {
           const tf = Math.floor(nowSec * 1.4 + actor.bobPhase) % 4;
-          const armShifts = [[-4, -9, 3, -9], [-5, -10, 4, -8], [-3, -11, 5, -9], [-4, -8, 3, -10]];
+          const armShifts = [[-6, -8, 5, -8], [-7, -9, 6, -7], [-5, -10, 7, -8], [-6, -7, 5, -9]];
           const [lx, ly, rx, ry] = armShifts[tf];
-          rect(sx + lx, baseY + ly, 2, 2, skin);
-          rect(sx + rx, baseY + ry, 2, 2, skin);
+          rect(sx + lx, baseY + ly, 2, 2, dark);
+          rect(sx + rx, baseY + ry, 2, 2, dark);
         } else if (act === 'coding') {
           const tap = Math.floor(nowSec * 7 + actor.bobPhase) % 2;
-          rect(sx - 4, baseY - 8 - tap, 2, 2, skin);
-          rect(sx + 3, baseY - 9 + tap, 2, 2, skin);
+          rect(sx - 6, baseY - 7 - tap, 2, 2, dark);
+          rect(sx + 5, baseY - 8 + tap, 2, 2, dark);
+          px(sx - 6, baseY - 7 - tap, light);
+          px(sx + 5, baseY - 8 + tap, light);
         } else if (act === 'waiting') {
           const wave = Math.sin(nowSec * 6 + actor.bobPhase) > 0 ? 1 : 0;
-          rect(sx - 4, baseY - 8, 2, 2, skin);
-          rect(sx + 3, baseY - 13 - wave, 2, 4, skin);
+          rect(sx - 6, baseY - 7, 2, 2, dark);
+          rect(sx + 5, baseY - 12 - wave, 2, 4, dark);
+          px(sx + 5, baseY - 12 - wave, light);
         } else if (act === 'thinking') {
-          rect(sx - 4, baseY - 8, 2, 2, skin);
-          rect(sx + 2, baseY - 10, 2, 2, skin);
+          rect(sx - 6, baseY - 7, 2, 2, dark);
+          rect(sx + 4, baseY - 10, 2, 2, light);
         } else {
-          rect(sx - 4, baseY - 8, 1, 3, shirt);
-          rect(sx + 4, baseY - 8, 1, 3, shirt);
+          rect(sx - 6, baseY - 7, 2, 2, dark);
+          rect(sx + 5, baseY - 7, 2, 2, dark);
         }
 
-        // Chibi Head + Outline + Hair Variety
-        rect(sx - 4, baseY - 18, 9, 8, cOut);
-        rect(sx - 3, baseY - 16, 7, 6, skin);
-        rect(sx - 3, baseY - 17, 7, 3, hair);
-        if ((agent.avatarVar || 0) % 2 === 0) {
-          rect(sx - 4, baseY - 16, 1, 4, hair);
-          rect(sx + 4, baseY - 16, 1, 4, hair);
-        }
-        px(sx - 1, baseY - 13, [32, 28, 34]);
-        px(sx + 2, baseY - 13, [32, 28, 34]);
+        const headY = baseY - 18;
 
-        // Signature Boss Golden Crown for Dream Strategist / Executive zone!
-        let crownOffset = 0;
-        if (agent.id === 'res-dream' || agent.zone === 'dream') {
-          crownOffset = 3;
-          rect(sx - 2, baseY - 20, 5, 2, [252, 198, 48]);
-          px(sx - 2, baseY - 21, [255, 224, 88]);
-          px(sx, baseY - 21, [255, 224, 88]);
-          px(sx + 2, baseY - 21, [255, 224, 88]);
-        } else if (agent.tool === 'codex' && act === 'coding') {
-          px(sx - 4, baseY - 15, [64, 152, 228]);
-          px(sx + 4, baseY - 15, [64, 152, 228]);
+        // Back-layer headwear (Sunō white band arch / Antigravity top dome)
+        if (skinId === 'suno') {
+          rect(sx - 5, headY - 2, 11, 2, [248, 250, 252]);
+          rect(sx - 3, headY - 3, 7, 1, [248, 250, 252]);
+          px(sx - 6, headY - 1, [248, 250, 252]);
+          px(sx + 6, headY - 1, [248, 250, 252]);
+        } else if (skinId === 'antigravity') {
+          rect(sx - 3, headY - 3, 7, 3, cOut);
+          rect(sx - 2, headY - 2, 5, 2, shell);
+          rect(sx - 1, headY - 3, 3, 1, light);
         }
 
-        // Crisp Outlined Floating Status Orb / Indicator
-        const indY = baseY - crownOffset;
+        // Main capsule head (13x10) + top highlight + dark LED screen face (9x6)
+        roundRectPx(sx - 6, headY, 13, 10, cOut);
+        roundRectPx(sx - 5, headY + 1, 11, 8, shell);
+        rect(sx - 3, headY + 1, 7, 1, light);
+        roundRectPx(sx - 4, headY + 2, 9, 6, screenBg);
+
+        // Side earpieces / earcups
+        if (skinId === 'coder') {
+          rect(sx - 7, headY + 2, 2, 5, cOut);
+          rect(sx + 6, headY + 2, 2, 5, cOut);
+          rect(sx - 7, headY + 3, 1, 3, light);
+          rect(sx + 7, headY + 3, 1, 3, light);
+        } else if (skinId === 'antigravity') {
+          rect(sx - 7, headY + 3, 2, 4, cOut);
+          rect(sx + 6, headY + 3, 2, 4, cOut);
+          rect(sx - 7, headY + 4, 1, 2, [147, 162, 178]);
+          rect(sx + 7, headY + 4, 1, 2, [147, 162, 178]);
+        } else if (skinId === 'suno') {
+          rect(sx - 8, headY + 1, 3, 6, cOut);
+          rect(sx + 6, headY + 1, 3, 6, cOut);
+          rect(sx - 7, headY + 2, 2, 4, [224, 70, 62]);
+          rect(sx + 6, headY + 2, 2, 4, [224, 70, 62]);
+        }
+
+        // Rosy blush cheeks
+        px(sx - 4, headY + 5, blushCol);
+        px(sx + 4, headY + 5, blushCol);
+
+        // Eyes & Mouth inside screen face
+        const blink = ((nowSec + actor.bobPhase * 0.7) % 4.3) > 4.14;
+        if (act === 'resting' || act === 'taichi' || act === 'tea' || blink) {
+          rect(sx - 3, headY + 4, 2, 1, eyeCyan);
+          rect(sx + 2, headY + 4, 2, 1, eyeCyan);
+          if (!blink) px(sx, headY + 6, eyeCyan);
+        } else if (act === 'done') {
+          px(sx - 3, headY + 4, eyeCyan); px(sx - 2, headY + 3, eyeCyan);
+          px(sx + 2, headY + 3, eyeCyan); px(sx + 3, headY + 4, eyeCyan);
+          rect(sx - 1, headY + 6, 3, 1, goldCol);
+        } else if (act === 'thinking') {
+          rect(sx - 3, headY + 3, 2, 2, eyeCyan);
+          rect(sx + 2, headY + 3, 2, 2, eyeCyan);
+          px(sx - 2, headY + 3, eyeGlint);
+          px(sx + 3, headY + 3, eyeGlint);
+          px(sx, headY + 6, eyeCyan);
+        } else {
+          rect(sx - 3, headY + 3, 2, 2, eyeCyan);
+          rect(sx + 2, headY + 3, 2, 2, eyeCyan);
+          px(sx - 3, headY + 3, eyeGlint);
+          px(sx + 2, headY + 3, eyeGlint);
+          px(sx, headY + 6, act === 'waiting' ? goldCol : eyeCyan);
+        }
+
+        // Scholar yellow round glasses rim (around eyes without covering them)
+        if (skinId === 'scholar') {
+          rect(sx - 3, headY + 2, 2, 1, goldCol);
+          rect(sx + 2, headY + 2, 2, 1, goldCol);
+          px(sx - 4, headY + 3, goldCol);
+          px(sx + 4, headY + 3, goldCol);
+          rect(sx - 1, headY + 3, 3, 1, goldCol);
+        }
+
+        // Top headwear + calculate clearance height above headY
+        let headTopOffset = 1;
+        if (skinId === 'manager') {
+          headTopOffset = 5;
+          rect(sx, headY - 3, 1, 3, cOut);
+          rect(sx - 1, headY - 5, 3, 2, goldCol);
+          px(sx, headY - 5, eyeGlint);
+        } else if (skinId === 'gemini') {
+          headTopOffset = 4;
+          px(sx - 3, headY - 1, light);
+          px(sx - 4, headY - 2, light);
+          px(sx - 5, headY - 3, [200, 215, 255]);
+          px(sx + 3, headY - 1, light);
+          px(sx + 4, headY - 2, light);
+          px(sx + 5, headY - 3, [200, 215, 255]);
+        } else if (skinId === 'scholar') {
+          headTopOffset = 5;
+          rect(sx - 4, headY - 2, 9, 2, [78, 91, 158]);
+          rect(sx - 6, headY - 3, 13, 1, [100, 116, 196]);
+          rect(sx - 4, headY - 4, 9, 1, [100, 116, 196]);
+          px(sx + 5, headY - 2, goldCol);
+          px(sx + 5, headY - 1, goldCol);
+          px(sx + 6, headY, goldCol);
+        } else if (skinId === 'canva') {
+          headTopOffset = 5;
+          roundRectPx(sx - 5, headY - 3, 11, 4, [223, 74, 67]);
+          rect(sx - 4, headY, 9, 1, [159, 43, 38]);
+          px(sx, headY - 4, cOut);
+          rect(sx - 2, headY - 2, 5, 1, [248, 113, 113]);
+        } else if (skinId === 'suno') {
+          headTopOffset = 4;
+        } else if (skinId === 'antigravity') {
+          headTopOffset = 4;
+        }
+
+        // Crisp Outlined Floating Status Orb / Indicator above headwear
+        const indTop = headY - headTopOffset;
+        let pillY = indTop - 3;
         if (act === 'waiting') {
           const bounce = Math.round(Math.sin(nowSec * 5) * 1.5);
-          const by = indY - 26 + bounce;
+          const by = indTop - 8 + bounce;
           rect(sx - 3, by, 7, 6, [226, 48, 88]);
           rect(sx - 2, by + 1, 5, 4, [255, 244, 246]);
           px(sx, by + 1, [206, 24, 62]);
           px(sx, by + 2, [206, 24, 62]);
           px(sx, by + 4, [206, 24, 62]);
+          pillY = indTop - 10;
         } else if (act === 'thinking') {
-          const by = indY - 24;
+          const by = indTop - 7;
           rect(sx - 4, by, 9, 5, cOut);
           rect(sx - 3, by + 1, 7, 3, [252, 248, 232]);
           const dot = Math.floor(nowSec * 3) % 3;
           for (let d = 0; d < 3; d++) {
             px(sx - 2 + d * 2, by + 2, d === dot ? [217, 119, 6] : [156, 163, 175]);
           }
+          pillY = indTop - 9;
         } else if (act === 'coding') {
           const pulse = Math.sin(nowSec * 6 + actor.bobPhase) > 0;
-          px(sx, indY - 20, pulse ? [52, 232, 168] : [34, 197, 94]);
+          px(sx, indTop - 2, pulse ? [52, 232, 168] : [34, 197, 94]);
+          pillY = indTop - 4;
+        } else if (act === 'done') {
+          px(sx, indTop - 2, goldCol);
+          pillY = indTop - 4;
         }
 
-        return [sx, indY - 19];
+        return { pillX: sx, pillY, hitX: sx, hitY: baseY - 11 };
       }
 
       // Draw Outlined Cute Pixel Pets (Shiba, Curled Sleeping / Walking Orange Cat, Capybara)
@@ -5179,17 +6412,24 @@ function doPost(e) {
           }
           const actor = runtimeActors.get(ag.id);
           const act = actor ? actor.activity : ag.state;
-          const badge = act === 'taichi'
-            ? { icon: '🛋️', text: '小憩' }
-            : act === 'tea'
-              ? { icon: '🍵', text: '午茶' }
-              : (STATE_LABELS[ag.state] || STATE_LABELS.coding);
+          const skinId = resolveAgentSkin(ag);
+          const visualState = (act === 'taichi' || act === 'tea') ? 'resting' : ag.state;
           const shortName = ag.name.split('・')[0];
-          const label = `${badge.icon} ${shortName}`;
-          if (node.textContent !== label) node.textContent = label;
+          const renderKey = `${skinId}|${visualState}|${ag.state}|${shortName}`;
+          if (node.dataset.renderKey !== renderKey) {
+            node.dataset.renderKey = renderKey;
+            const ico = document.createElement('span');
+            ico.className = 'pill-robot-ico';
+            ico.appendChild(createRobotSvg(skinId, visualState, 18));
+            const txt = document.createElement('span');
+            txt.textContent = shortName;
+            const dot = document.createElement('span');
+            dot.className = `pill-state-dot dot-${ag.state === 'done' ? 'coding' : ag.state}`;
+            node.replaceChildren(ico, txt, dot);
+          }
           node.dataset.state = ag.state;
           node.style.left = `${(pos[0] / VW) * 100}%`;
-          node.style.top = `${Math.max(6, (pos[1] / VH) * 100)}%`;
+          node.style.top = `${Math.max(8, (pos[1] / VH) * 100)}%`;
         }
       }
 
@@ -5199,6 +6439,10 @@ function doPost(e) {
       function renderFrame(ts) {
         const dt = Math.min(0.1, Math.max(0.001, (ts - lastFrameTs) / 1000));
         lastFrameTs = ts;
+        if (app.viewMode !== '25d') {
+          requestAnimationFrame(renderFrame);
+          return;
+        }
         const nowSec = ts / 1000;
 
         syncAgentsAndMove(dt, nowSec);
@@ -5284,9 +6528,9 @@ function doPost(e) {
           const actor = runtimeActors.get(ag.id);
           if (!actor) return;
           addItem(actor.gx, actor.gy, 35, () => {
-            const topPos = drawEmployeeSprite(ag, actor, pal, atmo, nowSec, app.selectedAgentId === ag.id);
-            pillPositions.set(ag.id, topPos);
-            nextHitTargets.push({ kind: 'agent', id: ag.id, x: topPos[0], y: topPos[1] + 9, r: 12 });
+            const res = drawEmployeeSprite(ag, actor, pal, atmo, nowSec, app.selectedAgentId === ag.id);
+            pillPositions.set(ag.id, [res.pillX, res.pillY]);
+            nextHitTargets.push({ kind: 'agent', id: ag.id, x: res.hitX, y: res.hitY, r: 13 });
           });
         });
 
@@ -5356,12 +6600,44 @@ function doPost(e) {
 
       const inspectorCard = document.getElementById('inspectorCard');
       const inspectorBackdrop = document.getElementById('inspectorBackdrop');
+      function applyAgentSkinChoice(agentId, skinKey) {
+        if (!agentId) return;
+        if (skinKey === 'auto') {
+          delete app.agentSkins[agentId];
+          [app.demoAgents, app.localAgents, app.cloudAgents].forEach((list) => {
+            const m = list.find((a) => a.id === agentId);
+            if (m) delete m.skin;
+          });
+        } else if (ROBOT_SKINS[skinKey]) {
+          app.agentSkins[agentId] = skinKey;
+          [app.demoAgents, app.localAgents, app.cloudAgents].forEach((list) => {
+            const m = list.find((a) => a.id === agentId);
+            if (m) m.skin = skinKey;
+          });
+        }
+        savePrefs();
+        const hudNode = hudNodes.get(agentId);
+        if (hudNode) delete hudNode.dataset.renderKey;
+        updateHeaderAndStatusUI();
+        renderRosterList();
+        if (app.selectedAgentId === agentId) selectInspectorAgent(agentId);
+      }
+
       function selectInspectorAgent(id) {
         const ag = getCombinedAgents().find((a) => a.id === id);
         if (!ag) return;
         app.selectedAgentId = id;
         const toolLabel = TOOL_COLORS[ag.tool]?.label || ag.tool;
         const modelPart = (ag.model && ag.model.toLowerCase() !== toolLabel.toLowerCase()) ? ` · ${ag.model}` : '';
+        const skinId = resolveAgentSkin(ag);
+        const sk = ROBOT_SKINS[skinId] || ROBOT_SKINS.coder;
+        const isCustomSkin = Boolean(app.agentSkins[ag.id] && ROBOT_SKINS[app.agentSkins[ag.id]]);
+
+        const inspAvatar = document.getElementById('inspAvatar');
+        if (inspAvatar) {
+          inspAvatar.style.borderColor = sk.hex;
+          inspAvatar.replaceChildren(createRobotSvg(skinId, ag.state, 40));
+        }
         document.getElementById('inspName').textContent = ag.name;
         document.getElementById('inspSub').textContent = `${toolLabel}${modelPart} · ${ZONES[ag.zone]?.name || ''}`;
         document.getElementById('inspStats').textContent = `今日額度：${(ag.tokensToday || 0).toLocaleString()} tokens ・ ${ag.turnsToday || 0} 回合`;
@@ -5371,9 +6647,51 @@ function doPost(e) {
         document.querySelectorAll('#inspStateBtns .state-chip').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.state === ag.state);
         });
+
+        const skinLbl = document.getElementById('inspSkinLabel');
+        if (skinLbl) {
+          skinLbl.textContent = isCustomSkin ? `已自訂・${sk.label}` : `自動・${sk.label}`;
+        }
+        const skinGrid = document.getElementById('inspSkinGrid');
+        if (skinGrid) {
+          const skinBtns = ROBOT_SKIN_ORDER.map((sKey) => {
+            const sMeta = ROBOT_SKINS[sKey];
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `skin-opt-btn${skinId === sKey ? ' active' : ''}`;
+            b.dataset.skin = sKey;
+            b.title = sMeta.label;
+            b.setAttribute('aria-pressed', skinId === sKey ? 'true' : 'false');
+            b.appendChild(createRobotSvg(sKey, ag.state, 28));
+            const cap = document.createElement('span');
+            cap.textContent = sMeta.short;
+            b.appendChild(cap);
+            b.addEventListener('click', () => applyAgentSkinChoice(ag.id, sKey));
+            return b;
+          });
+          const autoKey = resolveAutoAgentSkin(ag);
+          const autoBtn = document.createElement('button');
+          autoBtn.type = 'button';
+          autoBtn.className = 'skin-opt-btn';
+          autoBtn.dataset.skin = 'auto';
+          autoBtn.title = `恢復自動配對（${ROBOT_SKINS[autoKey].label}）`;
+          autoBtn.disabled = !isCustomSkin;
+          autoBtn.style.opacity = isCustomSkin ? '1' : '0.48';
+          autoBtn.appendChild(createRobotSvg(autoKey, ag.state, 28));
+          const autoCap = document.createElement('span');
+          autoCap.textContent = '↺ 自動';
+          autoBtn.appendChild(autoCap);
+          autoBtn.addEventListener('click', () => applyAgentSkinChoice(ag.id, 'auto'));
+          skinBtns.push(autoBtn);
+          skinGrid.replaceChildren(...skinBtns);
+        }
+
         inspectorCard.classList.add('open');
         if (inspectorBackdrop) inspectorBackdrop.classList.add('open');
         document.getElementById('hudLayer').classList.add('inspector-open');
+        document.querySelectorAll('#flatStageWrap .flat-desk-card').forEach((card) => {
+          card.classList.toggle('is-selected', card.dataset.agentId === id);
+        });
       }
 
       function closeInspector() {
@@ -5381,6 +6699,9 @@ function doPost(e) {
         inspectorCard.classList.remove('open');
         if (inspectorBackdrop) inspectorBackdrop.classList.remove('open');
         document.getElementById('hudLayer').classList.remove('inspector-open');
+        document.querySelectorAll('#flatStageWrap .flat-desk-card.is-selected').forEach((card) => {
+          card.classList.remove('is-selected');
+        });
       }
 
       document.getElementById('closeInspectorBtn').addEventListener('click', closeInspector);
@@ -5450,6 +6771,7 @@ function doPost(e) {
           } else {
             openDrawer('dispatch');
             document.getElementById('newAgentZone').value = z;
+            updateNewAgentSkinPreview();
           }
         });
       });
@@ -5457,38 +6779,352 @@ function doPost(e) {
       // =========================================================
       // 9. UI SYNC, ROSTER, DRAWER, CLOUD GAS & LOCAL WATCHER
       // =========================================================
+      const FLAT_STATE_TEXT = {
+        coding: '工作中',
+        thinking: '思考中',
+        waiting: '等回覆',
+        resting: '發閒中',
+        done: '已完成'
+      };
+      const FLAT_ZONE_SHORT = {
+        dream: '決策室',
+        maker: '創客工程',
+        brain: '知識書牆',
+        garden: '茶水沙發'
+      };
+
+      function createDeskMonitorSvg(state, skinHex, isManager) {
+        const nodes = [
+          svgEl('rect', { x: 30, y: 42, width: 8, height: 8, fill: '#1E293B', stroke: '#18222B', 'stroke-width': 1.5 }),
+          svgEl('rect', { x: 20, y: 49, width: 28, height: 4, rx: 2, fill: '#334155' }),
+          svgEl('rect', { x: 3, y: 4, width: 62, height: 39, rx: 6, fill: '#1E293B', stroke: '#94A3B8', 'stroke-width': 2 }),
+          svgEl('rect', { x: 7, y: 8, width: 54, height: 31, rx: 3, fill: '#0D1922' })
+        ];
+        if (isManager && state !== 'resting') {
+          [14, 22, 30].forEach((yPos, idx) => {
+            nodes.push(
+              svgEl('path', { d: `M13 ${yPos} l2.5 2.5 l4.5 -4.5`, stroke: '#34D399', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }),
+              svgEl('rect', { x: 24, y: yPos - 1.5, width: idx === 1 ? 26 : 30, height: 3, rx: 1.5, fill: '#94A3B8' })
+            );
+          });
+        } else if (state === 'coding') {
+          nodes.push(
+            svgEl('rect', { x: 12, y: 13, width: 28, height: 2.8, rx: 1.4, fill: '#7CECE2' }),
+            svgEl('rect', { x: 12, y: 19, width: 42, height: 2.8, rx: 1.4, fill: '#38BDF8' }),
+            svgEl('rect', { x: 16, y: 25, width: 32, height: 2.8, rx: 1.4, fill: '#A5B4FC' }),
+            svgEl('rect', { x: 12, y: 31, width: 24, height: 2.8, rx: 1.4, fill: '#6EE7B7' })
+          );
+        } else if (state === 'thinking') {
+          nodes.push(
+            svgEl('rect', { x: 14, y: 27, width: 5, height: 7, rx: 1, fill: '#38BDF8' }),
+            svgEl('rect', { x: 22, y: 21, width: 5, height: 13, rx: 1, fill: '#67E8F9' }),
+            svgEl('rect', { x: 30, y: 16, width: 5, height: 18, rx: 1, fill: '#93C5FD' }),
+            svgEl('circle', { cx: 46, cy: 21, r: 6.5, stroke: '#E2E8F0', 'stroke-width': 2.2, fill: 'none' }),
+            svgEl('line', { x1: 50.5, y1: 25.5, x2: 55.5, y2: 30.5, stroke: '#E2E8F0', 'stroke-width': 2.5, 'stroke-linecap': 'round' })
+          );
+        } else if (state === 'waiting') {
+          nodes.push(
+            svgEl('circle', { cx: 34, cy: 23.5, r: 9.5, fill: 'rgba(244,63,94,0.2)', stroke: '#FDA4AF', 'stroke-width': 2 }),
+            svgEl('line', { x1: 34, y1: 18, x2: 34, y2: 24.5, stroke: '#FDA4AF', 'stroke-width': 2.6, 'stroke-linecap': 'round' }),
+            svgEl('circle', { cx: 34, cy: 28.5, r: 1.6, fill: '#FDE68A' })
+          );
+        } else if (state === 'done') {
+          nodes.push(
+            svgEl('circle', { cx: 34, cy: 23.5, r: 9.5, fill: 'rgba(52,211,153,0.18)', stroke: '#6EE7B7', 'stroke-width': 2 }),
+            svgEl('path', { d: 'M28.5 23.8 l3.8 3.8 l7.5 -7.8', stroke: '#6EE7B7', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' })
+          );
+        } else {
+          const pCol = skinHex || '#94A3B8';
+          nodes.push(
+            svgEl('path', { d: 'M28 19.5 A8 8 0 1 0 40 19.5', stroke: pCol, 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' }),
+            svgEl('line', { x1: 34, y1: 14, x2: 34, y2: 22.5, stroke: pCol, 'stroke-width': 2.4, 'stroke-linecap': 'round' })
+          );
+        }
+        return svgEl('svg', { viewBox: '0 0 68 54', width: 68, height: 54, fill: 'none', 'aria-hidden': 'true' }, nodes);
+      }
+
+      function createEnvelopeSvg() {
+        return svgEl('svg', { viewBox: '0 0 16 12', width: 14, height: 10, fill: 'none', 'aria-hidden': 'true' }, [
+          svgEl('rect', { x: 1, y: 1, width: 14, height: 10, rx: 2, fill: '#F8FAFC', stroke: '#18222B', 'stroke-width': 1.2 }),
+          svgEl('path', { d: 'M2 2 L8 7 L14 2', stroke: '#18222B', 'stroke-width': 1.2, 'stroke-linejoin': 'round', fill: 'none' })
+        ]);
+      }
+
+      function createBookStackSvg() {
+        return svgEl('svg', { viewBox: '0 0 28 32', width: 28, height: 30, fill: 'none', 'aria-hidden': 'true' }, [
+          svgEl('rect', { x: 2, y: 24, width: 24, height: 6, rx: 1.5, fill: '#38BDF8', stroke: '#18222B', 'stroke-width': 1.3 }),
+          svgEl('rect', { x: 4, y: 18, width: 21, height: 6, rx: 1.5, fill: '#A78BFA', stroke: '#18222B', 'stroke-width': 1.3 }),
+          svgEl('rect', { x: 3, y: 12, width: 22, height: 6, rx: 1.5, fill: '#FBBF24', stroke: '#18222B', 'stroke-width': 1.3 }),
+          svgEl('rect', { x: 5, y: 6, width: 19, height: 6, rx: 1.5, fill: '#34D399', stroke: '#18222B', 'stroke-width': 1.3 }),
+          svgEl('line', { x1: 7, y1: 27, x2: 20, y2: 27, stroke: '#E0F2FE', 'stroke-width': 1.2 }),
+          svgEl('line', { x1: 7, y1: 15, x2: 19, y2: 15, stroke: '#FEF3C7', 'stroke-width': 1.2 })
+        ]);
+      }
+
+      function isFlatActiveState(st) {
+        return st === 'coding' || st === 'thinking' || st === 'waiting';
+      }
+
+      function createBusLaneEl(leftAgent, rightAgent, hasMoreBelow) {
+        const lane = document.createElement('div');
+        lane.className = 'flat-bus-lane';
+
+        const leftActive = Boolean(leftAgent && isFlatActiveState(leftAgent.state));
+        const rightActive = Boolean(rightAgent && isFlatActiveState(rightAgent.state));
+        const trunkActive = leftActive || rightActive || hasMoreBelow;
+
+        const paths = [];
+        if (hasMoreBelow) {
+          paths.push(
+            svgEl('path', { d: 'M 14 0 L 14 160', class: `flat-bus-path${trunkActive ? ' is-active' : ''}` }),
+            svgEl('path', { d: 'M 26 0 L 26 160', class: `flat-bus-path${trunkActive ? ' is-active' : ''}` })
+          );
+        }
+        paths.push(svgEl('path', {
+          d: 'M 14 0 L 14 102 Q 14 114 4 114 L 0 114',
+          class: `flat-bus-path${leftActive ? ' is-active' : ''}`
+        }));
+        if (rightAgent) {
+          paths.push(svgEl('path', {
+            d: 'M 26 0 L 26 102 Q 26 114 36 114 L 40 114',
+            class: `flat-bus-path${rightActive ? ' is-active' : ''}`
+          }));
+        }
+
+        const busSvg = svgEl('svg', {
+          class: 'flat-bus-svg',
+          viewBox: '0 0 40 160',
+          preserveAspectRatio: 'none',
+          'aria-hidden': 'true'
+        }, paths);
+        lane.appendChild(busSvg);
+
+        if (leftActive) {
+          const pktL = document.createElement('span');
+          pktL.className = 'flat-packet is-left';
+          pktL.appendChild(createEnvelopeSvg());
+          lane.appendChild(pktL);
+        }
+        if (rightActive) {
+          const pktR = document.createElement('span');
+          pktR.className = 'flat-packet is-right';
+          pktR.appendChild(createEnvelopeSvg());
+          lane.appendChild(pktR);
+        }
+        return lane;
+      }
+
+      function createFlatDeskCardEl(ag, isManager) {
+        const skinId = resolveAgentSkin(ag);
+        const sk = ROBOT_SKINS[skinId] || ROBOT_SKINS.coder;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `flat-desk-card${isManager ? ' is-manager' : ''}${app.selectedAgentId === ag.id ? ' is-selected' : ''}`;
+        card.dataset.agentId = ag.id;
+        card.dataset.state = ag.state;
+        card.dataset.skin = skinId;
+
+        const stage = document.createElement('div');
+        stage.className = 'flat-desk-stage';
+
+        const bubble = document.createElement('span');
+        bubble.className = 'flat-ambient-bubble';
+        stage.appendChild(bubble);
+
+        if (skinId === 'suno') {
+          const notes = document.createElement('span');
+          notes.className = 'flat-music-notes';
+          notes.textContent = '♪ ♫';
+          stage.appendChild(notes);
+        }
+
+        if (ag.state === 'waiting') {
+          const wb = document.createElement('span');
+          wb.className = 'flat-wait-badge';
+          wb.textContent = '!';
+          stage.appendChild(wb);
+        }
+
+        const monWrap = document.createElement('div');
+        monWrap.className = 'flat-monitor-wrap';
+        monWrap.appendChild(createDeskMonitorSvg(ag.state, sk.hexLight, isManager));
+
+        const seat = document.createElement('div');
+        seat.className = 'flat-robot-seat';
+        const chair = document.createElement('div');
+        chair.className = 'flat-chair-back';
+        const botWrap = document.createElement('div');
+        botWrap.className = 'flat-robot-wrap';
+        botWrap.appendChild(createRobotSvg(skinId, ag.state, 84));
+        const kb = document.createElement('div');
+        kb.className = 'flat-keyboard';
+        seat.append(chair, botWrap, kb);
+
+        stage.append(monWrap, seat);
+
+        if (skinId === 'scholar') {
+          const books = document.createElement('div');
+          books.className = 'flat-book-stack';
+          books.appendChild(createBookStackSvg());
+          stage.appendChild(books);
+        }
+
+        const slab = document.createElement('div');
+        slab.className = 'flat-desk-slab';
+
+        const plate = document.createElement('div');
+        plate.className = 'flat-desk-plate';
+
+        const top = document.createElement('div');
+        top.className = 'flat-plate-top';
+        const nm = document.createElement('span');
+        nm.className = 'flat-plate-name';
+        nm.textContent = ag.name;
+        const pill = document.createElement('span');
+        pill.className = 'flat-status-pill';
+        pill.dataset.state = ag.state;
+        pill.textContent = FLAT_STATE_TEXT[ag.state] || '工作中';
+        top.append(nm, pill);
+
+        const sub = document.createElement('div');
+        sub.className = 'flat-plate-sub';
+        const zTxt = FLAT_ZONE_SHORT[ag.zone] || (ZONES[ag.zone]?.name || '辦公室');
+        sub.textContent = `${zTxt} | ${ag.task || '專注處理任務中'}`;
+
+        plate.append(top, sub);
+        card.append(stage, slab, plate);
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectInspectorAgent(ag.id);
+        });
+        return card;
+      }
+
+      function renderFlat2DBoard() {
+        const wrap = document.getElementById('flatStageWrap');
+        if (!wrap) return;
+        const agents = getCombinedAgents();
+        const board = document.createElement('div');
+        board.className = 'flat-board';
+
+        if (agents.length === 0) {
+          wrap.replaceChildren(board);
+          return;
+        }
+
+        const manager = agents.find((a) => a.id === 'res-dream' || a.zone === 'dream')
+          || agents.find((a) => resolveAgentSkin(a) === 'manager')
+          || agents[0];
+        const workers = agents.filter((a) => a !== manager);
+
+        const mgrRow = document.createElement('div');
+        mgrRow.className = 'flat-manager-row';
+        mgrRow.appendChild(createFlatDeskCardEl(manager, true));
+        board.appendChild(mgrRow);
+
+        if (workers.length > 0) {
+          const anyActive = workers.some((w) => isFlatActiveState(w.state));
+          const stem = document.createElement('div');
+          stem.className = 'flat-trunk-stem';
+          for (let s = 0; s < 2; s++) {
+            const line = document.createElement('span');
+            line.className = `flat-stem-line${anyActive ? ' is-active' : ''}`;
+            stem.appendChild(line);
+          }
+          board.appendChild(stem);
+
+          for (let i = 0; i < workers.length; i += 2) {
+            const leftAg = workers[i];
+            const rightAg = workers[i + 1] || null;
+            const hasMoreBelow = (i + 2 < workers.length);
+
+            const row = document.createElement('div');
+            row.className = 'flat-worker-row';
+            row.appendChild(createFlatDeskCardEl(leftAg, false));
+            row.appendChild(createBusLaneEl(leftAg, rightAg, hasMoreBelow));
+
+            if (rightAg) {
+              row.appendChild(createFlatDeskCardEl(rightAg, false));
+            } else if (agents.length < 8) {
+              const emptyBtn = document.createElement('button');
+              emptyBtn.type = 'button';
+              emptyBtn.className = 'flat-desk-empty';
+              const plus = document.createElement('span');
+              plus.style.fontSize = '18px';
+              plus.textContent = '＋';
+              const lbl = document.createElement('span');
+              lbl.textContent = '派駐新 AI 專員';
+              emptyBtn.append(plus, lbl);
+              emptyBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openDrawer('dispatch');
+                document.getElementById('newAgentName').focus();
+              });
+              row.appendChild(emptyBtn);
+            } else {
+              row.appendChild(document.createElement('div'));
+            }
+            board.appendChild(row);
+          }
+        }
+
+        wrap.replaceChildren(board);
+      }
+
+      const flatStageWrapEl = document.getElementById('flatStageWrap');
+      if (flatStageWrapEl) {
+        flatStageWrapEl.addEventListener('click', (e) => {
+          if (e.target === flatStageWrapEl || e.target.classList.contains('flat-board')) {
+            closeInspector();
+          }
+        });
+      }
+
       function renderMobileAgentStrip(agents) {
         const strip = document.getElementById('mobileAgentStrip');
         if (!strip) return;
         const nodes = agents.map((ag) => {
+          const skinId = resolveAgentSkin(ag);
+          const sk = ROBOT_SKINS[skinId] || ROBOT_SKINS.coder;
+
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'mob-ag-card';
           btn.dataset.state = ag.state;
           btn.dataset.agentId = ag.id;
 
+          const avWrap = document.createElement('span');
+          avWrap.className = 'robot-avatar-badge robot-av-md';
+          avWrap.style.borderColor = sk.hex;
+          avWrap.appendChild(createRobotSvg(skinId, ag.state, 30));
+          const avDot = document.createElement('span');
+          avDot.className = `robot-av-dot dot-${ag.state === 'done' ? 'coding' : ag.state}`;
+          avWrap.appendChild(avDot);
+
+          const body = document.createElement('div');
+          body.className = 'mob-ag-body';
+
           const top = document.createElement('div');
           top.className = 'mob-ag-top';
           const nameWrap = document.createElement('span');
           nameWrap.className = 'mob-ag-namewrap';
-          const dot = document.createElement('span');
-          dot.className = `st-dot dot-${ag.state === 'done' ? 'coding' : ag.state}`;
           const nm = document.createElement('span');
           nm.className = 'mob-ag-name';
           nm.textContent = ag.name;
-          nameWrap.append(dot, nm);
+          nameWrap.appendChild(nm);
 
           const stLbl = document.createElement('span');
           stLbl.className = 'mob-ag-state';
           const stInfo = STATE_LABELS[ag.state] || STATE_LABELS.coding;
-          stLbl.textContent = `${stInfo.icon} ${stInfo.text}`;
+          stLbl.textContent = stInfo.text;
           top.append(nameWrap, stLbl);
 
           const taskEl = document.createElement('div');
           taskEl.className = 'mob-ag-task';
           taskEl.textContent = ag.task || '專注處理任務中';
 
-          btn.append(top, taskEl);
+          body.append(top, taskEl);
+          btn.append(avWrap, body);
           btn.addEventListener('click', () => selectInspectorAgent(ag.id));
           return btn;
         });
@@ -5596,6 +7232,7 @@ function doPost(e) {
         });
 
         renderMobileAgentStrip(agents);
+        if (app.viewMode === '2d') renderFlat2DBoard();
         document.getElementById('hudLayer').classList.toggle('hidden-labels', !app.showHud);
         const mobHudBtn = document.getElementById('mobileToggleHudBtn');
         if (mobHudBtn) mobHudBtn.classList.toggle('active', app.showHud);
@@ -5608,17 +7245,48 @@ function doPost(e) {
         box.replaceChildren();
 
         agents.forEach((ag) => {
+          const skinId = resolveAgentSkin(ag);
+          const sk = ROBOT_SKINS[skinId] || ROBOT_SKINS.coder;
+
           const card = document.createElement('div');
           card.className = 'agent-roster-card';
 
           const top = document.createElement('div');
-          top.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:6px;';
+          top.className = 'roster-head';
+
+          const idWrap = document.createElement('div');
+          idWrap.className = 'roster-id-wrap';
+
+          const avWrap = document.createElement('span');
+          avWrap.className = 'robot-avatar-badge robot-av-sm';
+          avWrap.style.borderColor = sk.hex;
+          avWrap.appendChild(createRobotSvg(skinId, ag.state, 26));
+          const avDot = document.createElement('span');
+          avDot.className = `robot-av-dot dot-${ag.state === 'done' ? 'coding' : ag.state}`;
+          avWrap.appendChild(avDot);
+
+          const titleCol = document.createElement('div');
+          titleCol.className = 'roster-title-col';
           const title = document.createElement('strong');
           title.textContent = ag.name;
           const badge = document.createElement('span');
           badge.className = 'muted';
-          badge.textContent = `${TOOL_COLORS[ag.tool]?.label || ag.tool} · ${ZONES[ag.zone]?.name || ''}`;
-          top.append(title, badge);
+          badge.textContent = `${TOOL_COLORS[ag.tool]?.label || ag.tool} · ${ZONES[ag.zone]?.name || ''} · ${sk.label}`;
+          titleCol.append(title, badge);
+
+          idWrap.append(avWrap, titleCol);
+
+          const skinBtn = document.createElement('button');
+          skinBtn.type = 'button';
+          skinBtn.className = 'btn btn-sm';
+          skinBtn.textContent = '🎨 換裝';
+          skinBtn.title = '開啟檢視卡更換機器人外觀';
+          skinBtn.addEventListener('click', () => {
+            closeDrawer();
+            selectInspectorAgent(ag.id);
+          });
+
+          top.append(idWrap, skinBtn);
 
           const taskTxt = document.createElement('div');
           taskTxt.className = 'muted';
@@ -5661,6 +7329,10 @@ function doPost(e) {
         const state = payload.state || 'coding';
         const name = (payload.name || '').trim() || `${TOOL_COLORS[tool]?.label || 'AI'}・新對話`;
         const task = (payload.task || '').trim() || '處理指派任務中';
+        const chosenSkin = (payload.skin && ROBOT_SKINS[payload.skin]) ? payload.skin : null;
+        if (chosenSkin) {
+          app.agentSkins[id] = chosenSkin;
+        }
 
         const newRec = {
           id,
@@ -5673,11 +7345,13 @@ function doPost(e) {
           tokensToday: 1200,
           turnsToday: 1,
           source: 'manual',
-          avatarVar: Math.floor(Math.random() * 4)
+          avatarVar: Math.floor(Math.random() * 4),
+          ...(chosenSkin ? { skin: chosenSkin } : {})
         };
 
         if (app.localMode === 'cloud') {
           try {
+            savePrefs();
             const snap = await gasPost({
               action: 'upsert',
               id, name, tool, model: newRec.model, zone, state, task,
@@ -5711,6 +7385,7 @@ function doPost(e) {
         app.demoAgents = app.demoAgents.filter((a) => a.id !== id);
         app.localAgents = app.localAgents.filter((a) => a.id !== id);
         app.cloudAgents = app.cloudAgents.filter((a) => a.id !== id);
+        delete app.agentSkins[id];
         savePrefs();
         if (app.localMode === 'live') {
           try {
@@ -5930,6 +7605,13 @@ function doPost(e) {
       document.querySelectorAll('#uiThemeSwitch .theme-opt, #uiThemeGrid .preset-btn').forEach((btn) => {
         btn.addEventListener('click', () => applyUiTheme(btn.dataset.uiTheme, true));
       });
+      document.querySelectorAll('#viewModeSwitch .theme-opt, #viewModeGrid .preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyViewMode(btn.dataset.viewMode, true));
+      });
+      const mobViewBtn = document.getElementById('mobileViewModeBtn');
+      if (mobViewBtn) {
+        mobViewBtn.addEventListener('click', () => applyViewMode(app.viewMode === '2d' ? '25d' : '2d', true));
+      }
 
       // Quick bottom buttons
       document.getElementById('quickAddAgentBtn').addEventListener('click', () => {
@@ -5995,16 +7677,41 @@ function doPost(e) {
         savePrefs();
       });
 
+      function updateNewAgentSkinPreview() {
+        const previewEl = document.getElementById('newAgentSkinPreview');
+        if (!previewEl) return;
+        const chosen = document.getElementById('newAgentSkin')?.value || 'auto';
+        const tool = document.getElementById('newAgentTool')?.value || 'claude';
+        const zone = document.getElementById('newAgentZone')?.value || 'maker';
+        const name = document.getElementById('newAgentName')?.value || '';
+        const state = document.getElementById('newAgentState')?.value || 'coding';
+        const skinId = (chosen && ROBOT_SKINS[chosen]) ? chosen : resolveAutoAgentSkin({ name, tool, zone });
+        const sk = ROBOT_SKINS[skinId] || ROBOT_SKINS.coder;
+        previewEl.style.borderColor = sk.hex;
+        previewEl.replaceChildren(createRobotSvg(skinId, state, 26));
+      }
+
+      ['newAgentSkin', 'newAgentTool', 'newAgentZone', 'newAgentState'].forEach((elId) => {
+        const el = document.getElementById(elId);
+        if (el) el.addEventListener('change', updateNewAgentSkinPreview);
+      });
+      const newNameInp = document.getElementById('newAgentName');
+      if (newNameInp) newNameInp.addEventListener('input', updateNewAgentSkinPreview);
+
       function submitNewAgentForm() {
         addAgent({
           name: document.getElementById('newAgentName').value,
           tool: document.getElementById('newAgentTool').value,
           zone: document.getElementById('newAgentZone').value,
           state: document.getElementById('newAgentState').value,
+          skin: document.getElementById('newAgentSkin')?.value || 'auto',
           task: document.getElementById('newAgentTask').value
         });
         document.getElementById('newAgentName').value = '';
         document.getElementById('newAgentTask').value = '';
+        const skinSel = document.getElementById('newAgentSkin');
+        if (skinSel) skinSel.value = 'auto';
+        updateNewAgentSkinPreview();
       }
 
       document.getElementById('addAgentSubmitBtn').addEventListener('click', submitNewAgentForm);
@@ -6021,6 +7728,11 @@ function doPost(e) {
       function syncSceneControlsUI() {
         document.querySelectorAll('#uiThemeSwitch .theme-opt, #uiThemeGrid .preset-btn').forEach((b) => {
           const active = b.dataset.uiTheme === app.uiTheme;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('#viewModeSwitch .theme-opt, #viewModeGrid .preset-btn').forEach((b) => {
+          const active = b.dataset.viewMode === app.viewMode;
           b.classList.toggle('active', active);
           b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
@@ -6522,9 +8234,11 @@ function doPost(e) {
       // 10. BOOTSTRAP
       // =========================================================
       applyUiTheme(app.uiTheme, false);
+      applyViewMode(app.viewMode, false);
       syncSceneControlsUI();
       updateHeaderAndStatusUI();
       renderRosterList();
+      updateNewAgentSkinPreview();
       fetchCityWeather();
 
       setInterval(updateHeaderAndStatusUI, 30000);
