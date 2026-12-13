@@ -1223,13 +1223,21 @@
 
     .muted { color: var(--ink-muted); font-size: 12px; }
 
-    /* View Mode Switching (2D Flat vs 2.5D Isometric) */
+    /* View Mode Switching (2D Flat vs Pipeline Building vs 2.5D Isometric) */
     body[data-view-mode="2d"] #stagePanWrap,
+    body[data-view-mode="2d"] #pipelineStageWrap,
     body[data-view-mode="2d"] #toggleHudBtn {
       display: none;
     }
 
-    body[data-view-mode="25d"] #flatStageWrap {
+    body[data-view-mode="25d"] #flatStageWrap,
+    body[data-view-mode="25d"] #pipelineStageWrap {
+      display: none;
+    }
+
+    body[data-view-mode="pipeline"] #stagePanWrap,
+    body[data-view-mode="pipeline"] #flatStageWrap,
+    body[data-view-mode="pipeline"] #toggleHudBtn {
       display: none;
     }
 
@@ -1747,6 +1755,581 @@
       color: rgba(44, 36, 30, 0.66);
     }
 
+    /* Pipeline Building View (6-Department Lit Rooms & Flowchart Toggle) */
+    .pipeline-stage-wrap {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 16px 24px;
+      background-color: #171513;
+      background-image:
+        linear-gradient(rgba(212, 165, 116, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 165, 116, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      transition: background-color 0.22s ease;
+    }
+
+    body[data-ui-theme="editorial"] .pipeline-stage-wrap {
+      background-color: #F6F3EC;
+      background-image:
+        linear-gradient(rgba(74, 107, 83, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74, 107, 83, 0.06) 1px, transparent 1px);
+    }
+
+    .pipeline-board {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pipe-banner {
+      border-radius: 14px;
+      padding: 11px 13px;
+      background: linear-gradient(135deg, rgba(35, 44, 58, 0.94), rgba(29, 34, 42, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    body[data-ui-theme="editorial"] .pipe-banner {
+      background: linear-gradient(135deg, #EAF1FC 0%, #E1ECFB 100%);
+      border-color: #C4D6F3;
+      color: #1E293B;
+      box-shadow: 0 2px 10px rgba(30, 41, 59, 0.06);
+    }
+
+    .pipe-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pipe-banner-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .pipe-banner-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid rgba(132, 204, 22, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-banner-avatar {
+      background: #FFFFFF;
+      border-color: #65A30D;
+    }
+
+    .pipe-banner-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pipe-tier-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F8FAFC;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-tier-pill {
+      background: #FFFFFF;
+      border-color: #CBD5E1;
+      color: #1E293B;
+    }
+
+    .pipe-sync-time {
+      font-size: 11.5px;
+      color: #94A3B8;
+      white-space: nowrap;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-sync-time {
+      color: #475569;
+    }
+
+    .pipe-banner-sub {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #CBD5E1;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-banner-sub {
+      color: #334155;
+    }
+
+    .pipe-preset-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pipe-preset-lbl {
+      font-size: 11px;
+      color: #94A3B8;
+      margin-right: 2px;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-preset-lbl {
+      color: #64748B;
+    }
+
+    .pipe-preset-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.45);
+      color: #E2E8F0;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .pipe-preset-btn:hover {
+      border-color: rgba(132, 204, 22, 0.65);
+    }
+
+    .pipe-preset-btn.active {
+      background: #2563EB;
+      border-color: #3B82F6;
+      color: #FFFFFF;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-preset-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: #CBD5E1;
+      color: #334155;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-preset-btn.active {
+      background: #1E293B;
+      border-color: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .pipe-section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 2px 0;
+    }
+
+    .pipe-section-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .pipe-section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .pipe-section-prog {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .pipe-sub-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--seg-bg);
+      border: 1px solid var(--border-hairline);
+      gap: 3px;
+    }
+
+    .pipe-sub-opt {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .pipe-sub-opt.active {
+      background: #1E2227;
+      color: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .pipe-room-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .pipe-room-card {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 0;
+      margin: 0;
+      border-radius: 13px;
+      overflow: hidden;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      background: #221F1D;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-room-card {
+      background: #FFFFFF;
+      border-color: #D5D0C6;
+      box-shadow: 0 2px 8px rgba(44, 36, 30, 0.06);
+    }
+
+    .pipe-room-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .pipe-room-card[data-pipe-state="done"],
+    body[data-ui-theme="editorial"] .pipe-room-card[data-pipe-state="done"] {
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .pipe-room-card[data-pipe-state="active"],
+    body[data-ui-theme="editorial"] .pipe-room-card[data-pipe-state="active"] {
+      border: 2.5px solid #84CC16;
+      box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.22), 0 8px 20px rgba(132, 204, 22, 0.18);
+    }
+
+    .pipe-room-card[data-pipe-state="skipped"] {
+      border-style: dashed;
+      opacity: 0.7;
+    }
+
+    .pipe-card-head {
+      background: #1F242A;
+      color: #F8FAFC;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pipe-card-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pipe-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pipe-badge[data-badge="done"] {
+      background: #16A34A;
+      color: #FFFFFF;
+    }
+
+    .pipe-badge[data-badge="active"] {
+      background: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .pipe-badge[data-badge="accept"] {
+      background: #D97706;
+      color: #FFFFFF;
+    }
+
+    .pipe-badge[data-badge="pending"] {
+      background: #4B5563;
+      color: #E5E7EB;
+    }
+
+    .pipe-badge[data-badge="skipped"] {
+      background: #374151;
+      color: #9CA3AF;
+    }
+
+    .pipe-room-scene {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #1B2026;
+    }
+
+    .pipe-scene-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pipe-work-tag {
+      position: absolute;
+      left: 7px;
+      bottom: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 30, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.48);
+      color: #FDE047;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      z-index: 2;
+      max-width: calc(100% - 14px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pipe-room-card[data-pipe-state="pending"] .pipe-work-tag,
+    .pipe-room-card[data-pipe-state="skipped"] .pipe-work-tag {
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #CBD5E1;
+      background: rgba(15, 23, 30, 0.78);
+    }
+
+    .pipe-card-summary {
+      padding: 8px 10px 9px;
+      font-size: 12px;
+      line-height: 1.45;
+      min-height: 52px;
+      color: #E2D9CE;
+      background: #231F1D;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pipe-room-card[data-pipe-state="pending"] .pipe-card-summary,
+    .pipe-room-card[data-pipe-state="skipped"] .pipe-card-summary {
+      color: #8C8278;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-card-summary {
+      background: #FFFFFF;
+      color: #334155;
+      border-top-color: #EAE6DD;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-room-card[data-pipe-state="pending"] .pipe-card-summary,
+    body[data-ui-theme="editorial"] .pipe-room-card[data-pipe-state="skipped"] .pipe-card-summary {
+      color: #94A3B8;
+    }
+
+    .pipe-room-card[data-pipe-state="active"] .pipe-bot-group {
+      animation: pipeBotBob 1.3s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    .pipe-room-card[data-pipe-state="active"] .pipe-code-bar {
+      animation: pipeCodePulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pipeBotBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-1.8px); }
+    }
+
+    @keyframes pipeCodePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* Pipeline Flowchart Sub-View */
+    .pipe-flow-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .pipe-flow-node-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pipe-flow-card {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: #231F1D;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-flow-card {
+      background: #FFFFFF;
+      border-color: #D5D0C6;
+    }
+
+    .pipe-flow-card[data-pipe-state="done"],
+    body[data-ui-theme="editorial"] .pipe-flow-card[data-pipe-state="done"] {
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .pipe-flow-card[data-pipe-state="active"],
+    body[data-ui-theme="editorial"] .pipe-flow-card[data-pipe-state="active"] {
+      border: 2.5px solid #84CC16;
+      box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.2);
+    }
+
+    .pipe-flow-card[data-pipe-state="skipped"] {
+      border-style: dashed;
+      opacity: 0.68;
+    }
+
+    .pipe-flow-bot {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(15, 23, 30, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-flow-bot {
+      background: #F4EFE6;
+      border-color: #D6CFC3;
+    }
+
+    .pipe-flow-card[data-pipe-state="pending"] .pipe-flow-bot,
+    .pipe-flow-card[data-pipe-state="skipped"] .pipe-flow-bot {
+      filter: grayscale(0.8);
+      opacity: 0.65;
+    }
+
+    .pipe-flow-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pipe-flow-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pipe-flow-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .pipe-flow-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pipe-flow-work {
+      font-size: 11px;
+      font-weight: 700;
+      color: #FDE047;
+      background: rgba(15, 23, 30, 0.78);
+      padding: 1.5px 7px;
+      border-radius: 999px;
+    }
+
+    body[data-ui-theme="editorial"] .pipe-flow-work {
+      color: #854D0E;
+      background: #FEF9C3;
+    }
+
+    .pipe-flow-desc {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .pipe-flow-rail {
+      display: flex;
+      align-items: center;
+      padding-left: 34px;
+      height: 18px;
+    }
+
+    .pipe-flow-line {
+      width: 2.5px;
+      height: 100%;
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 2px;
+    }
+
+    .pipe-flow-line.is-done {
+      background: #22C55E;
+    }
+
+    .pipe-flow-line.is-active {
+      background: linear-gradient(180deg, #22C55E 0%, #84CC16 100%);
+    }
+
     .stage-pan-wrap {
       width: 100%;
       height: 100%;
@@ -1940,17 +2523,38 @@
         box-shadow: none;
       }
 
-      .flat-stage-wrap {
+      .flat-stage-wrap,
+      .pipeline-stage-wrap {
         height: auto;
         overflow: visible;
         padding: 12px 8px 16px;
         background-size: 28px 28px;
       }
 
-      body.cinema-mode .flat-stage-wrap {
+      body.cinema-mode .flat-stage-wrap,
+      body.cinema-mode .pipeline-stage-wrap {
         height: 100%;
         overflow-y: auto;
       }
+
+      .pipeline-board { gap: 9px; }
+      .pipe-banner { padding: 9px 10px; border-radius: 12px; gap: 6px; }
+      .pipe-banner-title { font-size: 12.5px; }
+      .pipe-banner-sub { font-size: 11.5px; }
+      .pipe-preset-btn { padding: 2.5px 7px; font-size: 10.5px; }
+      .pipe-section-title { font-size: 14px; }
+      .pipe-sub-opt { padding: 3px 9px; font-size: 11.5px; }
+      .pipe-room-grid { gap: 8px; }
+      .pipe-room-card { border-radius: 11px; }
+      .pipe-card-head { padding: 5px 7px; gap: 4px; }
+      .pipe-card-title { font-size: 11px; }
+      .pipe-badge { font-size: 9px; padding: 1.5px 6px; }
+      .pipe-work-tag { left: 5px; bottom: 5px; font-size: 9px; padding: 1.5px 6px; max-width: calc(100% - 10px); }
+      .pipe-card-summary { padding: 6px 7px 7px; font-size: 10.5px; min-height: 43px; line-height: 1.4; }
+      .pipe-flow-card { padding: 9px 10px; gap: 9px; }
+      .pipe-flow-bot { width: 38px; height: 38px; }
+      .pipe-flow-name { font-size: 12.5px; }
+      .pipe-flow-desc { font-size: 11px; }
 
       .flat-desk-card.is-manager { width: min(272px, 86%); }
       .flat-desk-stage { height: 80px; gap: 2px; padding: 0 4px; }
@@ -2008,13 +2612,17 @@
         padding: 0 8px;
       }
 
-      body[data-view-mode="2d"] .stage-mobile-bar {
+      body[data-view-mode="2d"] .stage-mobile-bar,
+      body[data-view-mode="pipeline"] .stage-mobile-bar {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
       body[data-view-mode="2d"] #mobileAgentStrip,
       body[data-view-mode="2d"] #mobileZoomBtn,
       body[data-view-mode="2d"] #mobileToggleHudBtn,
+      body[data-view-mode="pipeline"] #mobileAgentStrip,
+      body[data-view-mode="pipeline"] #mobileZoomBtn,
+      body[data-view-mode="pipeline"] #mobileToggleHudBtn,
       body[data-view-mode="25d"] #mobileTimeBtn {
         display: none;
       }
@@ -2274,8 +2882,9 @@
           <span class="conn-dot" id="connDot"></span>
           <span id="connLabel">單機互動</span>
         </button>
-        <div class="theme-switch" id="viewModeSwitch" role="group" aria-label="切換 2D 平面或 2.5D 辦公室視圖">
+        <div class="theme-switch" id="viewModeSwitch" role="group" aria-label="切換 2D 平面、流程大樓或 2.5D 辦公室視圖">
           <button type="button" class="theme-opt active" data-view-mode="2d" aria-pressed="true" title="附圖風格 2D 平面 AI 辦公室">🤖 2D 平面</button>
+          <button type="button" class="theme-opt" data-view-mode="pipeline" aria-pressed="false" title="6 部門亮燈流程流水線大樓">📋 流程大樓</button>
           <button type="button" class="theme-opt" data-view-mode="25d" aria-pressed="false" title="台灣禪風 2.5D 暖木像素辦公室">🏢 2.5D 暖木</button>
         </div>
         <div class="theme-switch" id="uiThemeSwitch" role="group" aria-label="切換介面外殼風格">
@@ -2288,10 +2897,11 @@
       </div>
     </header>
 
-    <!-- Main 2D Flat / 2.5D Pixel Office Stage -->
+    <!-- Main 2D Flat / Pipeline Building / 2.5D Pixel Office Stage -->
     <main class="stage-card">
       <button type="button" class="btn btn-sm" id="exitCinemaBtn" aria-label="退出全螢幕滿版模式">✕ 退出滿版 (ESC)</button>
       <div class="flat-stage-wrap" id="flatStageWrap" aria-label="2D 平面 AI 機器人辦公室看板"></div>
+      <div class="pipeline-stage-wrap" id="pipelineStageWrap" aria-label="AI 流程大樓 6 部門亮燈看板"></div>
       <div class="stage-pan-wrap" id="stagePanWrap">
         <div class="stage-viewport" id="stageViewport">
           <canvas id="officeCanvas" width="368" height="242" aria-label="台灣禪風 2.5D 暖木像素 AI 辦公室畫布"></canvas>
@@ -2521,13 +3131,16 @@
         <!-- TAB 2: Scene & Parameters -->
         <div class="tab-pane" id="pane-scene">
           <div class="panel-box">
-            <h3>辦公室視圖模式（2D 平面 ⇄ 2.5D 暖木）</h3>
+            <h3>辦公室視圖模式（2D / 流程大樓 / 2.5D）</h3>
             <div class="grid-2" id="viewModeGrid">
               <button type="button" class="preset-btn active" data-view-mode="2d">
                 <span class="swatch" style="background:linear-gradient(135deg,#0E2732,#5EEAD4);"></span>🤖 2D 平面看板
               </button>
               <button type="button" class="preset-btn" data-view-mode="25d">
                 <span class="swatch" style="background:linear-gradient(135deg,#E8BA86,#2E6F5E);"></span>🏢 2.5D 暖木空間
+              </button>
+              <button type="button" class="preset-btn" data-view-mode="pipeline" style="grid-column: 1 / -1;">
+                <span class="swatch" style="background:linear-gradient(135deg,#1F2429,#84CC16);"></span>📋 流程大樓（6 部門亮燈流水線）
               </button>
             </div>
           </div>
@@ -4314,6 +4927,10 @@ function doPost(e) {
         agentSkins: {},
         selectedAgentId: null,
         activeTab: 'dispatch',
+        pipelineSubView: 'office',
+        pipelineOverride: null,
+        pipelineHistory: {},
+        lastSyncAt: 0,
         lastWatcherMsg: '',
         particles: [],
         ripples: []
@@ -4540,7 +5157,11 @@ function doPost(e) {
           const p = JSON.parse(raw);
           if (p.v2Defaulted && p.preset && PRESETS[p.preset]) app.preset = p.preset;
           if (p.uiTheme === 'lantern' || p.uiTheme === 'editorial') app.uiTheme = p.uiTheme;
-          if (p.viewMode === '2d' || p.viewMode === '25d') app.viewMode = p.viewMode;
+          if (p.viewMode === '2d' || p.viewMode === '25d' || p.viewMode === 'pipeline') app.viewMode = p.viewMode;
+          if (p.pipelineSubView === 'office' || p.pipelineSubView === 'flow') app.pipelineSubView = p.pipelineSubView;
+          if (p.pipelineHistory && typeof p.pipelineHistory === 'object' && !Array.isArray(p.pipelineHistory)) {
+            app.pipelineHistory = p.pipelineHistory;
+          }
           if (typeof p.woodShift === 'number') app.woodShift = p.woodShift;
           if (typeof p.bambooShift === 'number') app.bambooShift = p.bambooShift;
           if (typeof p.waterShift === 'number') app.waterShift = p.waterShift;
@@ -4572,6 +5193,8 @@ function doPost(e) {
             preset: app.preset,
             uiTheme: app.uiTheme,
             viewMode: app.viewMode,
+            pipelineSubView: app.pipelineSubView,
+            pipelineHistory: app.pipelineHistory,
             v2Defaulted: true,
             woodShift: app.woodShift,
             bambooShift: app.bambooShift,
@@ -4613,7 +5236,7 @@ function doPost(e) {
       }
 
       function applyViewMode(mode, shouldSave = false) {
-        app.viewMode = (mode === '25d') ? '25d' : '2d';
+        app.viewMode = (mode === '25d') ? '25d' : (mode === 'pipeline' ? 'pipeline' : '2d');
         document.body.dataset.viewMode = app.viewMode;
         document.querySelectorAll('#viewModeSwitch .theme-opt, #viewModeGrid .preset-btn').forEach((btn) => {
           const active = btn.dataset.viewMode === app.viewMode;
@@ -4622,10 +5245,18 @@ function doPost(e) {
         });
         const mobViewBtn = document.getElementById('mobileViewModeBtn');
         if (mobViewBtn) {
-          mobViewBtn.textContent = app.viewMode === '2d' ? '🏢 切 2.5D' : '🤖 切 2D';
-          mobViewBtn.title = app.viewMode === '2d' ? '切換為 2.5D 暖木像素空間' : '切換為 2D 平面機器人看板';
+          if (app.viewMode === '2d') {
+            mobViewBtn.textContent = '📋 切流程';
+            mobViewBtn.title = '切換為 6 部門流程大樓視圖';
+          } else if (app.viewMode === 'pipeline') {
+            mobViewBtn.textContent = '🏢 切 2.5D';
+            mobViewBtn.title = '切換為 2.5D 暖木像素空間';
+          } else {
+            mobViewBtn.textContent = '🤖 切 2D';
+            mobViewBtn.title = '切換為 2D 平面機器人看板';
+          }
         }
-        if (app.viewMode === '2d') {
+        if (app.viewMode === '2d' || app.viewMode === 'pipeline') {
           document.body.classList.remove('mobile-zoomed');
           const mobZoomBtn = document.getElementById('mobileZoomBtn');
           if (mobZoomBtn) {
@@ -4633,7 +5264,11 @@ function doPost(e) {
             mobZoomBtn.setAttribute('aria-pressed', 'false');
             mobZoomBtn.textContent = '🔍 放大細節';
           }
-          if (typeof renderFlat2DBoard === 'function') renderFlat2DBoard();
+        }
+        if (app.viewMode === '2d' && typeof renderFlat2DBoard === 'function') {
+          renderFlat2DBoard();
+        } else if (app.viewMode === 'pipeline' && typeof renderPipelineBoard === 'function') {
+          renderPipelineBoard();
         }
         if (shouldSave) savePrefs();
       }
@@ -7080,6 +7715,699 @@ function doPost(e) {
         });
       }
 
+      const PIPELINE_DEPTS = [
+        {
+          num: '01', key: 'req', name: '需求企劃部', work: '需求卡',
+          skin: 'manager', wallTint: '#F4EDE1', prop: 'plant_board', tier2: false,
+          defaultDone: '需求卡完成：確認目標、互動體驗與驗收標準。',
+          defaultActive: '正在釐清需求與功能範圍...'
+        },
+        {
+          num: '02', key: 'plan', name: '系統規劃部', work: '規劃',
+          skin: 'scholar', wallTint: '#E7F3EC', prop: 'dual_lamp', tier2: true,
+          defaultDone: '規劃完成：拆解改動模組、相容協定與驗證路徑。',
+          defaultActive: '正在規劃系統架構與執行步驟...'
+        },
+        {
+          num: '03', key: 'design', name: '介面設計部', work: '畫面設計',
+          skin: 'canva', wallTint: '#F2ECFA', prop: 'bookshelf_win', tier2: false,
+          defaultDone: '設計完成：確認雙主題色票、純 SVG 房間與手機排版。',
+          defaultActive: '正在繪製部門房間插畫與互動狀態...'
+        },
+        {
+          num: '04', key: 'dev', name: '程式開發部', work: '實作',
+          skin: 'coder', wallTint: '#EAF2F8', prop: 'clock_code', tier2: true,
+          defaultDone: '開發完成：實作所有核心模組並遵守嚴格資安規範。',
+          defaultActive: '正在編寫與整合程式碼模組...'
+        },
+        {
+          num: '05', key: 'test', name: '品質測試部', work: '測試',
+          skin: 'gemini', wallTint: '#EDF5EA', prop: 'check_plant', tier2: true,
+          defaultDone: '測試完成：語法檢查、雙主題與手機／電腦視窗皆通過。',
+          defaultActive: '正在執行語法檢查與多裝置實測...'
+        },
+        {
+          num: '06', key: 'accept', name: '驗收交付部', work: '驗收',
+          skin: 'antigravity', wallTint: '#FBF3E6', prop: 'trophy_win', tier2: false,
+          defaultDone: '驗收完成：提交程式碼並回報成果等待下一步指示。',
+          defaultActive: '已備妥成果，等待最終驗收確認...'
+        }
+      ];
+
+      const PIPE_STAGE_INDEX = {
+        '企劃': 0,
+        '規劃': 1,
+        '設計': 2,
+        '開發': 3,
+        '實作': 3,
+        '測試': 4,
+        '驗證': 4,
+        '驗收': 5,
+        '完成': 5
+      };
+
+      function parsePipelineTask(rawTask) {
+        const txt = String(rawTask || '').trim();
+        const m = txt.match(/^\[(T[23])・(企劃|規劃|設計|開發|實作|測試|驗證|驗收|完成)\]\s*(.*)$/);
+        if (!m) return null;
+        const tier = m[1];
+        const stageWord = m[2];
+        const allDone = stageWord === '完成';
+        const stageIndex = Object.prototype.hasOwnProperty.call(PIPE_STAGE_INDEX, stageWord)
+          ? PIPE_STAGE_INDEX[stageWord]
+          : 0;
+        return {
+          tier,
+          stageWord,
+          stageIndex,
+          allDone,
+          summary: (m[3] || '').trim()
+        };
+      }
+
+      function formatPipelineSyncLabel(syncMs, liveAgent) {
+        let ts = syncMs || 0;
+        if (!ts && liveAgent && liveAgent.updatedAt) {
+          const parsedTs = Date.parse(liveAgent.updatedAt);
+          if (!Number.isNaN(parsedTs)) ts = parsedTs;
+        }
+        if (!ts) return app.localMode === 'standalone' ? '互動預覽模式' : '等待同步';
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 60) return '最後同步：剛剛';
+        if (diffSec < 3600) return `最後同步：${Math.floor(diffSec / 60)} 分鐘前`;
+        return `最後同步：${new Date(ts).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+      }
+
+      function syncPipelineHistory(parsed) {
+        if (!parsed) return;
+        const prevTier = app.pipelineHistory._lastTier;
+        const prevIdx = Number(app.pipelineHistory._lastIdx);
+        let changed = false;
+
+        if (prevTier === parsed.tier && Number.isFinite(prevIdx) && !parsed.allDone && parsed.stageIndex < prevIdx) {
+          PIPELINE_DEPTS.forEach((d, idx) => {
+            if (idx >= parsed.stageIndex) {
+              const k = `${parsed.tier}:${d.key}`;
+              if (Object.prototype.hasOwnProperty.call(app.pipelineHistory, k)) {
+                delete app.pipelineHistory[k];
+                changed = true;
+              }
+            }
+          });
+        }
+
+        const targetDept = PIPELINE_DEPTS[parsed.allDone ? 5 : parsed.stageIndex];
+        if (targetDept && parsed.summary) {
+          const hKey = `${parsed.tier}:${targetDept.key}`;
+          if (app.pipelineHistory[hKey] !== parsed.summary) {
+            app.pipelineHistory[hKey] = parsed.summary;
+            changed = true;
+          }
+        }
+        if (app.pipelineHistory._lastTier !== parsed.tier || app.pipelineHistory._lastIdx !== parsed.stageIndex) {
+          app.pipelineHistory._lastTier = parsed.tier;
+          app.pipelineHistory._lastIdx = parsed.allDone ? 6 : parsed.stageIndex;
+          changed = true;
+        }
+        if (changed) savePrefs();
+      }
+
+      function resolvePipelineState() {
+        const agents = getCombinedAgents();
+        const tagged = [];
+        agents.forEach((ag) => {
+          const parsed = parsePipelineTask(ag.task);
+          if (parsed) tagged.push({ agent: ag, parsed });
+        });
+        tagged.sort((a, b) => {
+          if (a.agent.id === 'cloud-antigravity') return -1;
+          if (b.agent.id === 'cloud-antigravity') return 1;
+          const ta = Date.parse(a.agent.updatedAt || '') || 0;
+          const tb = Date.parse(b.agent.updatedAt || '') || 0;
+          return tb - ta;
+        });
+
+        const liveMatch = tagged[0] || null;
+        if (liveMatch) syncPipelineHistory(liveMatch.parsed);
+
+        const fallbackAgent = liveMatch
+          ? liveMatch.agent
+          : (agents.find((a) => a.id === 'cloud-antigravity')
+            || agents.find((a) => a.state === 'coding' || a.state === 'thinking')
+            || agents[0]
+            || null);
+
+        const isOverride = Boolean(app.pipelineOverride);
+        let tier = 'T3';
+        let stageIndex = 2;
+        let allDone = false;
+        let modeKind = 'preview'; // live | tier1 | preview
+        let liveParsed = null;
+
+        if (isOverride) {
+          tier = app.pipelineOverride.tier === 'T2' ? 'T2' : 'T3';
+          stageIndex = Math.max(0, Math.min(5, Number(app.pipelineOverride.stageIndex) || 0));
+          allDone = Boolean(app.pipelineOverride.allDone);
+          modeKind = 'preview';
+        } else if (liveMatch) {
+          tier = liveMatch.parsed.tier;
+          stageIndex = liveMatch.parsed.stageIndex;
+          allDone = liveMatch.parsed.allDone;
+          liveParsed = liveMatch.parsed;
+          modeKind = 'live';
+        } else if (app.localMode === 'cloud' || app.localMode === 'live') {
+          tier = 'T3';
+          stageIndex = 2;
+          allDone = false;
+          modeKind = 'tier1';
+        }
+
+        const activeDept = PIPELINE_DEPTS[stageIndex] || PIPELINE_DEPTS[0];
+        const departments = PIPELINE_DEPTS.map((dept, idx) => {
+          let status = 'pending';
+          let badgeKey = 'pending';
+          let badgeText = '還沒上班';
+          let summary = '尚未輪到此部門作業，待上一關交接後啟動。';
+
+          if (tier === 'T2' && !dept.tier2) {
+            status = 'skipped';
+            badgeKey = 'skipped';
+            badgeText = '本檔免跑';
+            summary = '二檔精簡流程略過此部門，直接交棒下一關。';
+          } else if (allDone || idx < stageIndex) {
+            status = 'done';
+            badgeKey = 'done';
+            badgeText = '完成';
+            const histTxt = app.pipelineHistory[`${tier}:${dept.key}`];
+            summary = (!isOverride && histTxt) ? histTxt : dept.defaultDone;
+          } else if (idx === stageIndex) {
+            status = 'active';
+            const waitingAccept = (tier === 'T3' && idx === 5) || (!isOverride && liveMatch && liveMatch.agent.state === 'waiting');
+            badgeKey = waitingAccept ? 'accept' : 'active';
+            badgeText = waitingAccept ? '待驗收' : '工作中';
+            summary = (!isOverride && liveParsed && liveParsed.summary)
+              ? liveParsed.summary
+              : dept.defaultActive;
+          }
+
+          return { dept, idx, status, badgeKey, badgeText, summary };
+        });
+
+        const totalActiveSteps = tier === 'T2' ? 3 : 6;
+        const doneCount = departments.filter((d) => d.status === 'done').length;
+
+        return {
+          tier,
+          stageIndex,
+          allDone,
+          isOverride,
+          modeKind,
+          agent: fallbackAgent,
+          activeDept,
+          departments,
+          doneCount,
+          totalActiveSteps,
+          syncLabel: formatPipelineSyncLabel(app.lastSyncAt, fallbackAgent)
+        };
+      }
+
+      function createPipelineRoomSvg(dept, status, agentState) {
+        const isLit = status === 'done' || status === 'active';
+        const wallColor = isLit ? dept.wallTint : '#30343B';
+        const trimColor = isLit ? '#B78C64' : '#414750';
+        const floorColor = isLit ? '#C8A47E' : '#453F3A';
+        const deskTopColor = isLit ? '#8A5E3B' : '#524942';
+        const deskLegColor = isLit ? '#674327' : '#3E3732';
+        const doorFrame = isLit ? '#6C4A2F' : '#2E3239';
+        const doorFill = isLit ? '#9A6F4D' : '#3E444D';
+        const chairColor = isLit ? '#4B5563' : '#374151';
+
+        const nodes = [
+          // Wall, Baseboard, Floor
+          svgEl('rect', { x: 0, y: 0, width: 240, height: 93, fill: wallColor }),
+          svgEl('rect', { x: 0, y: 90, width: 240, height: 5, fill: trimColor }),
+          svgEl('rect', { x: 0, y: 95, width: 240, height: 37, fill: floorColor }),
+          svgEl('line', { x1: 0, y1: 112, x2: 240, y2: 112, stroke: isLit ? 'rgba(90,60,35,0.16)' : 'rgba(0,0,0,0.2)', 'stroke-width': 1 }),
+
+          // Right Door
+          svgEl('rect', { x: 199, y: 24, width: 32, height: 71, rx: 1.5, fill: doorFrame }),
+          svgEl('rect', { x: 202, y: 27, width: 26, height: 68, fill: doorFill }),
+          svgEl('rect', { x: 206, y: 33, width: 18, height: 22, rx: 1, fill: 'none', stroke: doorFrame, 'stroke-width': 1.2 }),
+          svgEl('rect', { x: 206, y: 61, width: 18, height: 26, rx: 1, fill: 'none', stroke: doorFrame, 'stroke-width': 1.2 }),
+          svgEl('circle', { cx: 206, cy: 60, r: 1.8, fill: isLit ? '#FBBF24' : '#64748B' })
+        ];
+
+        // Department-specific background props
+        if (dept.prop === 'plant_board') {
+          nodes.push(
+            svgEl('rect', { x: 124, y: 14, width: 58, height: 36, rx: 2, fill: isLit ? '#BAE6FD' : '#334155', stroke: isLit ? '#E2E8F0' : '#475569', 'stroke-width': 2.5 }),
+            svgEl('line', { x1: 153, y1: 14, x2: 153, y2: 50, stroke: isLit ? '#E2E8F0' : '#475569', 'stroke-width': 2 }),
+            svgEl('rect', { x: 46, y: 18, width: 34, height: 24, rx: 2, fill: '#F8FAFC', stroke: '#94A3B8', 'stroke-width': 1.5 }),
+            svgEl('rect', { x: 50, y: 23, width: 12, height: 8, rx: 1, fill: '#FDE047' }),
+            svgEl('rect', { x: 64, y: 24, width: 11, height: 8, rx: 1, fill: '#86EFAC' }),
+            svgEl('path', { d: 'M18 76 L34 76 L31 95 L21 95 Z', fill: '#C26A4A', stroke: '#1F2937', 'stroke-width': 1.3 }),
+            svgEl('ellipse', { cx: 21, cy: 67, rx: 7, ry: 11, transform: 'rotate(-20 21 67)', fill: '#22C55E', stroke: '#14532D', 'stroke-width': 1.1 }),
+            svgEl('ellipse', { cx: 31, cy: 67, rx: 7, ry: 11, transform: 'rotate(20 31 67)', fill: '#16A34A', stroke: '#14532D', 'stroke-width': 1.1 }),
+            svgEl('ellipse', { cx: 26, cy: 62, rx: 6, ry: 12, fill: '#4ADE80', stroke: '#14532D', 'stroke-width': 1.1 })
+          );
+        } else if (dept.prop === 'dual_lamp') {
+          nodes.push(
+            svgEl('rect', { x: 138, y: 15, width: 34, height: 18, rx: 2, fill: '#FFFFFF', stroke: '#94A3B8', 'stroke-width': 1.4 }),
+            svgEl('rect', { x: 145, y: 21, width: 20, height: 3, rx: 1, fill: '#475569' }),
+            svgEl('rect', { x: 148, y: 26, width: 14, height: 2.5, rx: 1, fill: '#94A3B8' }),
+            svgEl('line', { x1: 187, y1: 42, x2: 187, y2: 95, stroke: '#475569', 'stroke-width': 2.5 }),
+            svgEl('rect', { x: 180, y: 92, width: 14, height: 3, rx: 1.5, fill: '#334155' }),
+            svgEl('path', { d: 'M177 44 L197 44 L193 33 L181 33 Z', fill: isLit ? '#FCD34D' : '#64748B', stroke: '#334155', 'stroke-width': 1.3 }),
+            svgEl('rect', { x: 116, y: 58, width: 16, height: 24, rx: 2, fill: '#1E293B', stroke: '#64748B', 'stroke-width': 1.4 }),
+            svgEl('rect', { x: 119, y: 61, width: 10, height: 18, rx: 1, fill: isLit ? '#0F172A' : '#1E293B' })
+          );
+        } else if (dept.prop === 'bookshelf_win') {
+          nodes.push(
+            svgEl('rect', { x: 12, y: 19, width: 38, height: 76, rx: 1.5, fill: '#7C4D2B', stroke: '#3E2716', 'stroke-width': 1.4 }),
+            svgEl('rect', { x: 15, y: 23, width: 32, height: 19, fill: '#4E2F1B' }),
+            svgEl('rect', { x: 15, y: 46, width: 32, height: 19, fill: '#4E2F1B' }),
+            svgEl('rect', { x: 15, y: 69, width: 32, height: 20, fill: '#4E2F1B' }),
+            svgEl('rect', { x: 17, y: 26, width: 5, height: 16, fill: '#EF4444' }),
+            svgEl('rect', { x: 23, y: 28, width: 5, height: 14, fill: '#3B82F6' }),
+            svgEl('rect', { x: 29, y: 25, width: 5, height: 17, fill: '#FACC15' }),
+            svgEl('rect', { x: 35, y: 29, width: 5, height: 13, fill: '#10B981' }),
+            svgEl('rect', { x: 18, y: 49, width: 6, height: 16, fill: '#A855F7' }),
+            svgEl('rect', { x: 25, y: 51, width: 5, height: 14, fill: '#F97316' }),
+            svgEl('rect', { x: 31, y: 48, width: 6, height: 17, fill: '#38BDF8' }),
+            svgEl('rect', { x: 17, y: 73, width: 7, height: 16, fill: '#F43F5E' }),
+            svgEl('rect', { x: 26, y: 72, width: 6, height: 17, fill: '#22C55E' }),
+            svgEl('rect', { x: 124, y: 14, width: 58, height: 35, rx: 2, fill: isLit ? '#BAE6FD' : '#334155', stroke: isLit ? '#E2E8F0' : '#475569', 'stroke-width': 2.5 }),
+            svgEl('line', { x1: 153, y1: 14, x2: 153, y2: 49, stroke: isLit ? '#E2E8F0' : '#475569', 'stroke-width': 2 })
+          );
+        } else if (dept.prop === 'clock_code') {
+          nodes.push(
+            svgEl('circle', { cx: 28, cy: 27, r: 12, fill: '#F8FAFC', stroke: '#334155', 'stroke-width': 2 }),
+            svgEl('line', { x1: 28, y1: 27, x2: 28, y2: 19, stroke: '#1E293B', 'stroke-width': 1.8, 'stroke-linecap': 'round' }),
+            svgEl('line', { x1: 28, y1: 27, x2: 34, y2: 27, stroke: '#1E293B', 'stroke-width': 1.8, 'stroke-linecap': 'round' }),
+            svgEl('rect', { x: 52, y: 16, width: 48, height: 28, rx: 2.5, fill: '#1E293B', stroke: '#64748B', 'stroke-width': 1.5 }),
+            svgEl('rect', { x: 57, y: 22, width: 22, height: 3, rx: 1, fill: isLit ? '#38BDF8' : '#475569' }),
+            svgEl('rect', { x: 57, y: 28, width: 32, height: 3, rx: 1, fill: isLit ? '#4ADE80' : '#475569' }),
+            svgEl('rect', { x: 57, y: 34, width: 18, height: 3, rx: 1, fill: isLit ? '#FACC15' : '#475569' }),
+            svgEl('rect', { x: 142, y: 15, width: 32, height: 16, rx: 2, fill: '#FFFFFF', stroke: '#94A3B8', 'stroke-width': 1.4 }),
+            svgEl('rect', { x: 148, y: 21, width: 20, height: 3.5, rx: 1, fill: '#475569' })
+          );
+        } else if (dept.prop === 'check_plant') {
+          nodes.push(
+            svgEl('rect', { x: 52, y: 15, width: 52, height: 30, rx: 2.5, fill: '#F8FAFC', stroke: '#94A3B8', 'stroke-width': 1.6 }),
+            svgEl('path', { d: 'M58 23 l2.5 2.5 l4 -4', stroke: '#16A34A', 'stroke-width': 1.8, 'stroke-linecap': 'round', fill: 'none' }),
+            svgEl('rect', { x: 68, y: 22, width: 28, height: 3, rx: 1, fill: '#64748B' }),
+            svgEl('path', { d: 'M58 31 l2.5 2.5 l4 -4', stroke: '#16A34A', 'stroke-width': 1.8, 'stroke-linecap': 'round', fill: 'none' }),
+            svgEl('rect', { x: 68, y: 30, width: 24, height: 3, rx: 1, fill: '#94A3B8' }),
+            svgEl('rect', { x: 18, y: 74, width: 18, height: 21, rx: 2, fill: '#475569', stroke: '#1E293B', 'stroke-width': 1.3 }),
+            svgEl('rect', { x: 22, y: 46, width: 3.5, height: 28, rx: 1.5, fill: '#16A34A' }),
+            svgEl('rect', { x: 28, y: 51, width: 3.5, height: 23, rx: 1.5, fill: '#22C55E' }),
+            svgEl('rect', { x: 128, y: 15, width: 52, height: 32, rx: 2, fill: isLit ? '#DCFCE7' : '#334155', stroke: '#94A3B8', 'stroke-width': 2 })
+          );
+        } else {
+          nodes.push(
+            svgEl('rect', { x: 13, y: 36, width: 32, height: 59, rx: 1.5, fill: '#7C4D2B', stroke: '#3E2716', 'stroke-width': 1.4 }),
+            svgEl('rect', { x: 16, y: 40, width: 26, height: 24, fill: '#52321C' }),
+            svgEl('polygon', { points: '29,43 31.5,48.5 37,49 33,53 34,58.5 29,55.5 24,58.5 25,53 21,49 26.5,48.5', fill: isLit ? '#FACC15' : '#64748B', stroke: '#1F2937', 'stroke-width': 1 }),
+            svgEl('rect', { x: 124, y: 14, width: 58, height: 35, rx: 2, fill: isLit ? '#FEF3C7' : '#334155', stroke: isLit ? '#FDE68A' : '#475569', 'stroke-width': 2.5 }),
+            svgEl('line', { x1: 153, y1: 14, x2: 153, y2: 49, stroke: isLit ? '#FDE68A' : '#475569', 'stroke-width': 2 })
+          );
+        }
+
+        // Desk Chair Backrest
+        nodes.push(
+          svgEl('rect', { x: 145, y: 63, width: 28, height: 30, rx: 7, fill: chairColor, stroke: '#18222B', 'stroke-width': 1.6 }),
+          svgEl('rect', { x: 156, y: 92, width: 6, height: 14, fill: '#334155' }),
+          svgEl('rect', { x: 144, y: 105, width: 30, height: 4, rx: 2, fill: '#1F2937' })
+        );
+
+        // Q-Version Robot Character (visible when done or active; empty chair when pending/skipped)
+        if (isLit) {
+          const robotExpr = status === 'done' ? 'done' : (agentState === 'thinking' ? 'thinking' : 'coding');
+          const botSvg = createRobotSvg(dept.skin, robotExpr, 52);
+          botSvg.setAttribute('x', '133');
+          botSvg.setAttribute('y', '39');
+          nodes.push(svgEl('g', { class: 'pipe-bot-group' }, [botSvg]));
+        }
+
+        // Foreground Desk
+        nodes.push(
+          svgEl('rect', { x: 50, y: 92, width: 7, height: 33, fill: deskLegColor }),
+          svgEl('rect', { x: 171, y: 92, width: 7, height: 33, fill: deskLegColor }),
+          svgEl('rect', { x: 44, y: 85, width: 144, height: 8, rx: 2.5, fill: deskTopColor, stroke: '#1F2937', 'stroke-width': 1.4 }),
+          svgEl('rect', { x: 138, y: 82.5, width: 22, height: 3, rx: 1, fill: '#334155', stroke: '#18222B', 'stroke-width': 0.9 })
+        );
+
+        // Desk Monitor + Screen Content
+        nodes.push(
+          svgEl('rect', { x: 91, y: 78, width: 8, height: 7, fill: '#334155' }),
+          svgEl('rect', { x: 81, y: 83.5, width: 28, height: 3, rx: 1.5, fill: '#1E293B' }),
+          svgEl('rect', { x: 69, y: 50, width: 52, height: 31, rx: 4, fill: '#1E293B', stroke: isLit ? '#94A3B8' : '#475569', 'stroke-width': 1.8 }),
+          svgEl('rect', { x: 73, y: 54, width: 44, height: 23, rx: 2, fill: status === 'active' ? '#0F222D' : '#131B22' })
+        );
+
+        if (status === 'done') {
+          nodes.push(
+            svgEl('path', {
+              d: 'M85 65.5 L92 72 L106 58.5',
+              stroke: '#4ADE80',
+              'stroke-width': 3.6,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round',
+              fill: 'none'
+            })
+          );
+        } else if (status === 'active') {
+          nodes.push(
+            svgEl('rect', { x: 78, y: 58.5, width: 24, height: 2.8, rx: 1.2, fill: '#84CC16', class: 'pipe-code-bar' }),
+            svgEl('rect', { x: 78, y: 63.8, width: 32, height: 2.8, rx: 1.2, fill: '#38BDF8', class: 'pipe-code-bar' }),
+            svgEl('rect', { x: 82, y: 69.2, width: 22, height: 2.8, rx: 1.2, fill: '#FACC15', class: 'pipe-code-bar' })
+          );
+        } else {
+          nodes.push(
+            svgEl('line', { x1: 77, y1: 58, x2: 88, y2: 58, stroke: '#334155', 'stroke-width': 1.5, 'stroke-linecap': 'round' })
+          );
+        }
+
+        // Dimming overlay for unlit rooms ("還沒上班" / "本檔免跑")
+        if (!isLit) {
+          nodes.push(
+            svgEl('rect', {
+              x: 0,
+              y: 0,
+              width: 240,
+              height: 132,
+              fill: '#0A0E14',
+              opacity: status === 'skipped' ? 0.62 : 0.50
+            })
+          );
+        }
+
+        // Top-right green checkmark stamp for completed rooms
+        if (status === 'done') {
+          nodes.push(
+            svgEl('circle', { cx: 218, cy: 17, r: 9.5, fill: '#16A34A', stroke: '#FFFFFF', 'stroke-width': 1.6 }),
+            svgEl('path', {
+              d: 'M213.5 17.2 L216.8 20.4 L222.8 14.2',
+              stroke: '#FFFFFF',
+              'stroke-width': 2.2,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round',
+              fill: 'none'
+            })
+          );
+        }
+
+        return svgEl('svg', {
+          viewBox: '0 0 240 132',
+          class: 'pipe-scene-svg',
+          fill: 'none',
+          'aria-hidden': 'true'
+        }, nodes);
+      }
+
+      function renderPipelineBoard() {
+        const wrap = document.getElementById('pipelineStageWrap');
+        if (!wrap) return;
+        const model = resolvePipelineState();
+        const board = document.createElement('div');
+        board.className = 'pipeline-board';
+
+        // 1. Top Execution Banner
+        const banner = document.createElement('section');
+        banner.className = 'pipe-banner';
+        banner.setAttribute('aria-label', '目前流程執行狀態');
+
+        const bTop = document.createElement('div');
+        bTop.className = 'pipe-banner-top';
+
+        const bTitleWrap = document.createElement('div');
+        bTitleWrap.className = 'pipe-banner-title-wrap';
+        const bAvatar = document.createElement('div');
+        bAvatar.className = 'pipe-banner-avatar';
+        const bSkin = model.agent ? resolveAgentSkin(model.agent) : 'antigravity';
+        const bState = model.allDone ? 'done' : (model.agent?.state || 'coding');
+        bAvatar.appendChild(createRobotSvg(bSkin, bState, 22));
+
+        const bTitle = document.createElement('strong');
+        bTitle.className = 'pipe-banner-title';
+        const actorName = model.agent ? model.agent.name : '雲端・Antigravity';
+        if (model.isOverride) {
+          bTitle.textContent = `${actorName}（預覽演練）`;
+        } else if (model.modeKind === 'live') {
+          bTitle.textContent = `${actorName} 執行中`;
+        } else if (model.modeKind === 'tier1') {
+          bTitle.textContent = `${actorName} 在線`;
+        } else {
+          bTitle.textContent = '築夢 AI 流程大樓（預覽）';
+        }
+
+        const tierPill = document.createElement('span');
+        tierPill.className = 'pipe-tier-pill';
+        if (model.modeKind === 'tier1' && !model.isOverride) {
+          tierPill.textContent = '🟢 一檔直出';
+        } else if (model.tier === 'T2') {
+          tierPill.textContent = '🟡 二檔・3 關';
+        } else {
+          tierPill.textContent = '🔴 三檔・6 部門';
+        }
+        bTitleWrap.append(bAvatar, bTitle, tierPill);
+
+        const syncSpan = document.createElement('span');
+        syncSpan.className = 'pipe-sync-time';
+        syncSpan.textContent = model.syncLabel;
+        bTop.append(bTitleWrap, syncSpan);
+
+        const bSub = document.createElement('div');
+        bSub.className = 'pipe-banner-sub';
+        if (model.modeKind === 'tier1' && !model.isOverride) {
+          bSub.textContent = `${actorName}：${model.agent?.task || '一檔快速處理中'}（不經多部門流程；下方可點擊預覽各部門亮燈）`;
+        } else if (model.allDone) {
+          bSub.textContent = `${actorName}：本輪全流程已驗收完成，等待下一步指令。`;
+        } else {
+          bSub.textContent = `${actorName}：正在工作（${model.activeDept.num} ${model.activeDept.name}）・點擊任一房間可試點預覽`;
+        }
+
+        const presetRow = document.createElement('div');
+        presetRow.className = 'pipe-preset-row';
+        const pLbl = document.createElement('span');
+        pLbl.className = 'pipe-preset-lbl';
+        pLbl.textContent = '模擬切換：';
+        presetRow.appendChild(pLbl);
+
+        const presets = [
+          {
+            id: 't3-design',
+            label: '🔴 三檔設計',
+            active: model.isOverride && model.tier === 'T3' && !model.allDone && model.stageIndex === 2,
+            onClick: () => {
+              app.pipelineOverride = { tier: 'T3', stageIndex: 2, allDone: false, source: 'preset' };
+              renderPipelineBoard();
+            }
+          },
+          {
+            id: 't2-dev',
+            label: '🟡 二檔實作',
+            active: model.isOverride && model.tier === 'T2' && !model.allDone && model.stageIndex === 3,
+            onClick: () => {
+              app.pipelineOverride = { tier: 'T2', stageIndex: 3, allDone: false, source: 'preset' };
+              renderPipelineBoard();
+            }
+          },
+          {
+            id: 'all-done',
+            label: '✅ 全數完成',
+            active: model.isOverride && model.allDone,
+            onClick: () => {
+              app.pipelineOverride = { tier: 'T3', stageIndex: 5, allDone: true, source: 'preset' };
+              renderPipelineBoard();
+            }
+          },
+          {
+            id: 'live',
+            label: '↺ 跟隨即時',
+            active: !model.isOverride,
+            onClick: () => {
+              app.pipelineOverride = null;
+              renderPipelineBoard();
+            }
+          }
+        ];
+
+        presets.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `pipe-preset-btn${p.active ? ' active' : ''}`;
+          btn.dataset.pipePreset = p.id;
+          btn.textContent = p.label;
+          btn.addEventListener('click', p.onClick);
+          presetRow.appendChild(btn);
+        });
+
+        banner.append(bTop, bSub, presetRow);
+        board.appendChild(banner);
+
+        // 2. Section Header Bar ("流程" + "流程圖 | 辦公室")
+        const secBar = document.createElement('div');
+        secBar.className = 'pipe-section-bar';
+        const secLeft = document.createElement('div');
+        secLeft.className = 'pipe-section-left';
+        const secTitle = document.createElement('h2');
+        secTitle.className = 'pipe-section-title';
+        secTitle.textContent = '流程';
+        const secProg = document.createElement('span');
+        secProg.className = 'pipe-section-prog';
+        secProg.textContent = `${model.doneCount} / ${model.totalActiveSteps} 完成`;
+        secLeft.append(secTitle, secProg);
+
+        const subSwitch = document.createElement('div');
+        subSwitch.className = 'pipe-sub-switch';
+        subSwitch.setAttribute('role', 'group');
+        subSwitch.setAttribute('aria-label', '切換流程圖或辦公室房間視圖');
+
+        [
+          { key: 'flow', label: '流程圖' },
+          { key: 'office', label: '辦公室' }
+        ].forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isAct = app.pipelineSubView === opt.key;
+          btn.className = `pipe-sub-opt${isAct ? ' active' : ''}`;
+          btn.dataset.pipeSub = opt.key;
+          btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            app.pipelineSubView = opt.key;
+            savePrefs();
+            renderPipelineBoard();
+          });
+          subSwitch.appendChild(btn);
+        });
+
+        secBar.append(secLeft, subSwitch);
+        board.appendChild(secBar);
+
+        const handleDeptClick = (item) => {
+          const nextTier = (model.tier === 'T2' && item.dept.tier2) ? 'T2' : 'T3';
+          const isFinalStep = (nextTier === 'T2' && item.idx === 4) || (nextTier === 'T3' && item.idx === 5);
+          if (isFinalStep && model.isOverride && model.stageIndex === item.idx && !model.allDone) {
+            app.pipelineOverride = { tier: nextTier, stageIndex: item.idx, allDone: true, source: 'preset' };
+          } else {
+            app.pipelineOverride = { tier: nextTier, stageIndex: item.idx, allDone: false, source: 'preset' };
+          }
+          renderPipelineBoard();
+        };
+
+        // 3. Body: Office Rooms Grid OR Flowchart List
+        if (app.pipelineSubView === 'flow') {
+          const flowList = document.createElement('div');
+          flowList.className = 'pipe-flow-list';
+          model.departments.forEach((item, i) => {
+            const nodeWrap = document.createElement('div');
+            nodeWrap.className = 'pipe-flow-node-wrap';
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'pipe-flow-card';
+            card.dataset.pipeState = item.status;
+            card.dataset.deptKey = item.dept.key;
+
+            const botBox = document.createElement('div');
+            botBox.className = 'pipe-flow-bot';
+            const botExpr = item.status === 'done'
+              ? 'done'
+              : (item.status === 'active' ? (model.agent?.state === 'thinking' ? 'thinking' : 'coding') : 'resting');
+            botBox.appendChild(createRobotSvg(item.dept.skin, botExpr, 30));
+
+            const body = document.createElement('div');
+            body.className = 'pipe-flow-body';
+
+            const fHead = document.createElement('div');
+            fHead.className = 'pipe-flow-head';
+            const fName = document.createElement('span');
+            fName.className = 'pipe-flow-name';
+            fName.textContent = `${item.dept.num} ${item.dept.name}`;
+
+            const fMeta = document.createElement('div');
+            fMeta.className = 'pipe-flow-meta';
+            const fWork = document.createElement('span');
+            fWork.className = 'pipe-flow-work';
+            fWork.textContent = `工作：${item.dept.work}`;
+            const fBadge = document.createElement('span');
+            fBadge.className = 'pipe-badge';
+            fBadge.dataset.badge = item.badgeKey;
+            fBadge.textContent = item.badgeText;
+            fMeta.append(fWork, fBadge);
+            fHead.append(fName, fMeta);
+
+            const fDesc = document.createElement('div');
+            fDesc.className = 'pipe-flow-desc';
+            fDesc.textContent = item.summary;
+
+            body.append(fHead, fDesc);
+            card.append(botBox, body);
+            card.addEventListener('click', () => handleDeptClick(item));
+            nodeWrap.appendChild(card);
+
+            if (i < model.departments.length - 1) {
+              const rail = document.createElement('div');
+              rail.className = 'pipe-flow-rail';
+              const line = document.createElement('span');
+              const lineCls = item.status === 'done'
+                ? ' is-done'
+                : (item.status === 'active' ? ' is-active' : '');
+              line.className = `pipe-flow-line${lineCls}`;
+              rail.appendChild(line);
+              nodeWrap.appendChild(rail);
+            }
+            flowList.appendChild(nodeWrap);
+          });
+          board.appendChild(flowList);
+        } else {
+          const grid = document.createElement('div');
+          grid.className = 'pipe-room-grid';
+
+          model.departments.forEach((item) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'pipe-room-card';
+            card.dataset.pipeState = item.status;
+            card.dataset.deptKey = item.dept.key;
+
+            const head = document.createElement('div');
+            head.className = 'pipe-card-head';
+            const title = document.createElement('span');
+            title.className = 'pipe-card-title';
+            title.textContent = `${item.dept.num} ${item.dept.name}`;
+            const badge = document.createElement('span');
+            badge.className = 'pipe-badge';
+            badge.dataset.badge = item.badgeKey;
+            badge.textContent = item.badgeText;
+            head.append(title, badge);
+
+            const scene = document.createElement('div');
+            scene.className = 'pipe-room-scene';
+            scene.appendChild(createPipelineRoomSvg(item.dept, item.status, model.agent?.state || 'coding'));
+
+            const workTag = document.createElement('span');
+            workTag.className = 'pipe-work-tag';
+            workTag.textContent = `工作：${item.dept.work}`;
+            scene.appendChild(workTag);
+
+            const summary = document.createElement('div');
+            summary.className = 'pipe-card-summary';
+            summary.textContent = item.summary;
+
+            card.append(head, scene, summary);
+            card.addEventListener('click', () => handleDeptClick(item));
+            grid.appendChild(card);
+          });
+
+          board.appendChild(grid);
+        }
+
+        wrap.replaceChildren(board);
+      }
+
       function renderMobileAgentStrip(agents) {
         const strip = document.getElementById('mobileAgentStrip');
         if (!strip) return;
@@ -7233,6 +8561,7 @@ function doPost(e) {
 
         renderMobileAgentStrip(agents);
         if (app.viewMode === '2d') renderFlat2DBoard();
+        else if (app.viewMode === 'pipeline') renderPipelineBoard();
         document.getElementById('hudLayer').classList.toggle('hidden-labels', !app.showHud);
         const mobHudBtn = document.getElementById('mobileToggleHudBtn');
         if (mobHudBtn) mobHudBtn.classList.toggle('active', app.showHud);
@@ -7610,7 +8939,12 @@ function doPost(e) {
       });
       const mobViewBtn = document.getElementById('mobileViewModeBtn');
       if (mobViewBtn) {
-        mobViewBtn.addEventListener('click', () => applyViewMode(app.viewMode === '2d' ? '25d' : '2d', true));
+        mobViewBtn.addEventListener('click', () => {
+          const nextMode = app.viewMode === '2d'
+            ? 'pipeline'
+            : (app.viewMode === 'pipeline' ? '25d' : '2d');
+          applyViewMode(nextMode, true);
+        });
       }
 
       // Quick bottom buttons
@@ -7932,6 +9266,7 @@ function doPost(e) {
       function applyCloudSnapshot(snap) {
         if (!snap || !snap.ok) return;
         app.localMode = 'cloud';
+        app.lastSyncAt = Date.now();
         app.cloudAgents = Array.isArray(snap.agents)
           ? snap.agents.map((a, i) => ({ ...a, avatarVar: i % 4 }))
           : [];
@@ -8038,6 +9373,7 @@ function doPost(e) {
       function applyWatcherSnapshot(snap) {
         if (!snap || !snap.ok) return;
         app.localMode = 'live';
+        app.lastSyncAt = Date.now();
         app.localAgents = Array.isArray(snap.agents)
           ? snap.agents.map((a, i) => ({ ...a, avatarVar: i % 4 }))
           : [];
