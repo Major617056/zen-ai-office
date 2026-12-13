@@ -65,10 +65,15 @@ function timingSafeEqual_(a, b) {
 function sanitizeText_(raw, maxLen) {
   if (raw === null || raw === undefined) return '';
   return String(raw)
-    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[\x00-\x1F\x7F]+/g, ' ')
     .replace(/[<>]/g, '')
     .trim()
     .slice(0, maxLen || 36);
+}
+
+function cellSafeText_(val) {
+  var s = val === null || val === undefined ? '' : String(val);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
 function todayTaipei_() {
@@ -236,7 +241,8 @@ function upsertAgent_(ss, payload) {
   if (lastRow >= 2) {
     var rows = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
     for (var i = 0; i < rows.length; i++) {
-      if (String(rows[i][0]) === id) {
+      var rowId = String(rows[i][0]);
+      if (rowId === id || rowId === "'" + id) {
         foundRow = i + 2;
         prev = rows[i];
         break;
@@ -262,17 +268,17 @@ function upsertAgent_(ss, payload) {
   var prevTurns = prev ? Math.max(0, Number(prev[8]) || 0) : 0;
 
   var nextRow = [
-    id,
-    name,
-    tool,
-    model,
-    zone,
-    state,
-    task,
+    cellSafeText_(id),
+    cellSafeText_(name),
+    cellSafeText_(tool),
+    cellSafeText_(model),
+    cellSafeText_(zone),
+    cellSafeText_(state),
+    cellSafeText_(task),
     prevTok + tokensDelta,
     prevTurns + turnsDelta,
     nowIso,
-    source
+    cellSafeText_(source)
   ];
 
   if (foundRow !== -1) {
@@ -308,7 +314,8 @@ function deleteAgent_(ss, id, allowCoreDelete) {
   if (lastRow < 2) return false;
   var rows = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
   for (var i = rows.length - 1; i >= 0; i--) {
-    if (String(rows[i][0]) === cleanId) {
+    var rowId = String(rows[i][0]);
+    if (rowId === cleanId || rowId === "'" + cleanId) {
       sheet.deleteRow(i + 2);
       return true;
     }
@@ -343,7 +350,7 @@ function batchUpdateState_(ss, nextState, includeIds) {
 function doGet(e) {
   var params = (e && e.parameter) ? e.parameter : {};
   var expected = PropertiesService.getScriptProperties().getProperty(OFFICE_PROP_KEY) || '';
-  if (!timingSafeEqual_(String(params.token || ''), expected)) {
+  if (!expected || expected.length < 16 || !timingSafeEqual_(String(params.token || ''), expected)) {
     return jsonOut_({ ok: false, error: 'Unauthorized' });
   }
 
@@ -395,7 +402,7 @@ function doPost(e) {
   }
 
   var expected = PropertiesService.getScriptProperties().getProperty(OFFICE_PROP_KEY) || '';
-  if (!timingSafeEqual_(String(body.token || ''), expected)) {
+  if (!expected || expected.length < 16 || !timingSafeEqual_(String(body.token || ''), expected)) {
     return jsonOut_({ ok: false, error: 'Unauthorized' });
   }
 

@@ -36,6 +36,7 @@ const EXTRA_ALLOWED_ORIGINS = new Set(
     .map((s) => s.trim())
     .filter(Boolean)
 );
+const ALLOW_FILE_ORIGIN = process.env.ALLOW_FILE_ORIGIN === '1';
 
 const VALID_STATES = new Set(['coding', 'thinking', 'waiting', 'resting', 'done']);
 const VALID_ZONES = new Set(['dream', 'maker', 'brain', 'garden']);
@@ -137,6 +138,16 @@ function makeAgentDisplayName(tool, project, index) {
   const base = pool[index % pool.length];
   const proj = sanitizeLabel(project, 18);
   return proj ? `${base}・${proj}` : base;
+}
+
+function defaultLocalTask(tool, state) {
+  const map = {
+    coding: '本機終端機實作中',
+    thinking: '本機終端機思考中',
+    waiting: '等待本機回覆確認',
+    done: '本機任務已完成'
+  };
+  return map[state] || '本機待機休憩中';
 }
 
 function walkRecentFiles(rootDir, exts, maxDepth = 5, maxAgeMs = DAY_MS) {
@@ -347,6 +358,7 @@ function scanClaudeSessions() {
       project,
       zone: inferZone(project, 'claude'),
       state,
+      task: defaultLocalTask('claude', state),
       tokensToday: fileTokens,
       turnsToday: turns,
       updatedAt: new Date(f.mtimeMs).toISOString(),
@@ -458,6 +470,7 @@ function scanCodexSessions() {
       project,
       zone: inferZone(project, 'codex'),
       state,
+      task: defaultLocalTask('codex', state),
       tokensToday: fileTokens,
       turnsToday: turns,
       updatedAt: new Date(f.mtimeMs).toISOString(),
@@ -577,6 +590,7 @@ function scanGeminiSessions() {
       project,
       zone: inferZone(project, 'gemini'),
       state,
+      task: defaultLocalTask('gemini', state),
       tokensToday: fileTokens,
       turnsToday: turns,
       updatedAt: new Date(f.mtimeMs).toISOString(),
@@ -623,7 +637,14 @@ function collectState(force = false) {
     source: 'webhook'
   }));
 
-  const combined = [...manualList, ...claude.agents, ...codex.agents, ...gemini.agents];
+  const rawCombined = [...manualList, ...claude.agents, ...codex.agents, ...gemini.agents];
+  const seenIds = new Set();
+  const combined = [];
+  for (const item of rawCombined) {
+    if (!item || !item.id || seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    combined.push(item);
+  }
 
   // Prioritize active agents first, then most recently updated, capped at 8
   const rank = { waiting: 0, coding: 1, thinking: 2, done: 3, resting: 4 };
@@ -696,7 +717,7 @@ function isAllowedHost(hostHeader) {
 
 function isAllowedOrigin(origin) {
   if (typeof origin !== 'string' || !origin) return false;
-  if (origin === 'null') return true;
+  if (origin === 'null') return ALLOW_FILE_ORIGIN;
   if (origin === 'https://major617056.github.io') return true;
   if (EXTRA_ALLOWED_ORIGINS.has(origin)) return true;
   return /^https?:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/i.test(origin);
@@ -734,16 +755,21 @@ function readBodyJson(req) {
   return new Promise((resolve, reject) => {
     let raw = '';
     let size = 0;
+    let settled = false;
     req.on('data', (chunk) => {
+      if (settled) return;
       size += chunk.length;
       if (size > 65536) {
+        settled = true;
+        req.pause();
         reject(new Error('Payload too large'));
-        req.destroy();
         return;
       }
       raw += chunk.toString('utf8');
     });
     req.on('end', () => {
+      if (settled) return;
+      settled = true;
       if (!raw.trim()) {
         resolve({});
         return;
@@ -754,7 +780,11 @@ function readBodyJson(req) {
         reject(new Error('Invalid JSON'));
       }
     });
-    req.on('error', reject);
+    req.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    });
   });
 }
 
@@ -833,6 +863,17 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && pathname === '/api/report') {
+    const contentType = String(req.headers['content-type'] || '').toLowerCase();
+    if (!contentType.includes('application/json')) {
+      sendJson(req, res, 415, { ok: false, error: 'Content-Type must be application/json' });
+      return;
+    }
+    const contentLen = Number(req.headers['content-length']);
+    if (Number.isFinite(contentLen) && contentLen > 65536) {
+      res.setHeader('Connection', 'close');
+      sendJson(req, res, 413, { ok: false, error: 'Payload too large' });
+      return;
+    }
     try {
       const body = await readBodyJson(req);
       resetDailyManualIfNeeded();
@@ -864,7 +905,7 @@ const server = http.createServer(async (req, res) => {
 
       const record = {
         id,
-        name: sanitizeLabel(String(body.name || existing?.name || makeAgentDisplayName(tool, project, manualAgents.size)), 24),
+        name: sanitizeLabel(String(body.name || ''), 24) || existing?.name || makeAgentDisplayName(tool, project, manualAgents.size),
         tool,
         model: sanitizeLabel(String(body.model || existing?.model || tool.toUpperCase()), 24),
         project: project || existing?.project || '自訂工作區',
@@ -883,7 +924,9 @@ const server = http.createServer(async (req, res) => {
       broadcastSse(snapshot);
       sendJson(req, res, 200, { ok: true, agent: record, state: snapshot });
     } catch (err) {
-      sendJson(req, res, 400, { ok: false, error: err.message || 'Bad request' });
+      const status = err && err.message === 'Payload too large' ? 413 : 400;
+      if (status === 413) res.setHeader('Connection', 'close');
+      sendJson(req, res, status, { ok: false, error: err?.message || 'Bad request' });
     }
     return;
   }
@@ -894,6 +937,11 @@ const server = http.createServer(async (req, res) => {
       id = decodeURIComponent(pathname.slice('/api/agent/'.length));
     } catch {
       sendJson(req, res, 400, { ok: false, error: 'Invalid agent ID encoding' });
+      return;
+    }
+    id = sanitizeLabel(id, 36);
+    if (!id) {
+      sendJson(req, res, 400, { ok: false, error: 'Missing agent id' });
       return;
     }
     const existed = manualAgents.delete(id);
@@ -931,5 +979,5 @@ process.on('SIGTERM', shutdown);
 
 server.listen(PORT, HOST, () => {
   console.log(`[築夢禪居 AI 辦公室] 本機監控已啟動：http://${HOST}:${PORT}`);
-  console.log(`[隱私安全] 僅綁定本機 127.0.0.1，並啟用 Host 與來源白名單驗證，對話原文不上雲。`);
+  console.log(`[隱私安全] 僅綁定本機 127.0.0.1，啟用 Host／來源白名單（預設阻擋 Origin: null，file:// 需設定 ALLOW_FILE_ORIGIN=1），對話原文不上雲。`);
 });

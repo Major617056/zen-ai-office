@@ -46,7 +46,7 @@ v2.4 在行動優先 2D／2.5D 基礎上新增 **📋 流程大樓** 部門流�
 
 ## 🔒 資安防護與隱私設計
 - **公私完全分離**：公開網頁與 GitHub 專案內不含任何試算表 ID、金鑰、帳號或個人資料。
-- **GAS 專屬金鑰驗證**：`gas-sync.gs` 使用隨機 32 碼 `OFFICE_TOKEN` 進行恆定時間比對驗證，並以 `LockService` 保護並發寫入。
-- **本機防 DNS Rebinding + 嚴格 CORS 白名單**：`watcher.mjs` 僅綁定 `127.0.0.1`，驗證 `Host` 標頭，僅允許 `localhost`、`127.0.0.1`、`file://` 與 `https://major617056.github.io`。
+- **GAS 專屬金鑰驗證＋公式注入防護**：`gas-sync.gs` 使用隨機 32 碼 `OFFICE_TOKEN` 進行恆定時間比對驗證（最短 16 碼防空金鑰誤放行），搭配 `LockService` 保護並發寫入與 `cellSafeText_` 防止試算表公式注入。
+- **本機防 DNS Rebinding + 嚴格 CORS 白名單**：`watcher.mjs` 僅綁定 `127.0.0.1`，驗證 `Host` 標頭與 `application/json` 寫入型別，僅允許 `localhost`、`127.0.0.1` 與 `https://major617056.github.io`（預設阻擋沙盒 `Origin: null`，若需本機 `file://` 直接連線可設定環境變數 `ALLOW_FILE_ORIGIN=1`）。
 - **不讀不傳對話原文**：無論雲端狀態表或本機監控，僅記錄狀態、分區、簡短公開摘要與 Token 統計。
 - **前端嚴格 CSP 與零 `innerHTML`**：網頁內建 `Content-Security-Policy` 限制連線範圍，全程不使用 `innerHTML`、`eval` 或外部圖片／音檔。
