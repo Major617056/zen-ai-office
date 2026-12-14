@@ -3264,6 +3264,7 @@
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
               <button type="button" class="btn btn-primary" id="connectCloudBtn" style="flex:1;">☁️ 連線雲端同步</button>
+              <button type="button" class="btn btn-sm" id="syncCloudNowBtn" title="立即向雲端試算表拉取最新狀態">🔄 立即同步</button>
               <button type="button" class="btn" id="disconnectCloudBtn">切回單機</button>
               <button type="button" class="btn" id="clearCloudBtn" title="清除瀏覽器保存的金鑰">🗑️ 清除金鑰</button>
             </div>
@@ -4484,6 +4485,44 @@ function readSnapshot_(ss) {
   }
 
   var todayTokens = byTool.claude.tokens + byTool.codex.tokens + byTool.gemini.tokens + byTool.custom.tokens;
+  if (todayTokens === 0 && agents.length > 0) {
+    var todayAgentTokens = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+    var todayAgentTurns = 0;
+    var allAgentTokens = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+    var allAgentTurns = 0;
+    var matchedToday = false;
+
+    for (var fIdx = 0; fIdx < agents.length; fIdx++) {
+      var fag = agents[fIdx];
+      var fTool = byTool[fag.tool] ? fag.tool : 'custom';
+      allAgentTokens[fTool] += fag.tokensToday;
+      allAgentTurns += fag.turnsToday;
+      var agDate = '';
+      try {
+        if (fag.updatedAt) {
+          var parsedDt = new Date(fag.updatedAt);
+          if (!isNaN(parsedDt.getTime())) {
+            agDate = Utilities.formatDate(parsedDt, OFFICE_TZ, 'yyyy-MM-dd');
+          }
+        }
+      } catch (e) {}
+      if (agDate === today) {
+        matchedToday = true;
+        todayAgentTokens[fTool] += fag.tokensToday;
+        todayAgentTurns += fag.turnsToday;
+      }
+    }
+
+    var srcTokens = matchedToday ? todayAgentTokens : allAgentTokens;
+    var srcTurns = matchedToday ? todayAgentTurns : allAgentTurns;
+    byTool.claude.tokens = srcTokens.claude;
+    byTool.codex.tokens = srcTokens.codex;
+    byTool.gemini.tokens = srcTokens.gemini;
+    byTool.custom.tokens = srcTokens.custom;
+    if (totalTurns === 0) totalTurns = srcTurns;
+    todayTokens = byTool.claude.tokens + byTool.codex.tokens + byTool.gemini.tokens + byTool.custom.tokens;
+  }
+
   return {
     ok: true,
     mode: 'cloud-gas',
@@ -4986,6 +5025,7 @@ function doPost(e) {
         pipelineSubView: 'office',
         pipelineOverride: null,
         pipelineHistory: {},
+        lastLivePipelineSig: '',
         lastSyncAt: 0,
         lastWatcherMsg: '',
         particles: [],
@@ -5587,7 +5627,7 @@ function doPost(e) {
 
       function getCombinedAgents() {
         const byId = new Map();
-        if (app.localMode === 'cloud' && app.cloudAgents.length > 0) {
+        if ((app.localMode === 'cloud' || (app.localMode === 'connecting' && app.cloudSyncEnabled)) && app.cloudAgents.length > 0) {
           for (const a of app.cloudAgents) {
             if (a && a.id) byId.set(a.id, a);
           }
@@ -7954,11 +7994,10 @@ function doPost(e) {
         if (changed) savePrefs();
       }
 
-      function resolvePipelineState() {
-        const agents = getCombinedAgents();
+      function findPrimaryPipelineAgent(agents) {
         const tagged = [];
-        agents.forEach((ag) => {
-          const parsed = parsePipelineTask(ag.task);
+        (Array.isArray(agents) ? agents : []).forEach((ag) => {
+          const parsed = parsePipelineTask(ag?.task);
           if (parsed) tagged.push({ agent: ag, parsed });
         });
         tagged.sort((a, b) => {
@@ -7968,8 +8007,22 @@ function doPost(e) {
           const tb = Date.parse(b.agent.updatedAt || '') || 0;
           return tb - ta;
         });
+        return tagged[0] || null;
+      }
 
-        const liveMatch = tagged[0] || null;
+      function syncLivePipelineOverride(agents) {
+        const match = findPrimaryPipelineAgent(agents);
+        if (!match) return;
+        const sig = `${match.agent.id}|${match.agent.task || ''}|${match.agent.state || ''}`;
+        if (sig !== app.lastLivePipelineSig) {
+          app.lastLivePipelineSig = sig;
+          app.pipelineOverride = null;
+        }
+      }
+
+      function resolvePipelineState() {
+        const agents = getCombinedAgents();
+        const liveMatch = findPrimaryPipelineAgent(agents);
         if (liveMatch) syncPipelineHistory(liveMatch.parsed);
 
         const fallbackAgent = liveMatch
@@ -8634,7 +8687,8 @@ function doPost(e) {
         // Quota Bar
         let byTool = app.standaloneTokensByTool;
         let totalTurns = app.standaloneTurns;
-        const activeQuota = app.localMode === 'cloud'
+        const isCloudActive = app.localMode === 'cloud' || (app.localMode === 'connecting' && app.cloudAgents.length > 0);
+        const activeQuota = isCloudActive
           ? app.cloudQuota
           : (app.localMode === 'live' ? app.localQuota : null);
         if (activeQuota) {
@@ -8645,6 +8699,18 @@ function doPost(e) {
             custom: activeQuota.byTool?.custom?.tokens || 0
           };
           totalTurns = activeQuota.todayTurns || 0;
+        }
+        const activeSum = (byTool.claude || 0) + (byTool.codex || 0) + (byTool.gemini || 0) + (byTool.custom || 0);
+        if (isCloudActive && activeSum === 0 && app.cloudAgents.length > 0) {
+          const sumTool = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+          let sumTurns = 0;
+          app.cloudAgents.forEach((ag) => {
+            const tKey = Object.prototype.hasOwnProperty.call(sumTool, ag.tool) ? ag.tool : 'custom';
+            sumTool[tKey] += Math.max(0, Number(ag.tokensToday) || 0);
+            sumTurns += Math.max(0, Number(ag.turnsToday) || 0);
+          });
+          byTool = sumTool;
+          totalTurns = sumTurns;
         }
         const totalTok = (byTool.claude || 0) + (byTool.codex || 0) + (byTool.gemini || 0) + (byTool.custom || 0);
         const budget = Math.max(10000, app.budgetTokens);
@@ -9325,6 +9391,8 @@ function doPost(e) {
       let eventSource = null;
       let pollTimer = null;
       let cloudTimer = null;
+      let cloudErrorCount = 0;
+      let cloudPollInFlight = false;
 
       function validateLocalWatcherUrl(rawUrl) {
         try {
@@ -9402,6 +9470,8 @@ function doPost(e) {
       async function gasPost(payload) {
         const res = await fetch(app.cloudGasUrl, {
           method: 'POST',
+          cache: 'no-store',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ token: app.cloudGasToken, ...payload })
         });
@@ -9411,14 +9481,31 @@ function doPost(e) {
         return json;
       }
 
+      function isCloudAuthError(err) {
+        return String(err?.message || '').toLowerCase().includes('unauthorized');
+      }
+
+      function ensureCloudPolling() {
+        if (cloudTimer) return;
+        cloudTimer = setInterval(() => {
+          if (!document.hidden && app.cloudSyncEnabled && app.cloudGasUrl && app.cloudGasToken && app.localMode !== 'live') {
+            pollCloudOnce();
+          }
+        }, 6000);
+      }
+
       function applyCloudSnapshot(snap) {
         if (!snap || !snap.ok) return;
+        cloudErrorCount = 0;
         app.localMode = 'cloud';
         app.lastSyncAt = Date.now();
         app.cloudAgents = Array.isArray(snap.agents)
           ? snap.agents.map((a, i) => ({ ...a, avatarVar: i % 4 }))
           : [];
         app.cloudQuota = snap.quota || null;
+        if (typeof syncLivePipelineOverride === 'function') {
+          syncLivePipelineOverride(app.cloudAgents);
+        }
         document.getElementById('cloudStatusText').textContent =
           `☁️ 已連線雲端試算表 ・ 同步 ${app.cloudAgents.length} 位角色 ・ 最後更新 ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`;
         updateHeaderAndStatusUI();
@@ -9442,6 +9529,7 @@ function doPost(e) {
 
       function disconnectAllModes(clearCloudFlag = false) {
         stopAllConnections();
+        cloudErrorCount = 0;
         if (clearCloudFlag) {
           app.cloudSyncEnabled = false;
           savePrefs();
@@ -9454,21 +9542,41 @@ function doPost(e) {
       }
 
       async function pollCloudOnce() {
-        if (app.localMode !== 'cloud' && !app.cloudSyncEnabled) return;
+        if (cloudPollInFlight || !app.cloudSyncEnabled || !app.cloudGasUrl || !app.cloudGasToken || app.localMode === 'live') return;
+        cloudPollInFlight = true;
         try {
           const snap = await gasPost({ action: 'state' });
+          if (!app.cloudSyncEnabled || app.localMode === 'live') return;
           applyCloudSnapshot(snap);
         } catch (err) {
+          if (!app.cloudSyncEnabled || app.localMode === 'live') return;
+          if (isCloudAuthError(err)) {
+            stopAllConnections();
+            cloudErrorCount = 0;
+            app.localMode = 'standalone';
+            app.cloudSyncEnabled = false;
+            savePrefs();
+            document.getElementById('cloudStatusText').textContent =
+              '雲端金鑰驗證失敗（Unauthorized），請確認 32 碼 OFFICE_TOKEN。';
+            updateHeaderAndStatusUI();
+            return;
+          }
+          cloudErrorCount += 1;
+          if (cloudErrorCount >= 2) {
+            app.localMode = 'connecting';
+          }
           document.getElementById('cloudStatusText').textContent =
-            `雲端同步連線失敗（${err?.message || '請確認 GAS 網址與金鑰'}），暫停自動輪詢。`;
-          stopAllConnections();
-          app.localMode = 'standalone';
+            `☁️ 雲端連線暫時不穩（第 ${cloudErrorCount} 次重試中…），將自動恢復同步。`;
+          ensureCloudPolling();
           updateHeaderAndStatusUI();
+        } finally {
+          cloudPollInFlight = false;
         }
       }
 
-      async function connectCloud() {
+      async function connectCloud(isUserClick = true) {
         stopAllConnections();
+        cloudErrorCount = 0;
         const rawUrl = document.getElementById('cloudUrlInput').value.trim();
         const rawTok = document.getElementById('cloudTokenInput').value.trim();
         const check = validateCloudGasUrl(rawUrl);
@@ -9496,24 +9604,39 @@ function doPost(e) {
 
         try {
           const snap = await gasPost({ action: 'state' });
+          if (!app.cloudSyncEnabled || app.localMode === 'live') return;
           applyCloudSnapshot(snap);
-          cloudTimer = setInterval(() => {
-            if (!document.hidden && app.localMode === 'cloud') {
-              pollCloudOnce();
-            }
-          }, 6000);
+          ensureCloudPolling();
         } catch (err) {
-          app.localMode = 'standalone';
-          app.cloudSyncEnabled = false;
-          savePrefs();
+          if (!app.cloudSyncEnabled || app.localMode === 'live') return;
+          if (isCloudAuthError(err)) {
+            app.localMode = 'standalone';
+            app.cloudSyncEnabled = false;
+            savePrefs();
+            document.getElementById('cloudStatusText').textContent =
+              '雲端連線失敗（金鑰驗證未通過 Unauthorized），請重新確認 32 碼 OFFICE_TOKEN。';
+            updateHeaderAndStatusUI();
+            return;
+          }
+          cloudErrorCount += 1;
+          app.localMode = 'connecting';
+          ensureCloudPolling();
           document.getElementById('cloudStatusText').textContent =
-            `雲端連線失敗（${err?.message || '金鑰不符或 GAS 尚未部署為所有人可存取'}），已切回單機模式。`;
+            `☁️ 暫時無法連上 GAS（${err?.message || '網路忙碌'}），保留雲端設定並每 6 秒自動重試…`;
           updateHeaderAndStatusUI();
         }
       }
 
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && app.localMode === 'cloud') {
+        if (!document.hidden && app.cloudSyncEnabled && app.cloudGasUrl && app.cloudGasToken && app.localMode !== 'live') {
+          ensureCloudPolling();
+          pollCloudOnce();
+        }
+      });
+
+      window.addEventListener('online', () => {
+        if (app.cloudSyncEnabled && app.cloudGasUrl && app.cloudGasToken && app.localMode !== 'live') {
+          ensureCloudPolling();
           pollCloudOnce();
         }
       });
@@ -9526,6 +9649,9 @@ function doPost(e) {
           ? snap.agents.map((a, i) => ({ ...a, avatarVar: i % 4 }))
           : [];
         app.localQuota = snap.quota || null;
+        if (typeof syncLivePipelineOverride === 'function') {
+          syncLivePipelineOverride(app.localAgents);
+        }
         document.getElementById('localStatusText').textContent =
           `已連線本機監控 (${app.watcherUrl}) ・ 偵測到 ${app.localAgents.length} 個對話 ・ 最後同步 ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`;
         updateHeaderAndStatusUI();
@@ -9601,7 +9727,7 @@ function doPost(e) {
           }
         } catch {
           if (isAutoProbe && app.cloudSyncEnabled && app.cloudGasUrl && app.cloudGasToken) {
-            connectCloud();
+            connectCloud(false);
             return;
           }
           app.localMode = 'standalone';
@@ -9621,7 +9747,17 @@ function doPost(e) {
         const inp = document.getElementById('cloudTokenInput');
         inp.type = inp.type === 'password' ? 'text' : 'password';
       });
-      document.getElementById('connectCloudBtn').addEventListener('click', connectCloud);
+      document.getElementById('connectCloudBtn').addEventListener('click', () => connectCloud(true));
+      document.getElementById('syncCloudNowBtn').addEventListener('click', () => {
+        const inpUrl = validateCloudGasUrl(document.getElementById('cloudUrlInput').value.trim());
+        const inpTok = document.getElementById('cloudTokenInput').value.trim();
+        if (app.cloudSyncEnabled && app.localMode !== 'live' && inpUrl.ok && inpUrl.url === app.cloudGasUrl && inpTok === app.cloudGasToken && cloudTimer) {
+          document.getElementById('cloudStatusText').textContent = '🔄 正在向 Google 雲端試算表拉取最新狀態…';
+          pollCloudOnce();
+        } else {
+          connectCloud(true);
+        }
+      });
       document.getElementById('disconnectCloudBtn').addEventListener('click', () => disconnectAllModes(true));
       document.getElementById('clearCloudBtn').addEventListener('click', () => {
         app.cloudGasUrl = '';
@@ -9741,7 +9877,7 @@ function doPost(e) {
       if (isLocalOrigin) {
         connectWatcher(true);
       } else if (app.cloudSyncEnabled && app.cloudGasUrl && app.cloudGasToken) {
-        connectCloud();
+        connectCloud(false);
       }
 
       ensure25DLoop();

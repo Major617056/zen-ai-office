@@ -172,6 +172,44 @@ function readSnapshot_(ss) {
   }
 
   var todayTokens = byTool.claude.tokens + byTool.codex.tokens + byTool.gemini.tokens + byTool.custom.tokens;
+  if (todayTokens === 0 && agents.length > 0) {
+    var todayAgentTokens = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+    var todayAgentTurns = 0;
+    var allAgentTokens = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+    var allAgentTurns = 0;
+    var matchedToday = false;
+
+    for (var fIdx = 0; fIdx < agents.length; fIdx++) {
+      var fag = agents[fIdx];
+      var fTool = byTool[fag.tool] ? fag.tool : 'custom';
+      allAgentTokens[fTool] += fag.tokensToday;
+      allAgentTurns += fag.turnsToday;
+      var agDate = '';
+      try {
+        if (fag.updatedAt) {
+          var parsedDt = new Date(fag.updatedAt);
+          if (!isNaN(parsedDt.getTime())) {
+            agDate = Utilities.formatDate(parsedDt, OFFICE_TZ, 'yyyy-MM-dd');
+          }
+        }
+      } catch (e) {}
+      if (agDate === today) {
+        matchedToday = true;
+        todayAgentTokens[fTool] += fag.tokensToday;
+        todayAgentTurns += fag.turnsToday;
+      }
+    }
+
+    var srcTokens = matchedToday ? todayAgentTokens : allAgentTokens;
+    var srcTurns = matchedToday ? todayAgentTurns : allAgentTurns;
+    byTool.claude.tokens = srcTokens.claude;
+    byTool.codex.tokens = srcTokens.codex;
+    byTool.gemini.tokens = srcTokens.gemini;
+    byTool.custom.tokens = srcTokens.custom;
+    if (totalTurns === 0) totalTurns = srcTurns;
+    todayTokens = byTool.claude.tokens + byTool.codex.tokens + byTool.gemini.tokens + byTool.custom.tokens;
+  }
+
   return {
     ok: true,
     mode: 'cloud-gas',
