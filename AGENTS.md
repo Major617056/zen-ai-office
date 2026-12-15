@@ -17,8 +17,9 @@
   - 維持零依賴 Node.js ESM（無 `package.json`／外部套件）。
   - 僅綁定 `127.0.0.1`、保留 `Host` 標頭防 DNS Rebinding 檢查與嚴格 CORS 白名單；僅統計狀態與 Token 數，絕不讀取或輸出對話原文、程式碼片段或個人機密。
   - `/api/meeting/*`（`GET /api/meeting`、`POST /api/meeting/start|interject|stop|clear`）僅於本機存在環境變數或未追蹤 `.env.local` 中的 `GEMINI_API_KEY` 時呼叫 Gemini API；金鑰絕不出現在前端網頁或 `/api/state` 回傳內容中。
-- **雲端同步後端（`gas-sync.gs` v2.0）**：
-  - 維持公私分離、隨機金鑰恆定時間比對（`timingSafeEqual_`）、`LockService` 並發保護與輸入淨化（`sanitizeText_`），並支援 `Meetings` 分頁寫入（`meetinglog`／`meetingclear`）與各部門統計（`byDept`）。
+- **雲端同步與無伺服器開會後端（`gas-sync.gs` v2.1）**：
+  - 維持公私分離、隨機金鑰恆定時間比對（`timingSafeEqual_`）、`LockService` 並發保護（呼叫外部 Gemini API 期間不鎖表）與輸入淨化（`sanitizeText_`），並支援 `Meetings` 分頁寫入（`meetinglog`／`meetingclear`）與各部門統計（`byDept`）。
+  - 選填指令碼屬性 `GEMINI_API_KEY` 僅存於個人 Apps Script `PropertiesService`，可透過 `action: "meeting_turn"` 無需電腦直接由雲端驅動 Gemini 6 部門開會（提供 `testCloudGeminiConnection`／`checkCloudGeminiStatus` 診斷函式）；金鑰與試算表 ID 絕不出現在回傳快照或公開程式碼。
 - **公開 Repo 隱私紅線**：
   - **嚴禁**將任何個人 Google 試算表 ID、Apps Script 部署網址、`OFFICE_TOKEN`、`GEMINI_API_KEY`、`.env`／`.env.local` 檔案、Email、個人帳號或對話原文寫入公開程式碼、設定檔或 Git 提交紀錄。
 

@@ -25,9 +25,10 @@
 - 專案內建 6 個部門專屬 Antigravity 代理定義：`.agents/agents/dept-01-req.md` ～ `dept-06-accept.md`。
 - 搭配跨部門討論技能 `.agents/skills/dept-meeting/SKILL.md`，可在 Antigravity 中透過 `/swarm` 或多代理協作召喚各部門互相開會審查，並透過 **`gas-sync.gs` v2.0** 的 `Meetings` 工作表即時將會議討論串同步回網頁直播。
 
-### 軌道二：本機 Gemini API 即時開會 ＋ 單機模擬開會
-- **本機即時 Gemini 討論（零依賴 `watcher.mjs` v2.0）**：於本機透過環境變數或未納入版本控管的 `.env.local` 提供 `GEMINI_API_KEY`，即可於網頁右側／「💬 會議中心」直接出題、勾選出席部門與輪數，由 6 個部門透過 `gemini-2.5-flash` 依序輪流發言、彼此質疑並由 `06 驗收交付部` 收斂 **[決議]**；老闆可隨時輸入指示進行 **✋ 老闆插話** 追問，或點擊 **⬇ 紀要** 匯出 Markdown 會議紀錄。
-- **單機離線智慧模擬（開箱即用）**：即使未啟動本機伺服器或未設定金鑰，也可於瀏覽器單機模式啟動主題感知的多輪部門模擬會議，完整體驗 2D 分房空席提示、2.5D 機器人圍桌發言動畫與狀態聯動。
+### 軌道二：雲端 GAS / 本機 Gemini API 即時開會 ＋ 單機模擬開會
+- **☁️ 純雲端 Gemini 即時開會（`gas-sync.gs` v2.1，手機免開電腦）**：於您的私人 Google Apps Script「專案設定 → 指令碼屬性」填入 `GEMINI_API_KEY` 並重新部署後，直接用手機或任何瀏覽器打開公開版 GitHub Pages 即可召開真實 `gemini-2.5-flash` 6 部門會議與「✋ 老闆插話」追問，發言自動同步至 `Meetings` 分頁與每日額度表。
+- **⚡ 本機即時 Gemini 討論（零依賴 `watcher.mjs` v2.0）**：於本機透過環境變數或未納入版本控管的 `.env.local` 提供 `GEMINI_API_KEY`，即可於網頁右側／「💬 會議中心」直接出題、勾選出席部門與輪數，由 6 個部門依序輪流發言、彼此質疑並由 `06 驗收交付部` 收斂 **[決議]**，亦可點擊 **⬇ 紀要** 匯出 Markdown 會議紀錄。
+- **🎭 單機離線智慧模擬（開箱即用）**：即使未啟動本機伺服器或未設定金鑰，也可於瀏覽器單機模式啟動主題感知的多輪部門模擬會議，完整體驗 2D 分房空席提示、2.5D 機器人圍桌發言動畫與狀態聯動。
 
 ---
 
@@ -40,9 +41,10 @@
    - **手機單手導覽**：固定底部 4 大分頁列（`🏢 辦公室 / 💬 會議室 / 🤖 部門 / ⚙️ 設定`）、畫布快捷工具列與拇指區 Gemini 快速打卡，支援 390px 窄螢幕無溢出操作。
    - **台灣 10 縣市實時氣象與日夜光影**：支援台北、新北、桃園、新竹、台中、嘉義縣、台南、高雄、宜蘭、花蓮窗外日夜與天氣變化，搭配 4 組暖木色票預設與雙主題切換。
 
-### 模式二：☁️ 雲端試算表同步（`gas-sync.gs` v2.0）
+### 模式二：☁️ 雲端試算表同步＋純雲端 Gemini 開會（`gas-sync.gs` v2.1）
 1. 將 **`gas-sync.gs`** 部署至您個人的 Google 試算表 Apps Script，執行 `setupOfficeToken` 取得專屬 32 碼隨機金鑰。
-2. 在網頁「⚙️ 部門與設定 → ☁️ 雲端與本機連線」填入 GAS 部署網址與金鑰（僅存於您裝置瀏覽器的 `localStorage`），即可即時同步 6 部門狀態、各部門今日額度 (`byDept`) 與 `Meetings` 會議紀錄。
+2. *（選填，推薦）* 到 Apps Script 左側齒輪「專案設定 → 指令碼屬性」新增 `GEMINI_API_KEY`，執行一次 `testCloudGeminiConnection` 授權測試並以「建立新版本」重新部署。
+3. 在網頁「⚙️ 部門與設定 → ☁️ 雲端與本機連線」填入 GAS 部署網址與金鑰（僅存於您裝置瀏覽器的 `localStorage`），即可即時同步 6 部門狀態、`byDept` 額度、`Meetings` 會議紀錄，並隨時於手機或網頁免開電腦召開 **`☁️ 雲端 Gemini 即時開會`**。
 
 ### 模式三：🔌 本機監控與 Gemini 會議引擎（Node.js 18+）
 - **Windows**：雙擊 **`start-windows.bat`**
@@ -61,7 +63,7 @@
 
 ## 🔒 資安防護與隱私設計
 - **公私完全分離**：公開網頁、Git 歷史與範例不含任何試算表 ID、`OFFICE_TOKEN`、`GEMINI_API_KEY`、帳號或對話原文；`.gitignore` 已預設排除 `.env` 與 `.env.local`。
-- **金鑰不出前端**：`GEMINI_API_KEY` 僅於本機 Node.js `watcher.mjs` 讀取並透過標準請求標頭呼叫 Google API，絕不會透過 `/api/state` 或 HTML 外洩至瀏覽器。
-- **GAS 雙重防護**：`gas-sync.gs` v2.0 使用恆定時間金鑰比對（`timingSafeEqual_`）、`LockService` 並發寫入鎖與 `cellSafeText_` 防止試算表公式注入。
+- **金鑰不出前端**：`GEMINI_API_KEY` 僅於本機 Node.js `watcher.mjs` 或您個人 Apps Script `PropertiesService` 後端讀取並透過請求標頭呼叫 Google API，絕不會透過快照或 HTML 外洩至瀏覽器。
+- **GAS 雙重防護**：`gas-sync.gs` v2.1 使用恆定時間金鑰比對（`timingSafeEqual_`）、非阻塞外部呼叫＋`LockService` 並發寫入鎖與 `cellSafeText_` 防止試算表公式注入。
 - **本機嚴格白名單**：`watcher.mjs` v2.0 僅綁定 `127.0.0.1`，驗證 `Host` 防 DNS Rebinding 與嚴格 CORS 白名單（若本機 `file://` 直接開啟需跨來源可設 `ALLOW_FILE_ORIGIN=1`）。
 - **前端嚴格 CSP 與安全 DOM**：`index.html` 內建 `Content-Security-Policy` 禁止外部圖片與腳本，全程使用 `textContent` 與 SVG/DOM API 建構節點，零外部請求圖片／音檔。

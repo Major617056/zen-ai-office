@@ -1,14 +1,18 @@
 /**
- * 築夢禪居 — Google Apps Script 雲端同步後端 (v2.0)
+ * 築夢禪居 — Google Apps Script 雲端同步與 Gemini 開會後端 (v2.1)
  *
  * 資安與隱私設計：
  * - 使用 SpreadsheetApp.getActiveSpreadsheet() 自動綁定目前試算表，不寫死試算表 ID。
  * - 透過 PropertiesService 儲存隨機 32 碼 OFFICE_TOKEN，並以恆定時間比對驗證所有請求。
- * - 使用 LockService 防止手機、網頁與雲端 Antigravity 並發寫入衝突。
+ * - 選填指令碼屬性 GEMINI_API_KEY 僅存於您的個人 Apps Script 後端，可直接驅動 6 部門 Gemini 即時開會，絕不回傳前端。
+ * - 使用 LockService 防止手機、網頁與雲端 Antigravity 並發寫入衝突（呼叫 Gemini 期間不鎖表）。
  * - 僅存取狀態、部門、簡短任務／會議摘要與今日 Token 統計，絕不儲存任何對話原文或金鑰。
  */
 
 var OFFICE_PROP_KEY = 'OFFICE_TOKEN';
+var GEMINI_API_KEY_PROP = 'GEMINI_API_KEY';
+var GEMINI_MODEL_PROP = 'GEMINI_MODEL';
+var DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 var OFFICE_TZ = 'Asia/Taipei';
 var MAX_AGENT_ROWS = 16;
 var MAX_MEETING_ROWS = 40;
@@ -28,7 +32,75 @@ var DEPT_NAMES = {
   test: '05 品質測試部',
   accept: '06 驗收交付部'
 };
+var DEPT_PERSONAS = {
+  req: '你是「01 需求企劃部（小策）」，代表使用者價值與需求範圍控管。開會時優先確認痛點、目標族群、MVP 邊界與防過度設計。',
+  plan: '你是「02 系統規劃部（思源）」，負責系統架構拆解、資料流向、相容性評估與技術取捨。開會時點出依賴順序與降級備案。',
+  design: '你是「03 介面設計部（彩繪）」，負責視覺排版、雙主題一致性與手機單手拇指操作體驗。開會時關注資訊層級與互動直覺性。',
+  dev: '你是「04 程式開發部（小碼）」，負責工程落地、效能與資安規範（純單檔零外部資源、CSP、零危險 DOM 注入）。開會時務實評估實作成本與資安紅線。',
+  test: '你是「05 品質測試部（小檢）」，專責邊界條件、窄螢幕破版、斷線容錯與回歸驗證。開會時挑出其他部門遺漏的風險與失敗情境。',
+  accept: '你是「06 驗收交付部（領航）」，負責整合各部門意見、收斂分歧、訂出清晰可執行的驗收標準與最終結論。'
+};
 var ALLOWED_STATES = { coding: true, thinking: true, waiting: true, resting: true, done: true, meeting: true };
+
+function getGeminiApiKey_() {
+  return String(PropertiesService.getScriptProperties().getProperty(GEMINI_API_KEY_PROP) || '').trim();
+}
+
+function getGeminiModel_() {
+  var raw = String(PropertiesService.getScriptProperties().getProperty(GEMINI_MODEL_PROP) || '').trim();
+  return /^[a-zA-Z0-9._-]{3,48}$/.test(raw) ? raw : DEFAULT_GEMINI_MODEL;
+}
+
+/**
+ * 檢查指令碼屬性設定狀態（僅記錄長度，絕不印出真實金鑰）。
+ */
+function checkCloudGeminiStatus() {
+  var props = PropertiesService.getScriptProperties();
+  var tok = String(props.getProperty(OFFICE_PROP_KEY) || '');
+  var gKey = getGeminiApiKey_();
+  var model = getGeminiModel_();
+  Logger.log('OFFICE_TOKEN：' + (tok.length >= 16 ? '已設定（' + tok.length + ' 碼）' : '尚未設定，請執行 setupOfficeToken'));
+  Logger.log('GEMINI_API_KEY：' + (gKey ? '已設定（長度 ' + gKey.length + ' 字元）' : '尚未設定（請到 專案設定 -> 指令碼屬性 新增 GEMINI_API_KEY）'));
+  Logger.log('GEMINI_MODEL：' + model);
+  return { hasToken: tok.length >= 16, hasGeminiKey: Boolean(gKey), model: model };
+}
+
+/**
+ * 一鍵測試雲端 Gemini 連線並觸發外部連線授權（請先於「專案設定 -> 指令碼屬性」填入 GEMINI_API_KEY）。
+ */
+function testCloudGeminiConnection() {
+  setupOfficeToken();
+  var apiKey = getGeminiApiKey_();
+  if (!apiKey) {
+    throw new Error('尚未設定指令碼屬性 GEMINI_API_KEY，請先到左側齒輪「專案設定 → 指令碼屬性」新增 GEMINI_API_KEY。');
+  }
+  var model = getGeminiModel_();
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  var res = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': apiKey },
+    payload: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: '請只回覆 OK' }] }],
+      generationConfig: { maxOutputTokens: 16, temperature: 0.1 }
+    }),
+    muteHttpExceptions: true
+  });
+  var code = res.getResponseCode();
+  var text = res.getContentText() || '';
+  if (code < 200 || code >= 300) {
+    var msg = 'HTTP ' + code;
+    try {
+      var errObj = JSON.parse(text);
+      if (errObj && errObj.error && errObj.error.message) {
+        msg += ' - ' + sanitizeText_(errObj.error.message, 120);
+      }
+    } catch (e) {}
+    throw new Error('Gemini 連線測試失敗：' + msg);
+  }
+  Logger.log('✅ 雲端 Gemini API 連線成功！使用模型：' + model + '（HTTP ' + code + '）');
+  return true;
+}
 
 /**
  * 初次安裝請執行一次此函式，會產生專屬 32 碼金鑰並顯示於「執行記錄」。
@@ -132,9 +204,120 @@ function ensureSheets_(ss) {
   return { agentsSheet: agentsSheet, quotaSheet: quotaSheet, meetingSheet: meetingSheet };
 }
 
+function parseDeptReplyGas_(rawText, isSummary) {
+  var cleaned = String(rawText || '').trim();
+  if (!cleaned) {
+    return {
+      tag: isSummary ? '決議' : '補充',
+      text: '已評估本案，建議依各部門共識逐步推進並注意驗證標準。'
+    };
+  }
+
+  var fence = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence && fence[1]) cleaned = fence[1].trim();
+
+  var tag = isSummary ? '決議' : '補充';
+  var text = '';
+  try {
+    var parsed = JSON.parse(cleaned);
+    if (parsed && typeof parsed === 'object') {
+      var candidateTag = String(parsed.tag || parsed.roleTag || '').trim();
+      if (/^(提案|補充|質疑|風險|決議)$/.test(candidateTag)) tag = candidateTag;
+      text = String(parsed.message || parsed.text || parsed.summary || '').trim();
+    }
+  } catch (e) {}
+
+  if (!text) {
+    text = cleaned.replace(/\s+/g, ' ').trim();
+    var tagMatch = cleaned.match(/^\[(提案|補充|質疑|風險|決議)\]\s*([\s\S]*)$/);
+    if (tagMatch) {
+      tag = tagMatch[1];
+      text = String(tagMatch[2] || '').trim();
+    }
+  }
+
+  if (isSummary) tag = '決議';
+  text = sanitizeText_(text, 220) || '已評估本案，建議依各部門共識逐步推進並注意驗證標準。';
+  return { tag: tag, text: text };
+}
+
+function callGeminiDeptGas_(deptKey, topic, history, roundNum, totalRounds, isSummary, isInterject) {
+  var apiKey = getGeminiApiKey_();
+  if (!apiKey) {
+    throw new Error('NO_API_KEY');
+  }
+  var model = getGeminiModel_();
+  var persona = DEPT_PERSONAS[deptKey] || DEPT_PERSONAS.req;
+
+  var recent = Array.isArray(history) ? history.slice(-10) : [];
+  var recentLines = [];
+  for (var i = 0; i < recent.length; i++) {
+    var item = recent[i] || {};
+    var dn = sanitizeText_(item.deptName || item.dept || '', 24);
+    var rt = sanitizeText_(item.roleTag || '補充', 12);
+    var tx = sanitizeText_(item.text || item.summary || '', 220);
+    if (tx) recentLines.push('[' + dn + '][' + rt + ']: ' + tx);
+  }
+
+  var promptParts = [
+    '會議議題：' + topic,
+    '目前進度：第 ' + roundNum + ' / ' + totalRounds + ' 輪' + (isSummary ? '（會議最終收斂決議）' : '') + (isInterject ? '（回應老闆追問）' : ''),
+    recentLines.length > 0 ? ('目前會議對話紀錄：\n' + recentLines.join('\n')) : '目前會議剛開始，請率先發言破題。',
+    isSummary
+      ? '請以「06 驗收交付部」身分整合上述所有部門與老闆提問的意見，給出 2～3 條明確、可落地的最終決議與下一步分工（總字數 80～150 字繁體中文）。tag 請填 "決議"。'
+      : '請依你的部門專業立場發言，若有前人發言請點名回應（認同補充或提出疑問/風險）。總字數控制在 70～135 字繁體中文，語氣像真實同事開會，不要寫 Markdown 標題或列表符號。請回傳 JSON：{"tag":"提案|補充|質疑|風險|決議","message":"發言內容"}。'
+  ];
+
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  var res = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': apiKey },
+    payload: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: persona }]
+      },
+      contents: [
+        { role: 'user', parts: [{ text: promptParts.join('\n\n') }] }
+      ],
+      generationConfig: {
+        temperature: 0.7,
+        maxOutputTokens: 320,
+        responseMimeType: 'application/json'
+      }
+    }),
+    muteHttpExceptions: true
+  });
+
+  var code = res.getResponseCode();
+  var rawBody = res.getContentText() || '';
+  if (code < 200 || code >= 300) {
+    var errMsg = 'Gemini API HTTP ' + code;
+    try {
+      var errObj = JSON.parse(rawBody);
+      if (errObj && errObj.error && errObj.error.message) {
+        errMsg = sanitizeText_(errObj.error.message, 120) || errMsg;
+      }
+    } catch (e) {}
+    throw new Error(errMsg);
+  }
+
+  var data = JSON.parse(rawBody);
+  var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+  var candidateText = '';
+  for (var p = 0; p < parts.length; p++) {
+    if (parts[p] && typeof parts[p].text === 'string') candidateText += parts[p].text;
+  }
+  var parsed = parseDeptReplyGas_(candidateText, isSummary);
+  var tokens = Math.max(0, Number(data && data.usageMetadata && data.usageMetadata.totalTokenCount) || 260);
+  return { tag: parsed.tag, text: parsed.text, tokens: tokens };
+}
+
 function readMeetingSnapshot_(meetingSheet) {
   var out = {
     active: false,
+    running: false,
+    status: 'idle',
     meetingId: '',
     topic: '',
     speakingDept: '',
@@ -154,7 +337,7 @@ function readMeetingSnapshot_(meetingSheet) {
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
     var mId = sanitizeText_(r[0], 36);
-    var summary = sanitizeText_(r[5], 160);
+    var summary = sanitizeText_(r[5], 220);
     if (!mId && !summary) continue;
     var rawDept = String(r[2] || '').trim().toLowerCase();
     var dept = rawDept === 'boss' ? 'boss' : normalizeZone_(rawDept);
@@ -197,9 +380,21 @@ function readMeetingSnapshot_(meetingSheet) {
 
   var latestMs = Date.parse(latest.timestamp);
   var within10Min = !isNaN(latestMs) && (Date.now() - latestMs <= 10 * 60 * 1000);
-  if (within10Min && latest.roleTag !== '結束') {
+  if (latest.roleTag === '結束') {
+    out.active = false;
+    out.running = false;
+    out.status = 'stopped';
+    out.speakingDept = '';
+  } else if (within10Min) {
     out.active = true;
-    out.speakingDept = DEPT_NAMES[latest.dept] ? latest.dept : '';
+    out.running = false;
+    if (latest.roleTag === '決議') {
+      out.status = 'concluded';
+      out.speakingDept = '';
+    } else {
+      out.status = 'active';
+      out.speakingDept = DEPT_NAMES[latest.dept] ? latest.dept : '';
+    }
   }
 
   return out;
@@ -331,8 +526,13 @@ function readSnapshot_(ss) {
       byTool: byTool,
       byDept: byDept
     },
+    capabilities: {
+      geminiMeeting: Boolean(getGeminiApiKey_()),
+      model: getGeminiModel_(),
+      meetingsTab: true
+    },
     meeting: readMeetingSnapshot_(meetingSheet),
-    version: '2.0.0'
+    version: '2.1.0'
   };
 }
 
@@ -460,7 +660,7 @@ function appendMeetingLog_(ss, payload) {
   var dept = rawDept === 'boss' ? 'boss' : normalizeZone_(rawDept);
   var deptName = sanitizeText_(payload.deptName || (DEPT_NAMES[dept] || (dept === 'boss' ? '老闆・主席' : dept)), 24);
   var roleTag = sanitizeText_(payload.roleTag || '補充', 12) || '補充';
-  var summary = sanitizeText_(payload.summary !== undefined ? payload.summary : payload.text, 160);
+  var summary = sanitizeText_(payload.summary !== undefined ? payload.summary : payload.text, 220);
   var topic = sanitizeText_(payload.topic || '', 80);
   var ts = sanitizeText_(payload.timestamp || new Date().toISOString(), 36) || new Date().toISOString();
 
@@ -496,6 +696,21 @@ function appendMeetingLog_(ss, payload) {
       source: 'cloud'
     });
   }
+
+  return {
+    id: meetingId + '-' + seq,
+    meetingId: meetingId,
+    seq: seq,
+    dept: dept,
+    deptName: deptName,
+    roleTag: roleTag,
+    text: summary,
+    summary: summary,
+    timestamp: ts,
+    topic: topic,
+    round: Number(payload.round) || 1,
+    source: sanitizeText_(payload.source || 'cloud', 16) || 'cloud'
+  };
 }
 
 function clearMeetingLog_(ss) {
@@ -615,6 +830,65 @@ function doPost(e) {
 
   if (action === 'state') {
     return jsonOut_(readSnapshot_(ss));
+  }
+
+  if (action === 'meeting_turn') {
+    if (!getGeminiApiKey_()) {
+      return jsonOut_({
+        ok: false,
+        code: 'NO_API_KEY',
+        error: 'Apps Script 尚未設定指令碼屬性 GEMINI_API_KEY，請先於「專案設定 → 指令碼屬性」新增金鑰。'
+      });
+    }
+    var rawTurnDept = normalizeZone_(body.dept || 'req');
+    var turnDept = DEPT_NAMES[rawTurnDept] ? rawTurnDept : 'req';
+    var turnTopic = sanitizeText_(body.topic, 80) || '跨部門討論';
+    var turnMtgId = sanitizeText_(body.meetingId || ('mtg-' + todayTaipei_()), 36);
+    var turnRound = Math.max(1, Math.min(10, Number(body.round) || 1));
+    var turnTotal = Math.max(turnRound, Math.min(10, Number(body.totalRounds) || turnRound));
+    var isSum = Boolean(body.isSummary);
+    var isInt = Boolean(body.isInterject);
+    var turnHistory = Array.isArray(body.history) ? body.history : [];
+
+    var geminiReply;
+    try {
+      geminiReply = callGeminiDeptGas_(turnDept, turnTopic, turnHistory, turnRound, turnTotal, isSum, isInt);
+    } catch (err) {
+      return jsonOut_({
+        ok: false,
+        code: err && err.message === 'NO_API_KEY' ? 'NO_API_KEY' : 'GEMINI_ERROR',
+        error: err && err.message ? sanitizeText_(err.message, 160) : 'Gemini API error'
+      });
+    }
+
+    var mtLock = LockService.getScriptLock();
+    mtLock.waitLock(5000);
+    try {
+      var savedMsg = appendMeetingLog_(ss, {
+        meetingId: turnMtgId,
+        dept: turnDept,
+        deptName: DEPT_NAMES[turnDept],
+        roleTag: geminiReply.tag,
+        summary: geminiReply.text,
+        topic: turnTopic,
+        round: turnRound,
+        source: 'cloud-gemini',
+        updateAgent: Boolean(body.updateAgent)
+      });
+      addQuota_(ensureSheets_(ss).quotaSheet, 'gemini', geminiReply.tokens, 1);
+      var postSnap = readSnapshot_(ss);
+      return jsonOut_({
+        ok: true,
+        message: savedMsg,
+        tokens: geminiReply.tokens,
+        quota: postSnap.quota,
+        capabilities: postSnap.capabilities
+      });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: err && err.message ? err.message : 'Server error' });
+    } finally {
+      mtLock.releaseLock();
+    }
   }
 
   var lock = LockService.getScriptLock();
