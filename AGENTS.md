@@ -4,16 +4,23 @@
 
 ## 1. 專案定位與架構紅線
 
+- **Google AI × 6 大常設部門統一架構**：
+  - 全系統以 **Google AI（Antigravity + Gemini）× 6 大功能部門** 為主軸，統一貫穿 `2D 部門分房`、`2.5D 會議空間`、`會議中心` 與 `流程大樓` 四視圖。
+  - **標準部門分區碼 (`zone`)**：
+    - `req`（01 需求企劃部）、`plan`（02 系統規劃部）、`design`（03 介面設計部）、`dev`（04 程式開發部）、`test`（05 品質測試部）、`accept`（06 驗收交付部）、`meeting`（中央聯合會議室）。
+    - 舊版分區（`dream`、`brain`、`maker`、`garden`）於前／後端統一透過相容對照自動歸一化至 `req` / `plan` / `dev` / `accept`。
+  - **跨部門會議代理與技能**：專案內建 `.agents/agents/dept-01-req.md` ～ `dept-06-accept.md` 與 `.agents/skills/dept-meeting/SKILL.md`，可供 Antigravity `/swarm` 或子代理接力召開跨部門會議。
 - **純前端單檔架構（`index.html`）**：
   - **0 外部資源**：禁止引入外部圖片、外部音檔或第三方 CDN／npm 套件，維持 100% 純程式 SVG／Canvas 與單檔離線可用性。
   - **嚴格資安與 CSP**：遵守內建 `Content-Security-Policy`；全程禁止使用 `innerHTML`、`outerHTML`、`document.write`、`eval` 與 `new Function`，DOM 更新請使用 `textContent` 與安全節點建構。
-- **本機監控伺服器（`watcher.mjs`）**：
+- **本機監控伺服器（`watcher.mjs` v2.0）**：
   - 維持零依賴 Node.js ESM（無 `package.json`／外部套件）。
   - 僅綁定 `127.0.0.1`、保留 `Host` 標頭防 DNS Rebinding 檢查與嚴格 CORS 白名單；僅統計狀態與 Token 數，絕不讀取或輸出對話原文、程式碼片段或個人機密。
-- **雲端同步後端（`gas-sync.gs`）**：
-  - 維持公私分離、隨機金鑰恆定時間比對（`timingSafeEqual_`）、`LockService` 並發保護與輸入淨化（`sanitizeText_`）。
+  - `/api/meeting/*`（`GET /api/meeting`、`POST /api/meeting/start|interject|stop|clear`）僅於本機存在環境變數或未追蹤 `.env.local` 中的 `GEMINI_API_KEY` 時呼叫 Gemini API；金鑰絕不出現在前端網頁或 `/api/state` 回傳內容中。
+- **雲端同步後端（`gas-sync.gs` v2.0）**：
+  - 維持公私分離、隨機金鑰恆定時間比對（`timingSafeEqual_`）、`LockService` 並發保護與輸入淨化（`sanitizeText_`），並支援 `Meetings` 分頁寫入（`meetinglog`／`meetingclear`）與各部門統計（`byDept`）。
 - **公開 Repo 隱私紅線**：
-  - **嚴禁**將任何個人 Google 試算表 ID、Apps Script 部署網址、`OFFICE_TOKEN`、Email、個人帳號或對話原文寫入公開程式碼、設定檔或 Git 提交紀錄。
+  - **嚴禁**將任何個人 Google 試算表 ID、Apps Script 部署網址、`OFFICE_TOKEN`、`GEMINI_API_KEY`、`.env`／`.env.local` 檔案、Email、個人帳號或對話原文寫入公開程式碼、設定檔或 Git 提交紀錄。
 
 ## 2. 三檔任務自動分級作業規範（Auto Task Tiers）
 
@@ -23,7 +30,7 @@
 |---|---|---|
 | **🟢 一檔（直出快打）** | 文案／標籤錯字、單點配色／CSS 微調、單純程式碼解釋或查詢 | **直接完成並回覆結果**，不寫多餘規劃與階段打卡。 |
 | **🟡 二檔（精簡 3 關）** | 新增單一獨立小功能（如新色票、縣市氣象、設定開關、單模組除錯或小幅優化） | 依序執行 **`規劃 → 實作 → 驗證`**；需求明確且低風險時連續完成並驗證，有重大設計取捨再先詢問。 |
-| **🔴 三檔（完整流水線）** | 畫布／視圖大改版（如新增流程流水線視圖）、修改 `gas-sync.gs`／`watcher.mjs` 同步協定、資安與 CSP 調整、跨多區整合 | 依序執行 **`企劃 → 規劃 → 設計 → 開發 → 測試 → 驗收`**；先完成企劃與規劃並**等使用者確認後再動手**（除非使用者要求直接跑完）。 |
+| **🔴 三檔（完整流水線）** | 畫布／視圖大改版（如新增流程流水線視圖或跨部門會議架構）、修改 `gas-sync.gs`／`watcher.mjs` 同步協定、資安與 CSP 調整、跨多區整合 | 依序執行 **`企劃 → 規劃 → 設計 → 開發 → 測試 → 驗收`**；先完成企劃與規劃並**等使用者確認後再動手**（除非使用者要求直接跑完）。 |
 
 ### 手動覆寫口令
 - **降為一檔**：`直接改就好`、`快一點`、`一檔`、`不用規劃`、`直接做`
@@ -46,9 +53,9 @@
 
 每次修改專案檔案後，依改動對象完成對應檢查再提交：
 
-1. **修改 `watcher.mjs`**：執行 `node --check watcher.mjs` 確認 ESM 語法正確，且未放寬 `127.0.0.1` 綁定或 CORS／Host 驗證。
+1. **修改 `watcher.mjs` / `gas-sync.gs`**：執行 `node --check watcher.mjs` 確認 ESM 語法正確，且未放寬 `127.0.0.1` 綁定或 CORS／Host 驗證；並同步更新 `index.html` 內的 `<script id="watcher-source">` 與 `<script id="gas-source">` 嵌入範本。
 2. **修改 `index.html`**：
    - 確認未引入外部圖片／音檔／CDN 腳本。
    - 確認無新增 `innerHTML`、`outerHTML`、`document.write`、`eval` 或 `new Function`。
-   - 抽出 `<script>` 區塊以 `node --check` 驗證語法無誤，並在電腦／手機視窗寬度確認版面與 2D／2.5D 切換正常。
-3. **提交前檢查**：檢視 `git diff`，確認沒有任何試算表 ID、金鑰、Token 或個人私密資訊混入。
+   - 抽出 `<script>` 區塊以 `node --check` 驗證語法無誤，並在電腦／手機視窗寬度確認 4 視圖（2D／2.5D／會議中心／流程大樓）與雙主題顯示正常。
+3. **提交前檢查**：檢視 `git diff` 與 `git status`，確認沒有任何試算表 ID、金鑰、Token、`.env.local`、`GEMINI_API_KEY` 或個人私密資訊混入。

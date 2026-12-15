@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * 築夢禪居 — 本機 AI 辦公室即時監控伺服器 (Zero-Dependency Node.js ESM)
+ * 築夢禪居 — 本機 AI 辦公室與跨部門會議監控伺服器 (Zero-Dependency Node.js ESM v2.0)
  *
  * 隱私承諾：
  * - 僅綁定 127.0.0.1 (本機迴路)，絕不對外網開放。
- * - 僅讀取對話狀態 (coding / thinking / waiting / resting)、模型名稱與今日 Token 統計，
- *   絕不讀取或輸出任何對話原文、程式碼片段或個人機密內容。
+ * - 僅讀取對話狀態 (coding / thinking / waiting / resting / meeting)、部門與今日 Token 統計，
+ *   絕不讀取或輸出本機對話原文、程式碼片段或個人機密內容。
+ * - GEMINI_API_KEY 僅於本機記憶體或 .env.local 讀取並直接傳送至 Google Gemini API，絕不回傳前端。
  */
 
 import http from 'node:http';
@@ -17,9 +18,37 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function loadLocalEnvFile() {
+  const envPath = path.join(__dirname, '.env.local');
+  let raw = '';
+  try {
+    raw = fs.readFileSync(envPath, 'utf8');
+  } catch {
+    return;
+  }
+  const lines = raw.split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq <= 0) continue;
+    const key = trimmed.slice(0, eq).trim();
+    if (!/^[A-Z_][A-Z0-9_]*$/.test(key)) continue;
+    if (process.env[key] !== undefined && process.env[key] !== '') continue;
+    let val = trimmed.slice(eq + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    process.env[key] = val;
+  }
+}
+
+loadLocalEnvFile();
+
 const HOST = '127.0.0.1';
 const PORT = Number.parseInt(process.env.PORT || '3899', 10) || 3899;
-const WATCHER_VERSION = '1.0.0';
+const WATCHER_VERSION = '2.0.0';
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
 
 const CLAUDE_DIR = process.env.CLAUDE_DIR || path.join(os.homedir(), '.claude', 'projects');
 const CODEX_DIR = process.env.CODEX_DIR || path.join(os.homedir(), '.codex', 'sessions');
@@ -30,6 +59,7 @@ const MANUAL_TTL_MS = 15 * 60 * 1000;
 const SCAN_INTERVAL_MS = 2000;
 const MAX_MANUAL_AGENTS = 32;
 const MAX_SSE_CLIENTS = 16;
+const MAX_MEETING_MESSAGES = 60;
 const EXTRA_ALLOWED_ORIGINS = new Set(
   String(process.env.ALLOWED_ORIGIN || '')
     .split(',')
@@ -38,17 +68,104 @@ const EXTRA_ALLOWED_ORIGINS = new Set(
 );
 const ALLOW_FILE_ORIGIN = process.env.ALLOW_FILE_ORIGIN === '1';
 
-const VALID_STATES = new Set(['coding', 'thinking', 'waiting', 'resting', 'done']);
-const VALID_ZONES = new Set(['dream', 'maker', 'brain', 'garden']);
+const DEPARTMENTS = [
+  {
+    key: 'req',
+    num: '01',
+    name: '需求企劃部',
+    shortName: '企劃・小策',
+    agentId: 'dept-req',
+    skin: 'manager',
+    persona: '你是「01 需求企劃部（小策）」，代表使用者價值與需求範圍控管。開會時優先確認痛點、目標族群、MVP 邊界與防過度設計。'
+  },
+  {
+    key: 'plan',
+    num: '02',
+    name: '系統規劃部',
+    shortName: '規劃・思源',
+    agentId: 'dept-plan',
+    skin: 'scholar',
+    persona: '你是「02 系統規劃部（思源）」，負責系統架構拆解、資料流向、相容性評估與技術取捨。開會時點出依賴順序與降級備案。'
+  },
+  {
+    key: 'design',
+    num: '03',
+    name: '介面設計部',
+    shortName: '設計・彩繪',
+    agentId: 'dept-design',
+    skin: 'canva',
+    persona: '你是「03 介面設計部（彩繪）」，負責視覺排版、雙主題一致性與手機單手拇指操作體驗。開會時關注資訊層級與互動直覺性。'
+  },
+  {
+    key: 'dev',
+    num: '04',
+    name: '程式開發部',
+    shortName: '開發・小碼',
+    agentId: 'dept-dev',
+    skin: 'coder',
+    persona: '你是「04 程式開發部（小碼）」，負責工程落地、效能與資安規範（純單檔零外部資源、CSP、零危險 DOM 注入）。開會時務實評估實作成本與資安紅線。'
+  },
+  {
+    key: 'test',
+    num: '05',
+    name: '品質測試部',
+    shortName: '測試・小檢',
+    agentId: 'dept-test',
+    skin: 'gemini',
+    persona: '你是「05 品質測試部（小檢）」，專責邊界條件、窄螢幕破版、斷線容錯與回歸驗證。開會時挑出其他部門遺漏的風險與失敗情境。'
+  },
+  {
+    key: 'accept',
+    num: '06',
+    name: '驗收交付部',
+    shortName: '驗收・領航',
+    agentId: 'dept-accept',
+    skin: 'antigravity',
+    persona: '你是「06 驗收交付部（領航）」，負責整合各部門意見、收斂分歧、訂出清晰可執行的驗收標準與最終結論。'
+  }
+];
+
+const DEPT_MAP = Object.fromEntries(DEPARTMENTS.map((d) => [d.key, d]));
+const DEPT_KEYS = DEPARTMENTS.map((d) => d.key);
+const LEGACY_ZONE_MAP = {
+  dream: 'req',
+  brain: 'plan',
+  maker: 'dev',
+  garden: 'accept'
+};
+
+const VALID_STATES = new Set(['coding', 'thinking', 'waiting', 'resting', 'done', 'meeting']);
+const VALID_ZONES = new Set([...DEPT_KEYS, 'meeting', 'dream', 'maker', 'brain', 'garden']);
+const ALLOWED_ROLE_TAGS = new Set(['提案', '補充', '質疑', '風險', '決議']);
 
 const manualAgents = new Map();
 let manualTokensDate = getLocalDateKey();
 let manualTokensByTool = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+let manualTokensByDept = { req: 0, plan: 0, design: 0, dev: 0, test: 0, accept: 0 };
 let manualTurnsToday = 0;
 
 let cachedSnapshot = null;
 let lastScanAt = 0;
 const sseClients = new Set();
+
+let meetingRunSeq = 0;
+let meetingAbortController = null;
+const meetingState = {
+  active: false,
+  running: false,
+  status: 'idle', // idle | running | concluded | stopped | error
+  meetingId: '',
+  topic: '',
+  participants: [...DEPT_KEYS],
+  rounds: 1,
+  currentRound: 0,
+  speakingDept: '',
+  mode: 'gemini',
+  error: '',
+  startedAt: '',
+  updatedAt: '',
+  messages: []
+};
 
 function getLocalDateKey(d = new Date()) {
   const y = d.getFullYear();
@@ -80,11 +197,12 @@ function resetDailyManualIfNeeded() {
   if (manualTokensDate !== today) {
     manualTokensDate = today;
     manualTokensByTool = { claude: 0, codex: 0, gemini: 0, custom: 0 };
+    manualTokensByDept = { req: 0, plan: 0, design: 0, dev: 0, test: 0, accept: 0 };
     manualTurnsToday = 0;
   }
 }
 
-function sanitizeLabel(raw, maxLen = 28) {
+function sanitizeLabel(raw, maxLen = 48) {
   if (typeof raw !== 'string') return '';
   return raw
     .replace(/[\r\n\t]+/g, ' ')
@@ -93,19 +211,47 @@ function sanitizeLabel(raw, maxLen = 28) {
     .slice(0, maxLen);
 }
 
+function normalizeZone(rawZone, task = '') {
+  const z = String(rawZone || '').trim().toLowerCase();
+  if (LEGACY_ZONE_MAP[z]) return LEGACY_ZONE_MAP[z];
+  if (DEPT_MAP[z] || z === 'meeting') return z;
+  const m = String(task || '').match(/^\[(T[23])・(企劃|規劃|設計|開發|實作|測試|驗證|驗收|完成)\]/);
+  if (m) {
+    const stageMap = {
+      '企劃': 'req',
+      '規劃': 'plan',
+      '設計': 'design',
+      '開發': 'dev',
+      '實作': 'dev',
+      '測試': 'test',
+      '驗證': 'test',
+      '驗收': 'accept',
+      '完成': 'accept'
+    };
+    if (stageMap[m[2]]) return stageMap[m[2]];
+  }
+  return 'dev';
+}
+
 function inferZone(project = '', tool = '') {
   const p = String(project).toLowerCase();
-  if (/(dream|asset|wealth|finance|invest|stock|portfolio|築夢|資產|理財|投資)/.test(p)) {
-    return 'dream';
+  if (/(req|dream|asset|wealth|finance|invest|stock|portfolio|需求|企劃|築夢|資產|理財|投資)/.test(p)) {
+    return 'req';
   }
-  if (/(second-brain|brain|para|note|knowledge|vault|expense|card|doc|大腦|筆記|知識|記帳)/.test(p)) {
-    return 'brain';
+  if (/(plan|second-brain|brain|para|note|knowledge|vault|arch|規劃|架構|大腦|筆記|知識)/.test(p)) {
+    return 'plan';
   }
-  if (/(garden|taichi|tea|庭園|太極|茶席)/.test(p)) {
-    return 'garden';
+  if (/(design|ui|ux|css|figma|stitch|設計|介面|視覺)/.test(p)) {
+    return 'design';
   }
-  if (tool === 'gemini' && !p) return 'brain';
-  return 'maker';
+  if (/(test|qa|spec|verify|audit|測試|品質|驗證)/.test(p)) {
+    return 'test';
+  }
+  if (/(accept|release|deploy|delivery|驗收|交付)/.test(p)) {
+    return 'accept';
+  }
+  if (tool === 'gemini' && !p) return 'plan';
+  return 'dev';
 }
 
 function normalizeProjectName(rawName) {
@@ -115,7 +261,6 @@ function normalizeProjectName(rawName) {
     const parts = s.split(/[\\/]+/).filter(Boolean);
     s = parts[parts.length - 1] || s;
   }
-  // Claude Code encodes paths like "-Users-name-projects-my-app"
   if (s.startsWith('-') && s.includes('-')) {
     const segs = s.split('-').filter(Boolean);
     if (segs.length >= 2) {
@@ -145,6 +290,7 @@ function defaultLocalTask(tool, state) {
     coding: '本機終端機實作中',
     thinking: '本機終端機思考中',
     waiting: '等待本機回覆確認',
+    meeting: '跨部門會議討論中',
     done: '本機任務已完成'
   };
   return map[state] || '本機待機休憩中';
@@ -225,7 +371,7 @@ function parseJsonLines(text) {
     try {
       out.push(JSON.parse(trimmed));
     } catch {
-      // skip incomplete/malformed tail line
+      // skip incomplete tail line
     }
   }
   return out;
@@ -602,6 +748,32 @@ function scanGeminiSessions() {
   return { agents, tokens: totalTokensToday, turns: totalTurnsToday };
 }
 
+function getCapabilities() {
+  return {
+    geminiMeeting: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()),
+    model: GEMINI_MODEL
+  };
+}
+
+function getPublicMeetingState() {
+  return {
+    active: meetingState.active,
+    running: meetingState.running,
+    status: meetingState.status,
+    meetingId: meetingState.meetingId,
+    topic: meetingState.topic,
+    participants: [...meetingState.participants],
+    rounds: meetingState.rounds,
+    currentRound: meetingState.currentRound,
+    speakingDept: meetingState.speakingDept,
+    mode: meetingState.mode,
+    error: meetingState.error,
+    startedAt: meetingState.startedAt,
+    updatedAt: meetingState.updatedAt,
+    messages: meetingState.messages.map((m) => ({ ...m }))
+  };
+}
+
 function collectState(force = false) {
   const now = Date.now();
   if (!force && cachedSnapshot && now - lastScanAt < SCAN_INTERVAL_MS) {
@@ -610,7 +782,6 @@ function collectState(force = false) {
 
   resetDailyManualIfNeeded();
 
-  // Purge expired manual agents
   for (const [id, entry] of manualAgents.entries()) {
     if (entry.expiresAt && entry.expiresAt <= now) {
       manualAgents.delete(id);
@@ -627,7 +798,7 @@ function collectState(force = false) {
     tool: a.tool,
     model: a.model,
     project: a.project,
-    zone: a.zone,
+    zone: normalizeZone(a.zone, a.task),
     state: a.state,
     task: a.task,
     tokensToday: a.tokensToday,
@@ -637,7 +808,36 @@ function collectState(force = false) {
     source: 'webhook'
   }));
 
-  const rawCombined = [...manualList, ...claude.agents, ...codex.agents, ...gemini.agents];
+  const meetingVirtualList = [];
+  if (meetingState.active) {
+    meetingState.participants.forEach((deptKey) => {
+      const dept = DEPT_MAP[deptKey];
+      if (!dept) return;
+      const isSpeaking = meetingState.speakingDept === deptKey;
+      const latestMsg = [...meetingState.messages].reverse().find((m) => m.dept === deptKey);
+      const taskTxt = isSpeaking
+        ? sanitizeLabel(`會議發言中：${meetingState.topic}`, 48)
+        : (latestMsg ? sanitizeLabel(`[${latestMsg.roleTag}] ${latestMsg.text}`, 48) : sanitizeLabel(`跨部門會議：${meetingState.topic}`, 48));
+      meetingVirtualList.push({
+        id: dept.agentId,
+        name: `${dept.num} ${dept.shortName}`,
+        tool: 'gemini',
+        model: GEMINI_MODEL,
+        project: '跨部門會議室',
+        zone: 'meeting',
+        dept: deptKey,
+        state: 'meeting',
+        task: taskTxt,
+        tokensToday: manualTokensByDept[deptKey] || 0,
+        turnsToday: meetingState.messages.filter((m) => m.dept === deptKey).length,
+        updatedAt: meetingState.updatedAt || new Date(now).toISOString(),
+        elapsedSec: isSpeaking ? 0 : 2,
+        source: 'meeting'
+      });
+    });
+  }
+
+  const rawCombined = [...meetingVirtualList, ...manualList, ...claude.agents, ...codex.agents, ...gemini.agents];
   const seenIds = new Set();
   const combined = [];
   for (const item of rawCombined) {
@@ -646,10 +846,9 @@ function collectState(force = false) {
     combined.push(item);
   }
 
-  // Prioritize active agents first, then most recently updated, capped at 8
-  const rank = { waiting: 0, coding: 1, thinking: 2, done: 3, resting: 4 };
+  const rank = { meeting: 0, waiting: 1, coding: 2, thinking: 3, done: 4, resting: 5 };
   combined.sort((a, b) => {
-    const rDiff = (rank[a.state] ?? 5) - (rank[b.state] ?? 5);
+    const rDiff = (rank[a.state] ?? 6) - (rank[b.state] ?? 6);
     if (rDiff !== 0) return rDiff;
     return a.elapsedSec - b.elapsedSec;
   });
@@ -679,6 +878,19 @@ function collectState(force = false) {
     }
   };
 
+  const byDept = {};
+  for (const k of DEPT_KEYS) {
+    byDept[k] = { tokens: manualTokensByDept[k] || 0, turns: 0, agents: 0 };
+  }
+  for (const ag of combined) {
+    const dKey = DEPT_MAP[ag.dept] ? ag.dept : (DEPT_MAP[ag.zone] ? ag.zone : 'dev');
+    if (ag.source !== 'meeting') {
+      byDept[dKey].tokens += ag.tokensToday || 0;
+    }
+    byDept[dKey].turns += ag.turnsToday || 0;
+    byDept[dKey].agents += 1;
+  }
+
   const todayTokens = byTool.claude.tokens + byTool.codex.tokens + byTool.gemini.tokens + byTool.custom.tokens;
   const todayTurns = byTool.claude.turns + byTool.codex.turns + byTool.gemini.turns + byTool.custom.turns;
 
@@ -690,8 +902,11 @@ function collectState(force = false) {
     quota: {
       todayTokens,
       todayTurns,
-      byTool
+      byTool,
+      byDept
     },
+    capabilities: getCapabilities(),
+    meeting: getPublicMeetingState(),
     watcherVersion: WATCHER_VERSION
   };
   lastScanAt = now;
@@ -708,6 +923,280 @@ function broadcastSse(snapshot) {
       sseClients.delete(res);
     }
   }
+}
+
+function broadcastMeeting() {
+  const snapshot = collectState(true);
+  if (sseClients.size === 0) return;
+  const mtgPayload = `event: meeting\ndata: ${JSON.stringify(getPublicMeetingState())}\n\n`;
+  const statePayload = `event: state\ndata: ${JSON.stringify(snapshot)}\n\n`;
+  for (const res of sseClients) {
+    try {
+      res.write(mtgPayload);
+      res.write(statePayload);
+    } catch {
+      sseClients.delete(res);
+    }
+  }
+}
+
+function sleepAbortable(ms, signal) {
+  return new Promise((resolve) => {
+    if (signal?.aborted) {
+      resolve();
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (signal) signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    if (signal) signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function parseDepartmentReply(rawText, isSummary) {
+  const cleaned = String(rawText || '')
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  let tag = isSummary ? '決議' : '補充';
+  let text = cleaned;
+
+  try {
+    const obj = JSON.parse(cleaned);
+    if (obj && typeof obj === 'object') {
+      if (typeof obj.tag === 'string' && ALLOWED_ROLE_TAGS.has(obj.tag.trim())) {
+        tag = obj.tag.trim();
+      }
+      if (typeof obj.message === 'string' && obj.message.trim()) {
+        text = obj.message.trim();
+      }
+    }
+  } catch {
+    const tagMatch = cleaned.match(/^\[(提案|補充|質疑|風險|決議)\]\s*(.*)$/s);
+    if (tagMatch) {
+      tag = tagMatch[1];
+      text = tagMatch[2].trim();
+    }
+  }
+
+  if (isSummary) tag = '決議';
+  text = sanitizeLabel(text, 220) || '已評估本案，建議依各部門共識逐步推進並注意驗證標準。';
+  return { tag, text };
+}
+
+async function callGeminiDepartment(dept, topic, history, roundNum, totalRounds, isSummary, signal) {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) {
+    throw new Error('本機尚未設定 GEMINI_API_KEY');
+  }
+
+  const recentLines = history.slice(-10).map((m) => `[${m.deptName}][${m.roleTag}]: ${m.text}`).join('\n');
+  const promptParts = [
+    `會議議題：${topic}`,
+    `目前進度：第 ${roundNum} / ${totalRounds} 輪${isSummary ? '（會議最終收斂決議）' : ''}`,
+    recentLines ? `目前會議對話紀錄：\n${recentLines}` : '目前會議剛開始，請率先發言破題。',
+    isSummary
+      ? '請以「06 驗收交付部」身分整合上述所有部門與老闆提問的意見，給出 2～3 條明確、可落地的最終決議與下一步分工（總字數 80～150 字繁體中文）。tag 請填 "決議"。'
+      : '請依你的部門專業立場發言，若有前人發言請點名回應（認同補充或提出疑問/風險）。總字數控制在 70～135 字繁體中文，語氣像真實同事開會，不要寫 Markdown 標題或列表符號。請回傳 JSON：{"tag":"提案|補充|質疑|風險|決議","message":"發言內容"}。'
+  ];
+
+  const timeoutSig = AbortSignal.timeout(25000);
+  const combinedSignal = signal && typeof AbortSignal.any === 'function'
+    ? AbortSignal.any([signal, timeoutSig])
+    : (signal || timeoutSig);
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+  const res = await fetch(url, {
+    method: 'POST',
+    signal: combinedSignal,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey
+    },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: dept.persona }]
+      },
+      contents: [
+        { role: 'user', parts: [{ text: promptParts.join('\n\n') }] }
+      ],
+      generationConfig: {
+        temperature: 0.7,
+        maxOutputTokens: 320,
+        responseMimeType: 'application/json'
+      }
+    })
+  });
+
+  if (!res.ok) {
+    let errMsg = `Gemini API HTTP ${res.status}`;
+    try {
+      const errJson = await res.json();
+      if (errJson?.error?.message) {
+        errMsg = sanitizeLabel(String(errJson.error.message), 120) || errMsg;
+      }
+    } catch {
+      // ignore non-json error
+    }
+    throw new Error(errMsg);
+  }
+
+  const data = await res.json();
+  const candidateText = data?.candidates?.[0]?.content?.parts
+    ?.map((p) => (typeof p?.text === 'string' ? p.text : ''))
+    .join('') || '';
+  const parsed = parseDepartmentReply(candidateText, isSummary);
+  const tokens = Math.max(0, Number(data?.usageMetadata?.totalTokenCount || 0) || 260);
+  return { ...parsed, tokens };
+}
+
+function appendMeetingMessage(entry) {
+  const msg = {
+    id: `msg-${Date.now()}-${meetingState.messages.length + 1}`,
+    seq: meetingState.messages.length + 1,
+    dept: entry.dept,
+    deptName: entry.deptName,
+    roleTag: entry.roleTag,
+    text: sanitizeLabel(entry.text, 240),
+    timestamp: new Date().toISOString(),
+    round: entry.round || meetingState.currentRound || 1,
+    source: entry.source || 'gemini'
+  };
+  meetingState.messages.push(msg);
+  if (meetingState.messages.length > MAX_MEETING_MESSAGES) {
+    meetingState.messages.splice(0, meetingState.messages.length - MAX_MEETING_MESSAGES);
+  }
+  meetingState.updatedAt = msg.timestamp;
+  return msg;
+}
+
+async function runMeetingTurns(runSeq, deptQueue, startRound, totalRounds, controller) {
+  try {
+    for (let r = startRound; r <= totalRounds; r++) {
+      for (const deptKey of deptQueue) {
+        if (runSeq !== meetingRunSeq || controller.signal.aborted) return;
+        const dept = DEPT_MAP[deptKey];
+        if (!dept) continue;
+
+        const isLastSpeakerOverall = (r === totalRounds && deptKey === deptQueue[deptQueue.length - 1]);
+        const isSummary = isLastSpeakerOverall && deptKey === 'accept';
+
+        meetingState.currentRound = r;
+        meetingState.speakingDept = deptKey;
+        meetingState.updatedAt = new Date().toISOString();
+        broadcastMeeting();
+
+        const reply = await callGeminiDepartment(
+          dept,
+          meetingState.topic,
+          meetingState.messages,
+          r,
+          totalRounds,
+          isSummary,
+          controller.signal
+        );
+        if (runSeq !== meetingRunSeq || controller.signal.aborted) return;
+
+        resetDailyManualIfNeeded();
+        manualTokensByTool.gemini += reply.tokens;
+        manualTokensByDept[deptKey] = (manualTokensByDept[deptKey] || 0) + reply.tokens;
+        manualTurnsToday += 1;
+
+        appendMeetingMessage({
+          dept: deptKey,
+          deptName: `${dept.num} ${dept.name}`,
+          roleTag: reply.tag,
+          text: reply.text,
+          round: r,
+          source: 'gemini'
+        });
+        broadcastMeeting();
+        await sleepAbortable(450, controller.signal);
+      }
+    }
+
+    const lastMsg = meetingState.messages[meetingState.messages.length - 1];
+    if (runSeq === meetingRunSeq && !controller.signal.aborted && (!lastMsg || lastMsg.roleTag !== '決議')) {
+      const wrapKey = meetingState.participants.includes('accept')
+        ? 'accept'
+        : meetingState.participants[meetingState.participants.length - 1];
+      const wrapDept = DEPT_MAP[wrapKey] || DEPT_MAP.accept;
+      meetingState.speakingDept = wrapDept.key;
+      meetingState.updatedAt = new Date().toISOString();
+      broadcastMeeting();
+
+      const summaryReply = await callGeminiDepartment(
+        wrapDept,
+        meetingState.topic,
+        meetingState.messages,
+        totalRounds,
+        totalRounds,
+        true,
+        controller.signal
+      );
+      if (runSeq !== meetingRunSeq || controller.signal.aborted) return;
+
+      resetDailyManualIfNeeded();
+      manualTokensByTool.gemini += summaryReply.tokens;
+      manualTokensByDept[wrapDept.key] = (manualTokensByDept[wrapDept.key] || 0) + summaryReply.tokens;
+      manualTurnsToday += 1;
+
+      appendMeetingMessage({
+        dept: wrapDept.key,
+        deptName: `${wrapDept.num} ${wrapDept.name}`,
+        roleTag: '決議',
+        text: summaryReply.text,
+        round: totalRounds,
+        source: 'gemini'
+      });
+    }
+
+    if (runSeq === meetingRunSeq) {
+      meetingState.running = false;
+      meetingState.status = 'concluded';
+      meetingState.speakingDept = '';
+      meetingState.updatedAt = new Date().toISOString();
+      broadcastMeeting();
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError' || controller.signal.aborted || runSeq !== meetingRunSeq) {
+      return;
+    }
+    meetingState.running = false;
+    meetingState.status = 'error';
+    meetingState.speakingDept = '';
+    meetingState.error = sanitizeLabel(String(err?.message || 'Gemini API 呼叫失敗'), 140);
+    meetingState.updatedAt = new Date().toISOString();
+    broadcastMeeting();
+  }
+}
+
+function stopActiveMeeting(keepMessages = true) {
+  meetingRunSeq += 1;
+  if (meetingAbortController) {
+    try {
+      meetingAbortController.abort();
+    } catch {}
+    meetingAbortController = null;
+  }
+  meetingState.active = false;
+  meetingState.running = false;
+  meetingState.status = keepMessages && meetingState.messages.length > 0 ? 'stopped' : 'idle';
+  meetingState.speakingDept = '';
+  meetingState.error = '';
+  meetingState.updatedAt = new Date().toISOString();
+  if (!keepMessages) {
+    meetingState.topic = '';
+    meetingState.meetingId = '';
+    meetingState.currentRound = 0;
+    meetingState.messages = [];
+  }
+  broadcastMeeting();
 }
 
 function isAllowedHost(hostHeader) {
@@ -788,6 +1277,21 @@ function readBodyJson(req) {
   });
 }
 
+function verifyJsonPostRequest(req, res) {
+  const contentType = String(req.headers['content-type'] || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    sendJson(req, res, 415, { ok: false, error: 'Content-Type must be application/json' });
+    return false;
+  }
+  const contentLen = Number(req.headers['content-length']);
+  if (Number.isFinite(contentLen) && contentLen > 65536) {
+    res.setHeader('Connection', 'close');
+    sendJson(req, res, 413, { ok: false, error: 'Payload too large' });
+    return false;
+  }
+  return true;
+}
+
 const server = http.createServer(async (req, res) => {
   if (!isAllowedHost(req.headers.host)) {
     sendJson(req, res, 403, { ok: false, error: 'Forbidden host' }, true);
@@ -841,6 +1345,15 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === 'GET' && pathname === '/api/meeting') {
+    sendJson(req, res, 200, {
+      ok: true,
+      meeting: getPublicMeetingState(),
+      capabilities: getCapabilities()
+    });
+    return;
+  }
+
   if (req.method === 'GET' && pathname === '/api/events') {
     if (sseClients.size >= MAX_SSE_CLIENTS) {
       sendJson(req, res, 429, { ok: false, error: 'Too many event stream connections' });
@@ -855,6 +1368,7 @@ const server = http.createServer(async (req, res) => {
     });
     const initial = collectState(false);
     res.write(`event: state\ndata: ${JSON.stringify(initial)}\n\n`);
+    res.write(`event: meeting\ndata: ${JSON.stringify(getPublicMeetingState())}\n\n`);
     sseClients.add(res);
     req.on('close', () => {
       sseClients.delete(res);
@@ -862,18 +1376,165 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === 'POST' && pathname === '/api/meeting/start') {
+    if (!verifyJsonPostRequest(req, res)) return;
+    try {
+      const body = await readBodyJson(req);
+      const caps = getCapabilities();
+      if (!caps.geminiMeeting) {
+        sendJson(req, res, 503, {
+          ok: false,
+          code: 'NO_API_KEY',
+          error: '本機尚未設定 GEMINI_API_KEY 環境變數，可切換「單機模擬會議」體驗或於終端機設定後重啟 watcher.mjs。'
+        });
+        return;
+      }
+
+      const topic = sanitizeLabel(String(body.topic || ''), 120);
+      if (!topic) {
+        sendJson(req, res, 400, { ok: false, error: '請輸入會議議題' });
+        return;
+      }
+
+      const requestedDepts = Array.isArray(body.departments)
+        ? body.departments.map((d) => normalizeZone(d)).filter((d) => Boolean(DEPT_MAP[d]))
+        : [];
+      const participants = Array.from(new Set(requestedDepts));
+      if (participants.length < 2) {
+        sendJson(req, res, 400, { ok: false, error: '請至少選擇 2 個出席部門' });
+        return;
+      }
+
+      const rounds = Math.max(1, Math.min(3, Number.parseInt(body.rounds || '1', 10) || 1));
+
+      meetingRunSeq += 1;
+      if (meetingAbortController) {
+        try {
+          meetingAbortController.abort();
+        } catch {}
+      }
+      const controller = new AbortController();
+      meetingAbortController = controller;
+
+      const nowIso = new Date().toISOString();
+      meetingState.active = true;
+      meetingState.running = true;
+      meetingState.status = 'running';
+      meetingState.meetingId = `mtg-${Date.now()}`;
+      meetingState.topic = topic;
+      meetingState.participants = participants;
+      meetingState.rounds = rounds;
+      meetingState.currentRound = 1;
+      meetingState.speakingDept = participants[0];
+      meetingState.mode = 'gemini';
+      meetingState.error = '';
+      meetingState.startedAt = nowIso;
+      meetingState.updatedAt = nowIso;
+      meetingState.messages = [];
+
+      appendMeetingMessage({
+        dept: 'boss',
+        deptName: '老闆・主席',
+        roleTag: '議題',
+        text: topic,
+        round: 1,
+        source: 'boss'
+      });
+      broadcastMeeting();
+
+      runMeetingTurns(meetingRunSeq, participants, 1, rounds, controller);
+      sendJson(req, res, 202, { ok: true, meeting: getPublicMeetingState() });
+    } catch (err) {
+      const status = err && err.message === 'Payload too large' ? 413 : 400;
+      if (status === 413) res.setHeader('Connection', 'close');
+      sendJson(req, res, status, { ok: false, error: err?.message || 'Bad request' });
+    }
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/meeting/interject') {
+    if (!verifyJsonPostRequest(req, res)) return;
+    try {
+      const body = await readBodyJson(req);
+      const caps = getCapabilities();
+      if (!caps.geminiMeeting) {
+        sendJson(req, res, 503, {
+          ok: false,
+          code: 'NO_API_KEY',
+          error: '本機尚未設定 GEMINI_API_KEY 環境變數，可直接使用單機模擬會議追問。'
+        });
+        return;
+      }
+      const msgText = sanitizeLabel(String(body.message || ''), 120);
+      if (!msgText) {
+        sendJson(req, res, 400, { ok: false, error: '請輸入老闆追問或指示內容' });
+        return;
+      }
+      if (!meetingState.topic) {
+        meetingState.topic = msgText;
+      }
+
+      const requestedDepts = Array.isArray(body.departments)
+        ? body.departments.map((d) => normalizeZone(d)).filter((d) => Boolean(DEPT_MAP[d]))
+        : [];
+      const participants = requestedDepts.length >= 1
+        ? Array.from(new Set(requestedDepts))
+        : (meetingState.participants.length >= 1 ? meetingState.participants : [...DEPT_KEYS]);
+
+      meetingRunSeq += 1;
+      if (meetingAbortController) {
+        try {
+          meetingAbortController.abort();
+        } catch {}
+      }
+      const controller = new AbortController();
+      meetingAbortController = controller;
+
+      const nextRound = Math.max(1, (meetingState.currentRound || 1) + 1);
+      meetingState.active = true;
+      meetingState.running = true;
+      meetingState.status = 'running';
+      meetingState.currentRound = nextRound;
+      meetingState.totalRounds = Math.max(meetingState.totalRounds || 1, nextRound);
+      meetingState.participants = participants;
+      meetingState.error = '';
+      meetingState.speakingDept = participants[0];
+      appendMeetingMessage({
+        dept: 'boss',
+        deptName: '老闆・主席',
+        roleTag: '提問',
+        text: msgText,
+        round: nextRound,
+        source: 'boss'
+      });
+      broadcastMeeting();
+
+      runMeetingTurns(meetingRunSeq, participants, nextRound, nextRound, controller);
+      sendJson(req, res, 202, { ok: true, meeting: getPublicMeetingState() });
+    } catch (err) {
+      const status = err && err.message === 'Payload too large' ? 413 : 400;
+      if (status === 413) res.setHeader('Connection', 'close');
+      sendJson(req, res, status, { ok: false, error: err?.message || 'Bad request' });
+    }
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/meeting/stop') {
+    if (!verifyJsonPostRequest(req, res)) return;
+    stopActiveMeeting(true);
+    sendJson(req, res, 200, { ok: true, meeting: getPublicMeetingState(), state: collectState(true) });
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/meeting/clear') {
+    if (!verifyJsonPostRequest(req, res)) return;
+    stopActiveMeeting(false);
+    sendJson(req, res, 200, { ok: true, meeting: getPublicMeetingState(), state: collectState(true) });
+    return;
+  }
+
   if (req.method === 'POST' && pathname === '/api/report') {
-    const contentType = String(req.headers['content-type'] || '').toLowerCase();
-    if (!contentType.includes('application/json')) {
-      sendJson(req, res, 415, { ok: false, error: 'Content-Type must be application/json' });
-      return;
-    }
-    const contentLen = Number(req.headers['content-length']);
-    if (Number.isFinite(contentLen) && contentLen > 65536) {
-      res.setHeader('Connection', 'close');
-      sendJson(req, res, 413, { ok: false, error: 'Payload too large' });
-      return;
-    }
+    if (!verifyJsonPostRequest(req, res)) return;
     try {
       const body = await readBodyJson(req);
       resetDailyManualIfNeeded();
@@ -882,13 +1543,14 @@ const server = http.createServer(async (req, res) => {
         sendJson(req, res, 400, { ok: false, error: 'Missing id' });
         return;
       }
-      const toolRaw = String(body.tool || 'custom').toLowerCase();
-      const tool = ['claude', 'codex', 'gemini', 'custom'].includes(toolRaw) ? toolRaw : 'custom';
+      const toolRaw = String(body.tool || 'gemini').toLowerCase();
+      const tool = ['claude', 'codex', 'gemini', 'custom'].includes(toolRaw) ? toolRaw : 'gemini';
       const stateRaw = String(body.state || 'coding').toLowerCase();
       const state = VALID_STATES.has(stateRaw) ? stateRaw : 'coding';
       const project = sanitizeLabel(String(body.project || ''), 24);
+      const task = sanitizeLabel(String(body.task ?? '處理部門任務中'), 48);
       const zoneRaw = String(body.zone || '').toLowerCase();
-      const zone = VALID_ZONES.has(zoneRaw) ? zoneRaw : inferZone(project, tool);
+      const zone = VALID_ZONES.has(zoneRaw) ? normalizeZone(zoneRaw, task) : inferZone(project, tool);
       const tokensDelta = Math.max(0, Math.min(5000000, Number(body.tokensDelta || 0) || 0));
 
       const existing = manualAgents.get(id);
@@ -900,6 +1562,8 @@ const server = http.createServer(async (req, res) => {
       const now = Date.now();
       if (tokensDelta > 0) {
         manualTokensByTool[tool] = (manualTokensByTool[tool] || 0) + tokensDelta;
+        const deptBucket = DEPT_MAP[zone] ? zone : 'dev';
+        manualTokensByDept[deptBucket] = (manualTokensByDept[deptBucket] || 0) + tokensDelta;
       }
       manualTurnsToday += 1;
 
@@ -907,11 +1571,11 @@ const server = http.createServer(async (req, res) => {
         id,
         name: sanitizeLabel(String(body.name || ''), 24) || existing?.name || makeAgentDisplayName(tool, project, manualAgents.size),
         tool,
-        model: sanitizeLabel(String(body.model || existing?.model || tool.toUpperCase()), 24),
-        project: project || existing?.project || '自訂工作區',
+        model: sanitizeLabel(String(body.model || existing?.model || 'Google AI'), 24),
+        project: project || existing?.project || '部門工作區',
         zone,
         state,
-        task: sanitizeLabel(String(body.task ?? existing?.task ?? '處理專區任務中'), 48),
+        task: sanitizeLabel(String(body.task ?? existing?.task ?? '處理部門任務中'), 48),
         tokensToday: (existing?.tokensToday || 0) + tokensDelta,
         turnsToday: (existing?.turnsToday || 0) + 1,
         updatedAt: new Date(now).toISOString(),
@@ -964,6 +1628,12 @@ scanTimer.unref();
 
 function shutdown() {
   clearInterval(scanTimer);
+  meetingRunSeq += 1;
+  if (meetingAbortController) {
+    try {
+      meetingAbortController.abort();
+    } catch {}
+  }
   for (const res of sseClients) {
     try {
       res.end();
@@ -978,6 +1648,7 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
 server.listen(PORT, HOST, () => {
-  console.log(`[築夢禪居 AI 辦公室] 本機監控已啟動：http://${HOST}:${PORT}`);
-  console.log(`[隱私安全] 僅綁定本機 127.0.0.1，啟用 Host／來源白名單（預設阻擋 Origin: null，file:// 需設定 ALLOW_FILE_ORIGIN=1），對話原文不上雲。`);
+  console.log(`[築夢禪居 AI 辦公室 v${WATCHER_VERSION}] 本機監控與會議引擎已啟動：http://${HOST}:${PORT}`);
+  console.log(`[Google AI 會議] 模型：${GEMINI_MODEL}（${getCapabilities().geminiMeeting ? '已偵測 GEMINI_API_KEY，可即時開會' : '未偵測 GEMINI_API_KEY，網頁將提供模擬會議模式'}）`);
+  console.log('[隱私安全] 僅綁定本機 127.0.0.1，啟用 Host／來源白名單，對話原文與金鑰絕不上傳公開端。');
 });

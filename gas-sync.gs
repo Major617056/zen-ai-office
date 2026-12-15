@@ -1,20 +1,34 @@
 /**
- * 築夢禪居 — Google Apps Script 雲端同步後端 (v1.1)
+ * 築夢禪居 — Google Apps Script 雲端同步後端 (v2.0)
  *
  * 資安與隱私設計：
  * - 使用 SpreadsheetApp.getActiveSpreadsheet() 自動綁定目前試算表，不寫死試算表 ID。
  * - 透過 PropertiesService 儲存隨機 32 碼 OFFICE_TOKEN，並以恆定時間比對驗證所有請求。
  * - 使用 LockService 防止手機、網頁與雲端 Antigravity 並發寫入衝突。
- * - 僅存取狀態、專區、簡短任務摘要與今日 Token 統計，絕不儲存任何對話原文。
+ * - 僅存取狀態、部門、簡短任務／會議摘要與今日 Token 統計，絕不儲存任何對話原文或金鑰。
  */
 
 var OFFICE_PROP_KEY = 'OFFICE_TOKEN';
 var OFFICE_TZ = 'Asia/Taipei';
 var MAX_AGENT_ROWS = 16;
+var MAX_MEETING_ROWS = 40;
 
 var ALLOWED_TOOLS = { claude: true, codex: true, gemini: true, custom: true };
-var ALLOWED_ZONES = { dream: true, maker: true, brain: true, garden: true };
-var ALLOWED_STATES = { coding: true, thinking: true, waiting: true, resting: true, done: true };
+var ALLOWED_ZONES = {
+  req: true, plan: true, design: true, dev: true, test: true, accept: true, meeting: true,
+  dream: true, maker: true, brain: true, garden: true
+};
+var LEGACY_ZONE_MAP = { dream: 'req', brain: 'plan', maker: 'dev', garden: 'accept' };
+var DEPT_KEYS = ['req', 'plan', 'design', 'dev', 'test', 'accept'];
+var DEPT_NAMES = {
+  req: '01 需求企劃部',
+  plan: '02 系統規劃部',
+  design: '03 介面設計部',
+  dev: '04 程式開發部',
+  test: '05 品質測試部',
+  accept: '06 驗收交付部'
+};
+var ALLOWED_STATES = { coding: true, thinking: true, waiting: true, resting: true, done: true, meeting: true };
 
 /**
  * 初次安裝請執行一次此函式，會產生專屬 32 碼金鑰並顯示於「執行記錄」。
@@ -76,6 +90,13 @@ function cellSafeText_(val) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
+function normalizeZone_(raw) {
+  var z = String(raw || '').trim().toLowerCase();
+  if (LEGACY_ZONE_MAP[z]) return LEGACY_ZONE_MAP[z];
+  if (ALLOWED_ZONES[z]) return z;
+  return 'dev';
+}
+
 function todayTaipei_() {
   return Utilities.formatDate(new Date(), OFFICE_TZ, 'yyyy-MM-dd');
 }
@@ -101,13 +122,94 @@ function ensureSheets_(ss) {
       'date', 'claudeTokens', 'codexTokens', 'geminiTokens', 'customTokens', 'totalTurns'
     ]]);
   }
-  return { agentsSheet: agentsSheet, quotaSheet: quotaSheet };
+  var meetingSheet = ss.getSheetByName('Meetings');
+  if (!meetingSheet) {
+    meetingSheet = ss.insertSheet('Meetings');
+    meetingSheet.getRange(1, 1, 1, 8).setValues([[
+      'meetingId', 'seq', 'dept', 'deptName', 'roleTag', 'summary', 'timestamp', 'topic'
+    ]]);
+  }
+  return { agentsSheet: agentsSheet, quotaSheet: quotaSheet, meetingSheet: meetingSheet };
+}
+
+function readMeetingSnapshot_(meetingSheet) {
+  var out = {
+    active: false,
+    meetingId: '',
+    topic: '',
+    speakingDept: '',
+    participants: [],
+    messages: []
+  };
+  if (!meetingSheet) return out;
+  var lastRow = meetingSheet.getLastRow();
+  if (lastRow < 2) return out;
+
+  var totalRows = lastRow - 1;
+  var startRow = totalRows > MAX_MEETING_ROWS ? (lastRow - MAX_MEETING_ROWS + 1) : 2;
+  var numRows = lastRow - startRow + 1;
+  var rows = meetingSheet.getRange(startRow, 1, numRows, 8).getValues();
+  var messages = [];
+
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var mId = sanitizeText_(r[0], 36);
+    var summary = sanitizeText_(r[5], 160);
+    if (!mId && !summary) continue;
+    var rawDept = String(r[2] || '').trim().toLowerCase();
+    var dept = rawDept === 'boss' ? 'boss' : normalizeZone_(rawDept);
+    var deptName = sanitizeText_(r[3], 24) || (DEPT_NAMES[dept] || (dept === 'boss' ? '老闆・主席' : dept));
+    var roleTag = sanitizeText_(r[4], 12) || '補充';
+    var ts = r[6] instanceof Date ? r[6].toISOString() : sanitizeText_(r[6], 36);
+    var topic = sanitizeText_(r[7], 80);
+    messages.push({
+      id: mId + '-' + (Number(r[1]) || (i + 1)),
+      meetingId: mId,
+      seq: Number(r[1]) || (i + 1),
+      dept: dept,
+      deptName: deptName,
+      roleTag: roleTag,
+      text: summary,
+      summary: summary,
+      timestamp: ts || new Date().toISOString(),
+      topic: topic,
+      source: 'cloud'
+    });
+  }
+
+  if (messages.length === 0) return out;
+
+  var latest = messages[messages.length - 1];
+  out.meetingId = latest.meetingId;
+  out.topic = latest.topic;
+  out.messages = messages;
+
+  var seenPart = {};
+  for (var j = 0; j < messages.length; j++) {
+    var msg = messages[j];
+    if (msg.meetingId !== out.meetingId) continue;
+    if (msg.topic && !out.topic) out.topic = msg.topic;
+    if (DEPT_NAMES[msg.dept] && !seenPart[msg.dept]) {
+      seenPart[msg.dept] = true;
+      out.participants.push(msg.dept);
+    }
+  }
+
+  var latestMs = Date.parse(latest.timestamp);
+  var within10Min = !isNaN(latestMs) && (Date.now() - latestMs <= 10 * 60 * 1000);
+  if (within10Min && latest.roleTag !== '結束') {
+    out.active = true;
+    out.speakingDept = DEPT_NAMES[latest.dept] ? latest.dept : '';
+  }
+
+  return out;
 }
 
 function readSnapshot_(ss) {
   var sheets = ensureSheets_(ss);
   var agentsSheet = sheets.agentsSheet;
   var quotaSheet = sheets.quotaSheet;
+  var meetingSheet = sheets.meetingSheet;
 
   var agents = [];
   var lastRow = agentsSheet.getLastRow();
@@ -117,20 +219,20 @@ function readSnapshot_(ss) {
       var r = rows[i];
       var id = sanitizeText_(r[0], 36);
       if (!id) continue;
-      var tool = ALLOWED_TOOLS[String(r[2]).toLowerCase()] ? String(r[2]).toLowerCase() : 'custom';
-      var zone = ALLOWED_ZONES[String(r[4]).toLowerCase()] ? String(r[4]).toLowerCase() : 'maker';
+      var tool = ALLOWED_TOOLS[String(r[2]).toLowerCase()] ? String(r[2]).toLowerCase() : 'gemini';
+      var zone = normalizeZone_(r[4]);
       var state = ALLOWED_STATES[String(r[5]).toLowerCase()] ? String(r[5]).toLowerCase() : 'resting';
       agents.push({
         id: id,
         name: sanitizeText_(r[1], 24) || id,
         tool: tool,
-        model: sanitizeText_(r[3], 24) || tool,
+        model: sanitizeText_(r[3], 24) || 'Google AI',
         zone: zone,
         state: state,
         task: sanitizeText_(r[6], 48),
         tokensToday: Math.max(0, Number(r[7]) || 0),
         turnsToday: Math.max(0, Number(r[8]) || 0),
-        updatedAt: r[9] ? String(r[9]) : new Date().toISOString(),
+        updatedAt: r[9] instanceof Date ? r[9].toISOString() : (r[9] ? String(r[9]) : new Date().toISOString()),
         source: sanitizeText_(r[10], 16) || 'cloud'
       });
     }
@@ -143,6 +245,10 @@ function readSnapshot_(ss) {
     gemini: { tokens: 0, turns: 0, agents: 0 },
     custom: { tokens: 0, turns: 0, agents: 0 }
   };
+  var byDept = {};
+  for (var d = 0; d < DEPT_KEYS.length; d++) {
+    byDept[DEPT_KEYS[d]] = { tokens: 0, turns: 0, agents: 0 };
+  }
   var totalTurns = 0;
 
   var qLastRow = quotaSheet.getLastRow();
@@ -169,6 +275,10 @@ function readSnapshot_(ss) {
       byTool[ag.tool].agents += 1;
       byTool[ag.tool].turns += ag.turnsToday;
     }
+    var deptBucket = byDept[ag.zone] ? ag.zone : 'dev';
+    byDept[deptBucket].tokens += ag.tokensToday;
+    byDept[deptBucket].turns += ag.turnsToday;
+    byDept[deptBucket].agents += 1;
   }
 
   var todayTokens = byTool.claude.tokens + byTool.codex.tokens + byTool.gemini.tokens + byTool.custom.tokens;
@@ -218,9 +328,11 @@ function readSnapshot_(ss) {
     quota: {
       todayTokens: todayTokens,
       todayTurns: totalTurns,
-      byTool: byTool
+      byTool: byTool,
+      byDept: byDept
     },
-    version: '1.1.0'
+    meeting: readMeetingSnapshot_(meetingSheet),
+    version: '2.0.0'
   };
 }
 
@@ -288,15 +400,14 @@ function upsertAgent_(ss, payload) {
     }
   }
 
-  var toolRaw = String(payload.tool || (prev ? prev[2] : 'custom')).toLowerCase();
-  var tool = ALLOWED_TOOLS[toolRaw] ? toolRaw : 'custom';
-  var zoneRaw = String(payload.zone || (prev ? prev[4] : 'maker')).toLowerCase();
-  var zone = ALLOWED_ZONES[zoneRaw] ? zoneRaw : 'maker';
+  var toolRaw = String(payload.tool || (prev ? prev[2] : 'gemini')).toLowerCase();
+  var tool = ALLOWED_TOOLS[toolRaw] ? toolRaw : 'gemini';
+  var zone = normalizeZone_(payload.zone || (prev ? prev[4] : 'dev'));
   var stateRaw = String(payload.state || (prev ? prev[5] : 'coding')).toLowerCase();
   var state = ALLOWED_STATES[stateRaw] ? stateRaw : 'coding';
 
   var name = sanitizeText_(payload.name || (prev ? prev[1] : id), 24) || id;
-  var model = sanitizeText_(payload.model || (prev ? prev[3] : tool), 24) || tool;
+  var model = sanitizeText_(payload.model || (prev ? prev[3] : 'Google AI'), 24) || 'Google AI';
   var task = payload.task !== undefined ? sanitizeText_(payload.task, 48) : (prev ? sanitizeText_(prev[6], 48) : '處理雲端任務中');
   var source = sanitizeText_(payload.source || (prev ? prev[10] : 'cloud'), 16) || 'cloud';
 
@@ -323,7 +434,6 @@ function upsertAgent_(ss, payload) {
     sheet.getRange(foundRow, 1, 1, 11).setValues([nextRow]);
   } else {
     if (lastRow - 1 >= MAX_AGENT_ROWS) {
-      // Evict oldest non-core row
       var allRows = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
       var evictIdx = -1;
       for (var k = 0; k < allRows.length; k++) {
@@ -339,6 +449,62 @@ function upsertAgent_(ss, payload) {
   }
 
   addQuota_(quotaSheet, tool, tokensDelta, turnsDelta);
+}
+
+function appendMeetingLog_(ss, payload) {
+  var sheets = ensureSheets_(ss);
+  var meetingSheet = sheets.meetingSheet;
+
+  var meetingId = sanitizeText_(payload.meetingId || ('mtg-' + todayTaipei_()), 36);
+  var rawDept = String(payload.dept || 'req').trim().toLowerCase();
+  var dept = rawDept === 'boss' ? 'boss' : normalizeZone_(rawDept);
+  var deptName = sanitizeText_(payload.deptName || (DEPT_NAMES[dept] || (dept === 'boss' ? '老闆・主席' : dept)), 24);
+  var roleTag = sanitizeText_(payload.roleTag || '補充', 12) || '補充';
+  var summary = sanitizeText_(payload.summary !== undefined ? payload.summary : payload.text, 160);
+  var topic = sanitizeText_(payload.topic || '', 80);
+  var ts = sanitizeText_(payload.timestamp || new Date().toISOString(), 36) || new Date().toISOString();
+
+  var lastRow = meetingSheet.getLastRow();
+  var seq = Number(payload.seq) || (lastRow >= 2 ? lastRow : 1);
+
+  if (lastRow - 1 >= MAX_MEETING_ROWS) {
+    var overflow = (lastRow - 1) - MAX_MEETING_ROWS + 1;
+    meetingSheet.deleteRows(2, overflow);
+  }
+
+  meetingSheet.appendRow([
+    cellSafeText_(meetingId),
+    seq,
+    cellSafeText_(dept),
+    cellSafeText_(deptName),
+    cellSafeText_(roleTag),
+    cellSafeText_(summary),
+    ts,
+    cellSafeText_(topic)
+  ]);
+
+  if (payload.updateAgent && DEPT_NAMES[dept]) {
+    var isClosing = (roleTag === '結束' || roleTag === '決議');
+    upsertAgent_(ss, {
+      id: payload.agentId || ('dept-' + dept),
+      name: payload.agentName || deptName,
+      tool: 'gemini',
+      model: 'Google AI',
+      zone: isClosing ? dept : 'meeting',
+      state: isClosing ? 'waiting' : 'meeting',
+      task: sanitizeText_(summary || (isClosing ? '會議結束歸位' : '跨部門會議發言中'), 48),
+      source: 'cloud'
+    });
+  }
+}
+
+function clearMeetingLog_(ss) {
+  var sheets = ensureSheets_(ss);
+  var meetingSheet = sheets.meetingSheet;
+  var lastRow = meetingSheet.getLastRow();
+  if (lastRow >= 2) {
+    meetingSheet.deleteRows(2, lastRow - 1);
+  }
 }
 
 function deleteAgent_(ss, id, allowCoreDelete) {
@@ -414,7 +580,7 @@ function doGet(e) {
         name: params.name || '吉米尼・手機App',
         tool: params.tool || 'gemini',
         model: params.model || 'Gemini App',
-        zone: params.zone || 'brain',
+        zone: normalizeZone_(params.zone || 'req'),
         state: stateParam,
         task: params.task !== undefined ? params.task : defaultTask,
         tokensDelta: Number(params.tokensDelta || 0) || 0,
@@ -466,6 +632,14 @@ function doPost(e) {
     }
     if (action === 'batchstate') {
       batchUpdateState_(ss, body.state, body.includeIds);
+      return jsonOut_(readSnapshot_(ss));
+    }
+    if (action === 'meetinglog') {
+      appendMeetingLog_(ss, body);
+      return jsonOut_(readSnapshot_(ss));
+    }
+    if (action === 'meetingclear') {
+      clearMeetingLog_(ss);
       return jsonOut_(readSnapshot_(ss));
     }
     return jsonOut_({ ok: false, error: 'Unsupported action' });
